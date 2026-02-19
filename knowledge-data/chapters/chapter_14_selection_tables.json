@@ -1,0 +1,462 @@
+{
+  "selection_tables": [
+    {
+      "table_id": "TABLE_CH14_001",
+      "name": "Process Capability Levels and Yield Performance",
+      "category": "quality_assurance",
+      "description": "Relationship between process capability index (Cp) and manufacturing yield with DPMO rates",
+      "source_reference": {
+        "section": "14.4.4",
+        "page": "Chapter 14",
+        "table": "Table 14.1"
+      },
+      "column_headers": [
+        "Cp",
+        "Yield (%)",
+        "DPMO",
+        "Application",
+        "Industry Standard"
+      ],
+      "data": [
+        {
+          "Cp": "0.00",
+          "yield_percent": "0.0",
+          "DPMO": "1,000,000",
+          "application": "Unacceptable - No process control",
+          "industry_standard": "N/A"
+        },
+        {
+          "Cp": "0.33",
+          "yield_percent": "63.2",
+          "DPMO": "368,000",
+          "application": "Very poor - Requires immediate improvement",
+          "industry_standard": "N/A"
+        },
+        {
+          "Cp": "0.67",
+          "yield_percent": "95.0",
+          "DPMO": "50,000",
+          "application": "Poor - Significant scrap rate",
+          "industry_standard": "N/A"
+        },
+        {
+          "Cp": "1.00",
+          "yield_percent": "99.73",
+          "DPMO": "2,700",
+          "application": "Standard - Minimum acceptable for most applications",
+          "industry_standard": "Industry Standard"
+        },
+        {
+          "Cp": "1.33",
+          "yield_percent": "99.94",
+          "DPMO": "600",
+          "application": "Good - Suitable for quality-conscious manufacturing",
+          "industry_standard": "Common Target"
+        },
+        {
+          "Cp": "1.67",
+          "yield_percent": "99.9",
+          "DPMO": "400",
+          "application": "Excellent - Automotive PPAP requirement",
+          "industry_standard": "PPAP (400 consecutive cycles)"
+        },
+        {
+          "Cp": "2.00",
+          "yield_percent": "99.9998",
+          "DPMO": "2",
+          "application": "World-class - Six Sigma goal",
+          "industry_standard": "Six Sigma"
+        },
+        {
+          "Cp": "2.33",
+          "yield_percent": "99.99998",
+          "DPMO": "0.2",
+          "application": "Ultra-high quality - Medical/aerospace",
+          "industry_standard": "Critical Applications"
+        },
+        {
+          "Cp": "3.00",
+          "yield_percent": "~100.0",
+          "DPMO": "~0",
+          "application": "Perfect process - Theoretical maximum",
+          "industry_standard": "Theoretical"
+        }
+      ],
+      "usage_context": "Use this table to set process capability targets based on application requirements. PPAP automotive standard requires Cp ≥ 1.67 for 400 consecutive cycles. Six Sigma programs target Cp ≥ 2.0 for 99.9998% yield.",
+      "notes": "Cp assumes centered process. For off-center processes, use Cpk. Cpk will always be ≤ Cp. Target Cpk = Cp for well-centered processes.",
+      "confidence": 0.95
+    },
+    {
+      "table_id": "TABLE_CH14_002",
+      "name": "Mold Defect Code System (Mold Map)",
+      "category": "maintenance",
+      "description": "Standardized defect codes for visual mold mapping and defect tracking",
+      "source_reference": {
+        "section": "14.6",
+        "page": "Chapter 14",
+        "table": "Table 14.2"
+      },
+      "column_headers": [
+        "Code",
+        "Defect Type",
+        "Description",
+        "Severity",
+        "Typical Cause"
+      ],
+      "data": [
+        {
+          "code": "CL",
+          "defect_type": "Cooling",
+          "description": "Cooling line blockage, leak, or inefficiency",
+          "severity": "High",
+          "typical_cause": "Scale buildup, hose damage, connection failure"
+        },
+        {
+          "code": "CR",
+          "defect_type": "Cracked",
+          "description": "Crack in mold component or weld failure",
+          "severity": "Critical",
+          "typical_cause": "Stress concentration, thermal cycling, material fatigue"
+        },
+        {
+          "code": "DT",
+          "defect_type": "Dirt",
+          "description": "Contamination, debris, or residue on mold surface",
+          "severity": "Medium",
+          "typical_cause": "Inadequate cleaning, environmental contamination"
+        },
+        {
+          "code": "EJ",
+          "defect_type": "Ejector",
+          "description": "Ejector pin damage, wear, or misalignment",
+          "severity": "High",
+          "typical_cause": "Excessive ejection force, pin binding, wear"
+        },
+        {
+          "code": "FL",
+          "defect_type": "Flash",
+          "description": "Material flash at parting line or vent",
+          "severity": "Medium-High",
+          "typical_cause": "Excessive clamp tonnage wear, parting line damage"
+        },
+        {
+          "code": "GT",
+          "defect_type": "Gate",
+          "description": "Gate wear, erosion, or dimensional change",
+          "severity": "High",
+          "typical_cause": "Abrasive materials, high shear rates, thermal cycling"
+        },
+        {
+          "code": "PL",
+          "defect_type": "Parting Line",
+          "description": "Parting line damage, misalignment, or sealing issue",
+          "severity": "High",
+          "typical_cause": "Clamp force, contamination, wear"
+        },
+        {
+          "code": "SC",
+          "defect_type": "Scratch",
+          "description": "Surface scratch, gouge, or mar on cavity surface",
+          "severity": "Medium",
+          "typical_cause": "Handling damage, part ejection, cleaning"
+        },
+        {
+          "code": "SL",
+          "defect_type": "Slide",
+          "description": "Slide wear, binding, or misalignment",
+          "severity": "High",
+          "typical_cause": "Lubrication failure, wear, contamination"
+        },
+        {
+          "code": "VT",
+          "defect_type": "Vent",
+          "description": "Vent blockage, crushing, or inadequate venting",
+          "severity": "Medium-High",
+          "typical_cause": "Flash buildup, over-compression, design issue"
+        },
+        {
+          "code": "WR",
+          "defect_type": "Wear",
+          "description": "General wear on mold surfaces or components",
+          "severity": "Medium",
+          "typical_cause": "Normal production cycles, abrasive materials"
+        },
+        {
+          "code": "WL",
+          "defect_type": "Weld",
+          "description": "Weld line defect or repair weld failure",
+          "severity": "Medium-High",
+          "typical_cause": "Inadequate venting, cold material, repair quality"
+        }
+      ],
+      "usage_context": "Use standardized codes to mark defect locations on mold map drawings. Enables systematic tracking of mold condition over time and prioritization of maintenance activities.",
+      "notes": "Mold maps should be updated after every maintenance cycle. Critical defects (CR, EJ, GT, CL) require immediate attention. Flash (FL) trigger for rebuild when >50% allowable limit.",
+      "confidence": 0.95
+    },
+    {
+      "table_id": "TABLE_CH14_003",
+      "name": "V/P Switchover Method Comparison Matrix",
+      "category": "process_optimization",
+      "description": "Comparison of velocity-to-pressure switchover methods with advantages, limitations, and application guidance",
+      "source_reference": {
+        "section": "14.3.3",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "column_headers": [
+        "Method",
+        "Accuracy",
+        "Complexity",
+        "Typical Setting",
+        "Advantages",
+        "Limitations",
+        "Best Application"
+      ],
+      "data": [
+        {
+          "method": "Position-Based",
+          "accuracy": "Excellent",
+          "complexity": "Medium",
+          "typical_setting": "95-99% cavity fill",
+          "advantages": "Most accurate, repeatable, insensitive to material viscosity variation, direct control of fill percentage",
+          "limitations": "Requires calibration for each shot size, needs position sensor or encoder, setup time longer",
+          "best_application": "Thin-wall parts, tight-tolerance molding, complex geometries, high-quality production (PREFERRED METHOD)",
+          "cost_premium": "5-15% for position monitoring hardware"
+        },
+        {
+          "method": "Pressure-Based",
+          "accuracy": "Good",
+          "complexity": "Low",
+          "typical_setting": "80-90% of peak filling pressure",
+          "advantages": "Simple setup, no calibration required, works on all machines, fast implementation",
+          "limitations": "Sensitive to material viscosity changes, ambient temperature effects, less repeatable than position",
+          "best_application": "Standard parts, stable processes, backup method when position unavailable",
+          "cost_premium": "0% (standard on all machines)"
+        },
+        {
+          "method": "Time-Based",
+          "accuracy": "Fair",
+          "complexity": "Very Low",
+          "typical_setting": "Calibrated for specific shot size and injection speed",
+          "advantages": "Simplest method, fastest setup, no special hardware required",
+          "limitations": "Least accurate, very sensitive to viscosity and speed changes, requires recalibration frequently",
+          "best_application": "Simple geometries only, very stable processes with minimal variation, low-cost production",
+          "cost_premium": "0% (available on all machines)"
+        },
+        {
+          "method": "Hybrid (Position + Pressure)",
+          "accuracy": "Excellent",
+          "complexity": "High",
+          "typical_setting": "Position primary (95-99% fill) + pressure backup (85% peak)",
+          "advantages": "Best of both methods, automatic fallback, maximum repeatability and reliability",
+          "limitations": "Complex setup, requires advanced machine control, higher cost, more validation required",
+          "best_application": "Critical parts, medical/automotive applications, unmanned production, maximum reliability required",
+          "cost_premium": "10-20% for advanced control system"
+        }
+      ],
+      "usage_context": "Select V/P switchover method based on part criticality, tolerance requirements, and process stability needs. Position-based is industry best practice for quality production.",
+      "notes": "Switchover should be smooth: melt pressure at end of filling should equal packing pressure to avoid overpacking or underpacking. Validate with pressure transducers in cavity for critical parts.",
+      "confidence": 0.95
+    },
+    {
+      "table_id": "TABLE_CH14_004",
+      "name": "Maintenance Schedule and Task Matrix",
+      "category": "maintenance",
+      "description": "Comprehensive maintenance intervals with specific tasks and estimated downtime for mold lifecycle management",
+      "source_reference": {
+        "section": "14.5",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "column_headers": [
+        "Maintenance Type",
+        "Frequency",
+        "Cycle Count",
+        "Duration",
+        "Key Tasks",
+        "Cost (% of Mold)"
+      ],
+      "data": [
+        {
+          "maintenance_type": "Pre-Molding Inspection",
+          "frequency": "Every production run",
+          "cycle_count": "0 (before start)",
+          "duration": "15-30 minutes",
+          "key_tasks": [
+            "Record date and work order",
+            "Verify process settings and material",
+            "Inspect gates, vents, ejector pins",
+            "Check cooling line connections",
+            "Verify mold mounting and alignment",
+            "Test safety systems"
+          ],
+          "cost_percent_of_mold": "<0.1%",
+          "criticality": "Mandatory",
+          "notes": "Prevents catastrophic failures. Document all observations."
+        },
+        {
+          "maintenance_type": "Post-Molding Preservation",
+          "frequency": "Every production run",
+          "cycle_count": "N/A (after completion)",
+          "duration": "20-40 minutes",
+          "key_tasks": [
+            "Purge residual material",
+            "Blow out water lines completely",
+            "Clean all mold surfaces",
+            "Apply rust preventive coating",
+            "Install safety straps",
+            "Store in controlled environment"
+          ],
+          "cost_percent_of_mold": "<0.1%",
+          "criticality": "Mandatory",
+          "notes": "Critical for mold longevity. Rust prevention essential."
+        },
+        {
+          "maintenance_type": "Regular Maintenance",
+          "frequency": "Periodic",
+          "cycle_count": "~50,000 cycles",
+          "duration": "2-4 hours",
+          "key_tasks": [
+            "Inspect all moving components (slides, lifters, ejector pins)",
+            "Clean cooling lines (descale if needed)",
+            "Verify gate and vent condition",
+            "Replace wear items (O-rings, seals, bushings)",
+            "Lubricate wear surfaces",
+            "Dimensional verification of critical features"
+          ],
+          "cost_percent_of_mold": "2-10%",
+          "criticality": "High",
+          "notes": "Schedule during planned downtime. Extends mold life 2-5×."
+        },
+        {
+          "maintenance_type": "Mold Rebuilding",
+          "frequency": "Major overhaul",
+          "cycle_count": "100,000-500,000 cycles",
+          "duration": "2-6 weeks",
+          "key_tasks": [
+            "Complete disassembly and inspection",
+            "Weld repair of worn areas",
+            "Re-plate critical surfaces (chrome, nickel)",
+            "Re-machine critical features to specification",
+            "Prussian blue test for parting line",
+            "Full commissioning with molding trials",
+            "Documentation and certification"
+          ],
+          "cost_percent_of_mold": "20-40%",
+          "criticality": "Planned",
+          "notes": "Triggered by flash >50% limit or dimensional drift. Restores 50-100% original life."
+        },
+        {
+          "maintenance_type": "Emergency Repair",
+          "frequency": "Unplanned",
+          "cycle_count": "Variable",
+          "duration": "Hours to weeks",
+          "key_tasks": [
+            "Root cause analysis",
+            "Damage assessment",
+            "Temporary or permanent repair",
+            "Validation testing",
+            "Process re-qualification"
+          ],
+          "cost_percent_of_mold": "5-50% (variable)",
+          "criticality": "Immediate",
+          "notes": "Preventive maintenance reduces emergency repair frequency by 70-90%."
+        }
+      ],
+      "usage_context": "Follow maintenance schedule strictly to maximize mold life and minimize unplanned downtime. Document all maintenance activities for traceability.",
+      "notes": "Typical mold life: 100,000-500,000 cycles depending on material, design, and maintenance quality. Abrasive materials (glass-filled) reduce life by 50%.",
+      "confidence": 0.95
+    },
+    {
+      "table_id": "TABLE_CH14_005",
+      "name": "Quality Assurance Methodology Selection Guide",
+      "category": "quality_assurance",
+      "description": "Comparison of QA methodologies with cost, applicability, and implementation requirements",
+      "source_reference": {
+        "section": "14.4",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "column_headers": [
+        "Methodology",
+        "Production Volume",
+        "Cost per Part",
+        "Implementation Complexity",
+        "Advantages",
+        "Limitations",
+        "Typical Application"
+      ],
+      "data": [
+        {
+          "methodology": "Acceptance Sampling",
+          "production_volume": ">10,000 parts/month",
+          "cost_per_part": "Very Low ($0.01-0.05)",
+          "implementation_complexity": "Low",
+          "advantages": "Lowest inspection cost, simple AQL tables, statistical validity, industry standard",
+          "limitations": "Cannot detect process shifts quickly, requires large lot sizes, reactive not preventive",
+          "typical_application": "High-volume commodity parts, cost-sensitive production, stable processes",
+          "inspection_rate": "Sample size 0.1-5% of lot depending on AQL",
+          "equipment_requirements": "Basic measurement tools, AQL sampling tables"
+        },
+        {
+          "methodology": "Statistical Process Control (SPC)",
+          "production_volume": "1,000-10,000 parts/month",
+          "cost_per_part": "Low ($0.05-0.20)",
+          "implementation_complexity": "Medium",
+          "advantages": "Detects process shifts early, preventive approach, reduces scrap, improves process understanding",
+          "limitations": "Requires training, ongoing monitoring, X-bar and R charts, periodic capability studies",
+          "typical_application": "Standard production molding, quality-conscious manufacturing, process improvement focus",
+          "inspection_rate": "Sample every 30-60 minutes, 3-5 parts per sample",
+          "equipment_requirements": "Measurement tools, SPC software, control charts, trained operators"
+        },
+        {
+          "methodology": "Online Metrology (Optical)",
+          "production_volume": ">50,000 parts/month (tight tolerances)",
+          "cost_per_part": "Medium ($0.20-0.50)",
+          "implementation_complexity": "High",
+          "advantages": "100% inspection possible, fast feedback, no operator variability, dimensional analysis",
+          "limitations": "High capital cost ($50K-200K), surface features only, requires integration, maintenance",
+          "typical_application": "High-volume tight-tolerance parts, automotive, medical devices, zero-defect requirements",
+          "inspection_rate": "100% inspection or statistical sampling",
+          "equipment_requirements": "Optical scanner (10+ megapixel, 0.1mm resolution), software, integration"
+        },
+        {
+          "methodology": "Online Metrology (CT Scanning)",
+          "production_volume": ">50,000 parts/month (internal features critical)",
+          "cost_per_part": "High ($0.50-2.00)",
+          "implementation_complexity": "Very High",
+          "advantages": "Internal feature inspection, void detection, density analysis, 3D reconstruction, no destructive testing",
+          "limitations": "Very high cost ($200K-500K), slow cycle time, requires radiation safety, complex analysis",
+          "typical_application": "Medical implants, aerospace components, critical internal features, structural integrity validation",
+          "inspection_rate": "Statistical sampling (1-10% of production)",
+          "equipment_requirements": "X-ray CT scanner, radiation shielding, analysis software, trained technicians"
+        },
+        {
+          "methodology": "100% Manual Inspection",
+          "production_volume": "<1,000 parts/month",
+          "cost_per_part": "Very High ($1.00-10.00)",
+          "implementation_complexity": "Low",
+          "advantages": "Complete inspection coverage, flexible, no capital equipment required, human judgment",
+          "limitations": "Very expensive, operator fatigue, variability, slow, not sustainable for high volume",
+          "typical_application": "Low-volume critical parts, prototypes, first articles, repair/rework validation",
+          "inspection_rate": "100% of production",
+          "equipment_requirements": "Basic measurement tools, inspection fixtures, skilled inspectors"
+        },
+        {
+          "methodology": "Hybrid (SPC + Online Metrology)",
+          "production_volume": ">100,000 parts/month",
+          "cost_per_part": "Medium-High ($0.30-1.00)",
+          "implementation_complexity": "Very High",
+          "advantages": "Best of both methods, real-time feedback + statistical control, process optimization capability",
+          "limitations": "Highest capital cost, complex integration, requires dedicated resources, ongoing maintenance",
+          "typical_application": "Automotive Tier 1, medical devices, unmanned production, Industry 4.0 smart factories",
+          "inspection_rate": "100% online + periodic SPC validation",
+          "equipment_requirements": "Full online metrology system + SPC software + process control integration"
+        }
+      ],
+      "usage_context": "Select QA methodology based on production volume, part criticality, tolerance requirements, and cost constraints. Most injection molding operations use SPC as primary method.",
+      "notes": "SPC is optimal balance for most applications. Online metrology justified for volumes >50K/month with tight tolerances (<±0.1mm). Acceptance sampling for commodity parts only.",
+      "confidence": 0.90
+    }
+  ]
+}

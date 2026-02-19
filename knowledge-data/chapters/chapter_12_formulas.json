@@ -1,0 +1,593 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": 12,
+    "chapter_title": "Structural System Design",
+    "source_document": "Injection Mold Design Engineering",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "formula_metadata": {
+    "total_formulas": 18,
+    "formula_categories": {
+      "stress_analysis": 6,
+      "deflection_calculation": 4,
+      "moment_of_inertia": 2,
+      "fastening_systems": 6
+    },
+    "notes": "Formulas reconstructed from context descriptions and worked examples in Chapter 12. Many formulas were marked 'formula-not-decoded' in source markdown."
+  },
+  "formulas": [
+    {
+      "formula_id": "EQ_CH12_001",
+      "category": "stress_analysis",
+      "subcategory": "multiaxial_stress",
+      "name": "Von Mises Stress Criterion",
+      "formula_plain": "σ_vm = sqrt(σ_x² - σ_x·σ_y + σ_y² + 3·τ_xy²)",
+      "formula_latex": "\\sigma_{vm} = \\sqrt{\\sigma_x^2 - \\sigma_x \\cdot \\sigma_y + \\sigma_y^2 + 3 \\tau_{xy}^2}",
+      "description": "Von Mises equivalent stress for multiaxial loading. Used to predict failure under combined stress states by comparing σ_vm to yield stress σ_y.",
+      "variables": [
+        {"symbol": "σ_vm", "description": "Von Mises equivalent stress", "unit": "Pa"},
+        {"symbol": "σ_x", "description": "Normal stress in x direction", "unit": "Pa"},
+        {"symbol": "σ_y", "description": "Normal stress in y direction", "unit": "Pa"},
+        {"symbol": "τ_xy", "description": "Shear stress in xy plane", "unit": "Pa"}
+      ],
+      "typical_values": {
+        "σ_vm_safe_p20": "<115 MPa (yield 230 MPa / safety factor 2)",
+        "σ_vm_safe_h13": "<750 MPa (yield 1500 MPa / safety factor 2)",
+        "σ_vm_safe_aluminum": "<75 MPa (yield 150 MPa / safety factor 2)"
+      },
+      "assumptions": ["Ductile material behavior", "Homogeneous and isotropic material", "Von Mises failure criterion applies (not brittle materials)"],
+      "related": {
+        "rules": ["RULE_CH12_001", "RULE_CH12_002"],
+        "source_section": "12.1 Objectives",
+        "example_location": "Lines 22-50"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Von Mises stress introduced in Section 12.1 as criterion for multiaxial loading. Formula reconstructed from standard stress analysis theory."
+    },
+    {
+      "formula_id": "EQ_CH12_002",
+      "category": "stress_analysis",
+      "subcategory": "compression",
+      "name": "Compressive Stress from Clamp Force",
+      "formula_plain": "σ = F / A_compression",
+      "formula_latex": "\\sigma = \\frac{F}{A_{compression}}",
+      "description": "Compressive stress in mold plates due to clamp force or melt pressure. Uniform stress distribution assumed across compressed area.",
+      "variables": [
+        {"symbol": "σ", "description": "Compressive stress", "unit": "Pa"},
+        {"symbol": "F", "description": "Applied compressive force (clamp force or melt pressure × projected area)", "unit": "N"},
+        {"symbol": "A_compression", "description": "Area in compression (supporting material area)", "unit": "m²"}
+      ],
+      "typical_values": {
+        "F_clamp": "200-500 tons (1960-4900 kN) for medium molds",
+        "A_compression": "0.04-0.15 m² typical for support plates",
+        "σ_typical": "10-30 MPa for well-supported plates"
+      },
+      "assumptions": ["Uniform compressive stress distribution", "Plate is fully supported by underlying plates", "No bending (compression only)"],
+      "related": {
+        "rules": ["RULE_CH12_003"],
+        "formulas": ["EQ_CH12_003", "EQ_CH12_004"],
+        "source_section": "12.2.1 Plate Compression",
+        "example_location": "Lines 127-146 (Bezel mold 200 tons → σ = 17 MPa)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Fundamental stress equation from Section 12.2.1. Example: 200 metric tons (1960 kN) on 0.115 m² → σ = 17 MPa."
+    },
+    {
+      "formula_id": "EQ_CH12_003",
+      "category": "deflection_calculation",
+      "subcategory": "compression",
+      "name": "Strain from Compressive Stress",
+      "formula_plain": "ε = σ / E",
+      "formula_latex": "\\varepsilon = \\frac{\\sigma}{E}",
+      "description": "Strain (dimensionless) resulting from compressive stress. Relates stress to deflection through elastic modulus.",
+      "variables": [
+        {"symbol": "ε", "description": "Strain (dimensionless)", "unit": "dimensionless"},
+        {"symbol": "σ", "description": "Compressive stress", "unit": "Pa"},
+        {"symbol": "E", "description": "Elastic modulus of material", "unit": "Pa"}
+      ],
+      "typical_values": {
+        "E_p20": "210 GPa",
+        "E_h13": "210 GPa",
+        "E_aluminum": "71.7 GPa",
+        "ε_typical": "0.00005 - 0.00015 (0.005% - 0.015%) for compression"
+      },
+      "assumptions": ["Elastic behavior (stress < yield stress)", "Homogeneous material", "Linear stress-strain relationship"],
+      "related": {
+        "formulas": ["EQ_CH12_002", "EQ_CH12_004"],
+        "source_section": "12.2.1 Plate Compression",
+        "example_location": "Lines 137-139 (σ = 17 MPa, E = 205 GPa → ε = 8.3×10⁻⁵)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Hooke's law for elastic deformation. Example: 17 MPa / 205 GPa = 0.0000829 = 0.00829% strain."
+    },
+    {
+      "formula_id": "EQ_CH12_004",
+      "category": "deflection_calculation",
+      "subcategory": "compression",
+      "name": "Compression Deflection",
+      "formula_plain": "δ_compression = ε × L",
+      "formula_latex": "\\delta_{compression} = \\varepsilon \\times L",
+      "description": "Total deflection due to compression across length L. Multiplies strain by length to get absolute displacement.",
+      "variables": [
+        {"symbol": "δ_compression", "description": "Total compressive deflection", "unit": "m"},
+        {"symbol": "ε", "description": "Compressive strain", "unit": "dimensionless"},
+        {"symbol": "L", "description": "Length across which compression occurs (e.g., mold stack height)", "unit": "m"}
+      ],
+      "typical_values": {
+        "L_mold_stack": "200-400 mm typical",
+        "δ_compression_typical": "0.010-0.050 mm for standard molds",
+        "δ_compression_deep_cavity": "up to 0.100 mm for deep cavities"
+      },
+      "assumptions": ["Uniform strain across length L", "Elastic deformation only", "No buckling or bending"],
+      "related": {
+        "formulas": ["EQ_CH12_003"],
+        "rules": ["RULE_CH12_003"],
+        "source_section": "12.2.1 Plate Compression",
+        "example_location": "Lines 141-143 (ε = 0.0000829, L = 290 mm → δ = 0.024 mm)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Deflection calculation from strain. Example: 0.0000829 × 290 mm = 0.024 mm deflection."
+    },
+    {
+      "formula_id": "EQ_CH12_005",
+      "category": "stress_analysis",
+      "subcategory": "shear",
+      "name": "Shear Stress",
+      "formula_plain": "τ = F / A_shear",
+      "formula_latex": "\\tau = \\frac{F}{A_{shear}}",
+      "description": "Shear stress in mold plates when back face is not fully supported. Develops at perimeter of unsupported regions.",
+      "variables": [
+        {"symbol": "τ", "description": "Shear stress", "unit": "Pa"},
+        {"symbol": "F", "description": "Force causing shear (e.g., melt pressure × cavity area)", "unit": "N"},
+        {"symbol": "A_shear", "description": "Area in shear (e.g., perimeter × plate thickness)", "unit": "m²"}
+      ],
+      "typical_values": {
+        "A_shear": "Perimeter × thickness (e.g., 0.8 m × 0.06 m = 0.048 m²)",
+        "τ_typical": "5-20 MPa for unsupported plates",
+        "τ_safe_p20": "<115 MPa (Von Mises criterion)"
+      },
+      "assumptions": ["Uniform shear stress distribution", "Shear occurs at perimeter of unsupported region", "Plate behaves as beam in bending"],
+      "related": {
+        "formulas": ["EQ_CH12_006"],
+        "source_section": "12.2.2 Plate Bending",
+        "example_location": "Lines 189-201"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Shear stress formula from Section 12.2.2. Introduces bending analysis for unsupported plates."
+    },
+    {
+      "formula_id": "EQ_CH12_006",
+      "category": "deflection_calculation",
+      "subcategory": "bending",
+      "name": "Plate Bending Deflection (Central Load)",
+      "formula_plain": "δ_bending = (F × L³) / (48 × E × I)",
+      "formula_latex": "\\delta_{bending} = \\frac{F \\times L^3}{48 \\times E \\times I}",
+      "description": "Maximum deflection of simply supported beam with central load. Conservative estimate for plate bending in unsupported regions. For uniformly distributed load, deflection is 60% less.",
+      "variables": [
+        {"symbol": "δ_bending", "description": "Maximum plate deflection at center", "unit": "m"},
+        {"symbol": "F", "description": "Total applied force (melt pressure × cavity area)", "unit": "N"},
+        {"symbol": "L", "description": "Free span length (distance between supports)", "unit": "m"},
+        {"symbol": "E", "description": "Elastic modulus", "unit": "Pa"},
+        {"symbol": "I", "description": "Moment of inertia of plate section", "unit": "m⁴"}
+      ],
+      "typical_values": {
+        "F": "200-500 tons (1960-4900 kN) typical",
+        "L": "150-300 mm free span typical",
+        "δ_bending_acceptable": "<0.050 mm for tight tolerances, <0.150 mm standard",
+        "δ_bending_excessive": ">0.200 mm (requires support pillars)"
+      },
+      "assumptions": ["Central load (conservative)", "Simply supported beam", "Elastic behavior", "Small deflections (δ << L)"],
+      "related": {
+        "formulas": ["EQ_CH12_007"],
+        "rules": ["RULE_CH12_004"],
+        "source_section": "12.2.2 Plate Bending",
+        "example_location": "Lines 224-234 (200 tons, L=215.9 mm, I=34.6×10⁶ mm⁴ → δ=0.057 mm)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Beam bending equation for central load. Example shows 200 tons on 215.9 mm span → 0.057 mm deflection (2× FEA result due to conservative assumption)."
+    },
+    {
+      "formula_id": "EQ_CH12_007",
+      "category": "moment_of_inertia",
+      "subcategory": "rectangular_section",
+      "name": "Moment of Inertia (Rectangular Section)",
+      "formula_plain": "I = (W × H³) / 12",
+      "formula_latex": "I = \\frac{W \\times H^3}{12}",
+      "description": "Moment of inertia for rectangular cross-section about neutral axis. Used in bending deflection calculations. Note: deflection proportional to 1/I, so proportional to 1/H³.",
+      "variables": [
+        {"symbol": "I", "description": "Moment of inertia", "unit": "m⁴"},
+        {"symbol": "W", "description": "Width of section (normal to bending direction)", "unit": "m"},
+        {"symbol": "H", "description": "Height of section (combined core + support plate thickness)", "unit": "m"}
+      ],
+      "typical_values": {
+        "W": "150-400 mm typical mold width",
+        "H": "50-150 mm combined plate thickness",
+        "I": "1×10⁶ - 100×10⁶ mm⁴ typical range"
+      },
+      "assumptions": ["Rectangular cross-section", "Homogeneous material", "Bending about centroidal axis"],
+      "related": {
+        "formulas": ["EQ_CH12_006"],
+        "source_section": "12.2.2 Plate Bending",
+        "example_location": "Lines 215-229 (W=248 mm, H=120 mm → I=34.6×10⁶ mm⁴)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Standard moment of inertia formula for rectangular section. Deflection proportional to 1/H³ → doubling H reduces deflection 8×."
+    },
+    {
+      "formula_id": "EQ_CH12_008",
+      "category": "stress_analysis",
+      "subcategory": "core_compression",
+      "name": "Core Axial Compression Stress (Hollow Core)",
+      "formula_plain": "σ_core = (4 × P × D₂²) / (π × (D₂² - D₁²))",
+      "formula_latex": "\\sigma_{core} = \\frac{4 \\times P \\times D_2^2}{\\pi \\times (D_2^2 - D_1^2)}",
+      "description": "Average compressive stress in hollow core side walls due to melt pressure on top surface. Assumes no support from internal cooling insert.",
+      "variables": [
+        {"symbol": "σ_core", "description": "Compressive stress in core side walls", "unit": "Pa"},
+        {"symbol": "P", "description": "Melt pressure applied to top of core", "unit": "Pa"},
+        {"symbol": "D₂", "description": "Outer diameter of core", "unit": "m"},
+        {"symbol": "D₁", "description": "Inner diameter of core (cooling channel)", "unit": "m"}
+      ],
+      "typical_values": {
+        "P": "50-150 MPa typical melt pressure",
+        "D₂": "20-100 mm typical core outer diameter",
+        "D₁": "10-80 mm typical cooling channel diameter",
+        "σ_core_typical": "100-400 MPa for hollow cores"
+      },
+      "assumptions": ["Uniform stress distribution in side walls", "Cooling insert provides no support", "Axial compression only (no bending)"],
+      "related": {
+        "formulas": ["EQ_CH12_003", "EQ_CH12_004"],
+        "source_section": "12.3.1 Axial Compression",
+        "example_location": "Lines 497-520 (P=80 MPa, D₂=60 mm, D₁=40 mm → σ=240 MPa, δ=0.064 mm)"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Core compression formula from Section 12.3.1. Example shows 80 MPa pressure on hollow core → 240 MPa stress in walls (safe for P20 steel)."
+    },
+    {
+      "formula_id": "EQ_CH12_009",
+      "category": "stress_analysis",
+      "subcategory": "hoop_stress",
+      "name": "Hoop Stress in Hollow Core",
+      "formula_plain": "σ_hoop = (P × φ_core) / (2 × h_core)",
+      "formula_latex": "\\sigma_{hoop} = \\frac{P \\times \\phi_{core}}{2 \\times h_{core}}",
+      "description": "Compressive hoop stress in hollow core side walls from internal melt pressure. Critical for thin-walled cores with cooling channels.",
+      "variables": [
+        {"symbol": "σ_hoop", "description": "Hoop stress (circumferential compressive stress)", "unit": "Pa"},
+        {"symbol": "P", "description": "Melt pressure inside core", "unit": "Pa"},
+        {"symbol": "φ_core", "description": "Outer diameter of core", "unit": "m"},
+        {"symbol": "h_core", "description": "Wall thickness of core", "unit": "m"}
+      ],
+      "typical_values": {
+        "P": "50-150 MPa typical, up to 200 MPa for thin-wall molding",
+        "φ_core": "20-100 mm typical",
+        "h_core": "5-15 mm minimum for structural integrity",
+        "σ_hoop_typical": "100-400 MPa for standard applications"
+      },
+      "assumptions": ["Thin-walled cylinder (h_core << φ_core)", "Uniform internal pressure", "No external pressure"],
+      "related": {
+        "formulas": ["EQ_CH12_010", "EQ_CH12_011"],
+        "rules": ["RULE_CH12_006"],
+        "source_section": "12.3.2 Compressive Hoop Stresses",
+        "example_location": "Lines 562-576 (P=80 MPa, φ=60 mm, h=10 mm → σ_hoop=240 MPa)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Hoop stress formula from Section 12.3.2. Critical for core design. Example: 80 MPa pressure, 60 mm OD, 10 mm wall → 240 MPa hoop stress."
+    },
+    {
+      "formula_id": "EQ_CH12_010",
+      "category": "stress_analysis",
+      "subcategory": "hoop_stress",
+      "name": "Minimum Core Wall Thickness for Hoop Stress",
+      "formula_plain": "h_core > (P × φ_core) / (2 × σ_limit)",
+      "formula_latex": "h_{core} > \\frac{P \\times \\phi_{core}}{2 \\times \\sigma_{limit}}",
+      "description": "Minimum wall thickness constraint to prevent failure from hoop stress. σ_limit is endurance stress (fatigue) or yield stress (overpressure) divided by safety factor.",
+      "variables": [
+        {"symbol": "h_core", "description": "Required minimum wall thickness", "unit": "m"},
+        {"symbol": "P", "description": "Maximum expected melt pressure", "unit": "Pa"},
+        {"symbol": "φ_core", "description": "Outer diameter of core", "unit": "m"},
+        {"symbol": "σ_limit", "description": "Allowable stress limit (endurance or yield / safety factor)", "unit": "Pa"}
+      ],
+      "typical_values": {
+        "σ_limit_p20_fatigue": "225 MPa (450 MPa endurance / 2)",
+        "σ_limit_p20_overpressure": "115 MPa (230 MPa yield / 2)",
+        "σ_limit_aluminum_fatigue": "70 MPa (140 MPa endurance / 2)",
+        "h_core_min_p20_150MPa": ">φ_core / 3 (from h > 150 × φ / 450)"
+      },
+      "assumptions": ["Hoop stress is limiting failure mode", "Safety factor applied to σ_limit", "Conservative design for cyclic loading"],
+      "related": {
+        "formulas": ["EQ_CH12_009", "EQ_CH12_011"],
+        "source_section": "12.3.2 Compressive Hoop Stresses",
+        "example_location": "Lines 541-556"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Design constraint derived from hoop stress formula. For P20 at 150 MPa pressure: h > φ/3. For aluminum at 80 MPa: h > φ/3.5 for fatigue."
+    },
+    {
+      "formula_id": "EQ_CH12_011",
+      "category": "stress_analysis",
+      "subcategory": "hoop_stress",
+      "name": "Maximum Core Inner Diameter for Hoop Stress",
+      "formula_plain": "φ_inner < φ_core × (1 - P / σ_limit)",
+      "formula_latex": "\\phi_{inner} < \\phi_{core} \\times \\left(1 - \\frac{P}{\\sigma_{limit}}\\right)",
+      "description": "Maximum allowable inner diameter (cooling channel) based on hoop stress constraint. Ensures wall thickness is sufficient.",
+      "variables": [
+        {"symbol": "φ_inner", "description": "Maximum inner diameter of core (cooling channel)", "unit": "m"},
+        {"symbol": "φ_core", "description": "Outer diameter of core", "unit": "m"},
+        {"symbol": "P", "description": "Maximum expected melt pressure", "unit": "Pa"},
+        {"symbol": "σ_limit", "description": "Allowable stress limit", "unit": "Pa"}
+      ],
+      "typical_values": {
+        "φ_core": "60 mm typical",
+        "φ_inner_max_p20": "40 mm for 60 mm OD at 150 MPa",
+        "φ_inner_max_aluminum": "25.7 mm for 60 mm OD at 80 MPa (100k cycles)"
+      },
+      "assumptions": ["Hoop stress is limiting constraint", "Fatigue life considerations included in σ_limit"],
+      "related": {
+        "formulas": ["EQ_CH12_009", "EQ_CH12_010"],
+        "source_section": "12.3.2 Compressive Hoop Stresses",
+        "example_location": "Lines 569-577 (φ_core=60 mm, P=80 MPa, σ_limit=140 MPa → φ_inner=25.7 mm for aluminum)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Design constraint for maximum cooling channel diameter. Example: 60 mm OD aluminum core at 80 MPa → max 25.7 mm ID for 100k cycles."
+    },
+    {
+      "formula_id": "EQ_CH12_012",
+      "category": "deflection_calculation",
+      "subcategory": "core_bending",
+      "name": "Core Deflection from Lateral Pressure",
+      "formula_plain": "δ_core = (ΔP × L⁴) / (3 × E × I)",
+      "formula_latex": "\\delta_{core} = \\frac{\\Delta P \\times L^4}{3 \\times E \\times I}",
+      "description": "Lateral deflection of cantilever core due to pressure difference around perimeter. Common for side-gated molds with slender cores. Deflection proportional to L⁴ → doubling length increases deflection 16×.",
+      "variables": [
+        {"symbol": "δ_core", "description": "Core lateral deflection at free end", "unit": "m"},
+        {"symbol": "ΔP", "description": "Pressure difference across core (e.g., 10-50% of filling pressure)", "unit": "Pa"},
+        {"symbol": "L", "description": "Core length (height)", "unit": "m"},
+        {"symbol": "E", "description": "Elastic modulus", "unit": "Pa"},
+        {"symbol": "I", "description": "Moment of inertia of core cross-section", "unit": "m⁴"}
+      ],
+      "typical_values": {
+        "ΔP": "10-50% of filling pressure (5-75 MPa typical)",
+        "L": "20-200 mm core length",
+        "δ_core_acceptable": "<0.100 mm for standard tolerances",
+        "δ_core_excessive": ">0.200 mm (requires interlocking or solid core)"
+      },
+      "assumptions": ["Cantilever beam (fixed one end, free other)", "Uniform pressure difference", "Small deflections", "Elastic behavior"],
+      "related": {
+        "formulas": ["EQ_CH12_013"],
+        "rules": ["RULE_CH12_007"],
+        "source_section": "12.3.3 Core Deflection",
+        "example_location": "Lines 604-615 (ΔP=40 MPa, L=58 mm, φ_outer=60 mm, φ_inner=40 mm → δ=0.025 mm)"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Core bending formula from Section 12.3.3. Example shows 40 MPa pressure difference on 58 mm core → 0.025 mm deflection (acceptable)."
+    },
+    {
+      "formula_id": "EQ_CH12_013",
+      "category": "moment_of_inertia",
+      "subcategory": "hollow_cylinder",
+      "name": "Moment of Inertia (Hollow Cylinder)",
+      "formula_plain": "I = (π/64) × (φ_outer⁴ - φ_inner⁴)",
+      "formula_latex": "I = \\frac{\\pi}{64} \\times \\left(\\phi_{outer}^4 - \\phi_{inner}^4\\right)",
+      "description": "Moment of inertia for hollow cylindrical core cross-section. Used in core deflection calculations. Stiffness increases with 4th power of diameter.",
+      "variables": [
+        {"symbol": "I", "description": "Moment of inertia", "unit": "m⁴"},
+        {"symbol": "φ_outer", "description": "Outer diameter of core", "unit": "m"},
+        {"symbol": "φ_inner", "description": "Inner diameter of core (cooling channel)", "unit": "m"}
+      ],
+      "typical_values": {
+        "φ_outer": "20-100 mm typical",
+        "φ_inner": "10-80 mm typical",
+        "I_solid_60mm": "6.36×10⁵ mm⁴ (φ_outer=60 mm, φ_inner=0)",
+        "I_hollow_60_40mm": "3.19×10⁵ mm⁴ (φ_outer=60 mm, φ_inner=40 mm, 50% reduction)"
+      },
+      "assumptions": ["Circular cross-section", "Concentric inner and outer diameters", "Homogeneous material"],
+      "related": {
+        "formulas": ["EQ_CH12_012"],
+        "source_section": "12.3.3 Core Deflection",
+        "example_location": "Lines 593-609"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Standard moment of inertia for hollow circular section. Example: 60 mm OD, 40 mm ID → I = 3.19×10⁵ mm⁴."
+    },
+    {
+      "formula_id": "EQ_CH12_014",
+      "category": "fastening_systems",
+      "subcategory": "fits",
+      "name": "Apparent Diameter for Rectangular Fits",
+      "formula_plain": "D = sqrt((4 × W × L) / π)",
+      "formula_latex": "D = \\sqrt{\\frac{4 \\times W \\times L}{\\pi}}",
+      "description": "Equivalent circular diameter for rectangular inserts. Converts rectangular cross-section to apparent diameter for fit tolerance calculations.",
+      "variables": [
+        {"symbol": "D", "description": "Apparent circular diameter", "unit": "m"},
+        {"symbol": "W", "description": "Width of rectangular insert", "unit": "m"},
+        {"symbol": "L", "description": "Length of rectangular insert", "unit": "m"}
+      ],
+      "typical_values": {
+        "W": "50-200 mm typical insert width",
+        "L": "50-200 mm typical insert length",
+        "D": "56-226 mm typical apparent diameter"
+      },
+      "assumptions": ["Rectangular cross-section modeled as circular", "Area equivalence: W × L = π × D²/4"],
+      "related": {
+        "formulas": ["EQ_CH12_015", "EQ_CH12_016"],
+        "source_section": "12.4.1 Fits",
+        "example_location": "Lines 647-650"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Conversion formula from ANSI B4.1 standard for rectangular fits. Area equivalence approach."
+    },
+    {
+      "formula_id": "EQ_CH12_015",
+      "category": "fastening_systems",
+      "subcategory": "fits",
+      "name": "Fit Tolerance Limit",
+      "formula_plain": "l = C × ∛D",
+      "formula_latex": "l = C \\times \\sqrt[3]{D}",
+      "description": "Tolerance limit on dimension for interference or clearance fits. Coefficient C from ANSI B4.1 standard (Table 12.1) depends on fit class (LN1-3, FN1-3) and component (male/female, lower/upper limit).",
+      "variables": [
+        {"symbol": "l", "description": "Tolerance limit (added to or subtracted from nominal dimension)", "unit": "mm"},
+        {"symbol": "C", "description": "Fit coefficient from Table 12.1 (e.g., 4.93 for LN1 female upper, 17.73 for FN1 male upper)", "unit": "mm"},
+        {"symbol": "D", "description": "Nominal diameter (or apparent diameter for rectangular)", "unit": "mm"}
+      ],
+      "typical_values": {
+        "D": "50-200 mm typical",
+        "C_LN1": "0.00-9.05 mm (locational interference, light)",
+        "C_LN3": "0.00-18.60 mm (locational interference, heavy)",
+        "C_FN1": "0.00-17.73 mm (force fit, light)",
+        "C_FN3": "0.00-37.24 mm (force fit, heavy)"
+      },
+      "assumptions": ["Unilateral hole basis", "Nominal diameter in mm", "ANSI B4.1 standard applies"],
+      "related": {
+        "formulas": ["EQ_CH12_014", "EQ_CH12_016"],
+        "tables": ["TABLE_CH12_003"],
+        "source_section": "12.4.1 Fits",
+        "example_location": "Lines 651-683 (D=88.9 mm, FN1 fit → insert 88.96-88.98 mm, hole 88.90-88.92 mm)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "ANSI B4.1 tolerance formula. Example: 88.9 mm diameter, FN1 fit → upper limit = 88.90 + 17.73×∛88.9 = 88.98 mm."
+    },
+    {
+      "formula_id": "EQ_CH12_016",
+      "category": "fastening_systems",
+      "subcategory": "fits",
+      "name": "Expected Interference Amount",
+      "formula_plain": "l_interference = C_interference × ∛D",
+      "formula_latex": "l_{interference} = C_{interference} \\times \\sqrt[3]{D}",
+      "description": "Expected interference between male and female components for a given fit class. C_interference is midpoint coefficient from Table 12.1.",
+      "variables": [
+        {"symbol": "l_interference", "description": "Expected interference (male dimension - female dimension)", "unit": "mm"},
+        {"symbol": "C_interference", "description": "Interference coefficient (e.g., 13.57 for FN1, 22.02 for FN2, 30.85 for FN3)", "unit": "mm"},
+        {"symbol": "D", "description": "Nominal diameter", "unit": "mm"}
+      ],
+      "typical_values": {
+        "C_interference_FN1": "13.57 mm (light force fit)",
+        "C_interference_FN2": "22.02 mm (medium force fit)",
+        "C_interference_FN3": "30.85 mm (heavy force fit)",
+        "l_interference_typical": "0.010-0.100 mm for 50-200 mm diameters"
+      },
+      "assumptions": ["Expected dimensions (average of limits)", "ANSI B4.1 standard"],
+      "related": {
+        "formulas": ["EQ_CH12_015", "EQ_CH12_017"],
+        "source_section": "12.4.1 Fits",
+        "example_location": "Lines 691-716 (D=88.9 mm, FN1 → l_interference=0.06 mm)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Interference calculation from ANSI B4.1. Example: 88.9 mm diameter, FN1 → 0.06 mm expected interference."
+    },
+    {
+      "formula_id": "EQ_CH12_017",
+      "category": "fastening_systems",
+      "subcategory": "fits",
+      "name": "Compressive Stress from Interference Fit",
+      "formula_plain": "σ = (E × l_interference) / (2 × D)",
+      "formula_latex": "\\sigma = \\frac{E \\times l_{interference}}{2 \\times D}",
+      "description": "Compressive stress in insert (and tensile stress in plate) due to interference fit. Factor of 2 accounts for strain in both components.",
+      "variables": [
+        {"symbol": "σ", "description": "Compressive stress in insert", "unit": "Pa"},
+        {"symbol": "E", "description": "Elastic modulus (assumed same for both components)", "unit": "Pa"},
+        {"symbol": "l_interference", "description": "Amount of interference", "unit": "m"},
+        {"symbol": "D", "description": "Nominal diameter", "unit": "m"}
+      ],
+      "typical_values": {
+        "E_steel": "210 GPa",
+        "l_interference": "0.010-0.100 mm typical",
+        "σ_typical": "50-300 MPa for standard interference fits"
+      },
+      "assumptions": ["Both components same material (or same E)", "Plate much larger than insert", "Linear elastic behavior"],
+      "related": {
+        "formulas": ["EQ_CH12_016", "EQ_CH12_018"],
+        "source_section": "12.4.1 Fits",
+        "example_location": "Lines 697-718 (E=205 GPa, l=0.06 mm, D=88.9 mm → σ=69.3 MPa)"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Stress calculation from interference. Example: 0.06 mm interference, 88.9 mm diameter → 69.3 MPa stress."
+    },
+    {
+      "formula_id": "EQ_CH12_018",
+      "category": "fastening_systems",
+      "subcategory": "fits",
+      "name": "Insertion Force for Interference Fit",
+      "formula_plain": "F_insertion = σ × π × D × H × f",
+      "formula_latex": "F_{insertion} = \\sigma \\times \\pi \\times D \\times H \\times f",
+      "description": "Force required to press insert into plate for interference fit. Depends on contact area (π × D × H) and friction coefficient f.",
+      "variables": [
+        {"symbol": "F_insertion", "description": "Required insertion force", "unit": "N"},
+        {"symbol": "σ", "description": "Compressive stress from interference", "unit": "Pa"},
+        {"symbol": "D", "description": "Nominal diameter", "unit": "m"},
+        {"symbol": "H", "description": "Height of contact zone between insert and plate", "unit": "m"},
+        {"symbol": "f", "description": "Friction coefficient (typical 0.5-1.5 for steel, conservative 1.0)", "unit": "dimensionless"}
+      ],
+      "typical_values": {
+        "f_steel_steel": "0.5-1.5 (dry), 1.0 (conservative assumption)",
+        "H": "20-60 mm typical contact height",
+        "F_insertion_LN_fits": "10-100 kN (hand assembly possible)",
+        "F_insertion_FN_fits": "100-1000 kN (press required)"
+      },
+      "assumptions": ["Uniform contact pressure", "Friction coefficient constant during insertion", "No lubrication (dry assembly)"],
+      "related": {
+        "formulas": ["EQ_CH12_017"],
+        "rules": ["RULE_CH12_010"],
+        "source_section": "12.4.1 Fits",
+        "example_location": "Lines 719-723 (σ=69.3 MPa, D=88.9 mm, H=42 mm, f=1.0 → F=808 kN)"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Insertion force calculation. Example: 69.3 MPa stress, 88.9 mm diameter, 42 mm height → 808 kN (180,000 lbs) required."
+    },
+    {
+      "formula_id": "EQ_CH12_019",
+      "category": "fastening_systems",
+      "subcategory": "socket_head_cap_screws",
+      "name": "Socket Head Cap Screw Ultimate Strength",
+      "formula_plain": "F_ultimate = σ_ultimate × π × d²/4",
+      "formula_latex": "F_{ultimate} = \\sigma_{ultimate} \\times \\frac{\\pi \\times d^2}{4}",
+      "description": "Ultimate tensile strength of socket head cap screw. Conservative estimate using 800 MPa ultimate stress (DIN/ISO standard) and outer thread diameter cross-sectional area.",
+      "variables": [
+        {"symbol": "F_ultimate", "description": "Ultimate tensile load capacity", "unit": "N"},
+        {"symbol": "σ_ultimate", "description": "Ultimate tensile stress (800 MPa for DIN/ISO screws)", "unit": "Pa"},
+        {"symbol": "d", "description": "Outer thread diameter (nominal screw size)", "unit": "m"}
+      ],
+      "typical_values": {
+        "σ_ultimate_standard": "800 MPa (DIN/ISO socket head cap screws)",
+        "d": "M3 to M24 typical (3-24 mm)",
+        "F_ultimate_M10": "62.8 kN (800 MPa × 78.5 mm²)",
+        "F_ultimate_M12": "90.4 kN (800 MPa × 113 mm²)",
+        "F_ultimate_M16": "160.8 kN (800 MPa × 201 mm²)"
+      },
+      "assumptions": ["DIN/ISO socket head cap screw standard", "Ultimate stress 800 MPa", "Outer thread diameter used (conservative)"],
+      "related": {
+        "rules": ["RULE_CH12_011"],
+        "tables": ["TABLE_CH12_005"],
+        "source_section": "12.4.2 Socket Head Cap Screws",
+        "example_location": "Lines 736-756"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Screw strength formula from Section 12.4.2. Conservative estimate using outer thread diameter. Actual strength higher due to thread geometry."
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 3, "title": "Mold Cost Estimation", "relevance": "Material selection affects cost"},
+      {"chapter": 5, "title": "Cavity Filling Analysis", "relevance": "Injection pressure determines structural loading"},
+      {"chapter": 10, "title": "Shrinkage and Warpage", "relevance": "Deflection affects dimensional accuracy"},
+      {"chapter": 11, "title": "Ejection System Design", "relevance": "Ejection forces create structural loading"}
+    ],
+    "referenced_appendices": [
+      {"appendix": "B", "title": "Mold Materials", "relevance": "Material properties (E, σ_y, σ_u) for calculations"}
+    ],
+    "referenced_standards": [
+      {"standard": "ANSI B4.1-1967 (R1999)", "description": "Preferred Limits and Fits for Cylindrical Parts"},
+      {"standard": "ANSI B4.2-1978 (R1999)", "description": "Preferred Metric Limits and Fits"},
+      {"standard": "DIN/ISO", "description": "Socket head cap screw specifications"}
+    ]
+  },
+  "usage_notes": [
+    "All formulas assume elastic behavior (stress < yield stress)",
+    "Safety factors (2-4 typical) should be applied to allowable stresses",
+    "Deflection proportional to L³ for bending, L⁴ for core deflection → length is critical",
+    "Plate thickness H has cubic effect on stiffness → doubling H reduces deflection 8×",
+    "Hoop stress and core deflection are critical for slender hollow cores",
+    "Interference fits require press for FN classes (100-1000 kN forces typical)",
+    "Socket head cap screw sizing should consider worst-case loading (shock, overpressure)"
+  ]
+}

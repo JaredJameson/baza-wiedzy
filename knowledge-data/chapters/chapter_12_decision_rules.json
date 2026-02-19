@@ -1,0 +1,934 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": 12,
+    "chapter_title": "Structural System Design",
+    "source_document": "Injection Mold Design Engineering",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "rule_metadata": {
+    "total_rules": 12,
+    "rule_categories": {
+      "material_selection": 2,
+      "stress_analysis": 3,
+      "deflection_control": 2,
+      "core_design": 2,
+      "fastening_systems": 3
+    },
+    "notes": "Decision rules extracted from Section 12.1 (Objectives), 12.2 (Support Plate Analysis), 12.3 (Core Analysis), and 12.4 (Fasteners). Comprehensive design guidance for mold structural integrity."
+  },
+  "rules": [
+    {
+      "rule_id": "RULE_CH12_001",
+      "category": "material_selection",
+      "subcategory": "stress_based_selection",
+      "name": "Select Mold Material Based on Yield Stress and Endurance Stress Requirements",
+      "description": "Choose mold material to withstand expected stresses based on production volume. For low-volume (<10k cycles), use yield stress / safety factor. For high-volume (>100k cycles), use endurance stress as limit.",
+      "input_parameters": [
+        {
+          "name": "expected_molding_cycles",
+          "type": "integer",
+          "unit": "cycles",
+          "description": "Total expected number of molding cycles over mold lifetime"
+        },
+        {
+          "name": "max_melt_pressure_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Maximum expected melt pressure in cavity"
+        },
+        {
+          "name": "criticality",
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"],
+          "description": "Component criticality (affects safety factor selection)"
+        },
+        {
+          "name": "abrasive_resin",
+          "type": "boolean",
+          "description": "Whether molded plastic is glass-filled or abrasive"
+        }
+      ],
+      "logic": "IF cycles < 1000: σ_limit = σ_yield / safety_factor (1.5-6.0). IF 1000 < cycles < 100k: σ_limit = interpolated from s-n curve. IF cycles > 100k: σ_limit = σ_endurance. For abrasive resins ALWAYS use hardened steel (H13, D2) regardless of cycle count. P20: σ_yield=230 MPa, σ_endurance=450 MPa. H13: σ_yield=1500 MPa (hardened). Aluminum: σ_yield=483 MPa, NO endurance limit (always fatigues).",
+      "constraints": [
+        {
+          "parameter": "max_von_mises_stress",
+          "operator": "<",
+          "value": "σ_limit",
+          "description": "Von Mises stress must be below limit stress"
+        },
+        {
+          "parameter": "safety_factor",
+          "condition": "criticality == 'low'",
+          "value": 1.5,
+          "description": "Minimum safety factor for non-critical components"
+        },
+        {
+          "parameter": "safety_factor",
+          "condition": "criticality == 'critical'",
+          "value": 6.0,
+          "description": "High safety factor for critical components (e.g., hoist rings)"
+        },
+        {
+          "parameter": "material",
+          "condition": "abrasive_resin == true",
+          "value": "H13 or D2 (hardened steel)",
+          "description": "Glass-filled resins require hardened steel to prevent wear"
+        }
+      ],
+      "typical_values": {
+        "p20_yield_stress": "230 MPa (typical), up to 310 MPa (high quality)",
+        "p20_endurance_stress": "450 MPa (50% of yield for steels)",
+        "h13_yield_stress": "1500-1700 MPa (hardened), 1000 MPa (annealed)",
+        "aluminum_6061_t6_yield": "483 MPa",
+        "aluminum_fatigue_10k_cycles": "240 MPa",
+        "aluminum_fatigue_1M_cycles": "110 MPa",
+        "safety_factors": "1.5 (non-critical) to 6.0 (hoist rings)"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_001"],
+        "tables": ["TABLE_CH12_001", "TABLE_CH12_002"],
+        "chapters": ["Chapter 3 - Cost (material costs)", "Appendix B - Material Properties"],
+        "source_section": "12.1.1 Minimize Stress"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Material selection guidance from Section 12.1.1, including yield stress, endurance stress, and s-n curves. P20 endurance ≈ 450 MPa, Aluminum has no endurance limit."
+    },
+    {
+      "rule_id": "RULE_CH12_002",
+      "category": "material_selection",
+      "subcategory": "deflection_optimization",
+      "name": "Material Selection for Deflection Control",
+      "description": "All steels have similar elastic modulus E ≈ 200 GPa, so deflection cannot be reduced by changing steel grades. Use geometry changes (plate thickness, support pillars) or aluminum (E=71.7 GPa, 3× more deflection) for special cases.",
+      "input_parameters": [
+        {
+          "name": "deflection_requirement_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Maximum acceptable deflection (e.g., 0.05 mm tight, 0.15 mm standard)"
+        },
+        {
+          "name": "cycle_time_priority",
+          "type": "string",
+          "enum": ["critical", "important", "normal"],
+          "description": "Importance of minimizing cycle time (aluminum has 5× better thermal conductivity)"
+        },
+        {
+          "name": "production_volume",
+          "type": "integer",
+          "unit": "parts",
+          "description": "Expected production volume"
+        }
+      ],
+      "logic": "All steels (P20, H13, 1045, 4140) have E ≈ 200-210 GPa → changing steel grade does NOT reduce deflection. To reduce deflection: (1) Increase plate thickness (stiffness ∝ H³), (2) Add support pillars, (3) Reduce unsupported span. Aluminum (E=71.7 GPa) has 3× more deflection than steel for same geometry → avoid for high-deflection applications BUT consider for short cycle time (k_thermal=167 vs 29 W/m·K).",
+      "constraints": [
+        {
+          "parameter": "elastic_modulus",
+          "condition": "material == 'steel'",
+          "value": "200-210 GPa",
+          "description": "All steels have similar E → no deflection improvement from grade change"
+        },
+        {
+          "parameter": "deflection_aluminum_vs_steel",
+          "operator": "≈",
+          "value": "3.0×",
+          "description": "Aluminum deflects 3× more than steel for same geometry (E_al/E_steel = 71.7/210)"
+        },
+        {
+          "parameter": "material",
+          "condition": "deflection_requirement_mm < 0.05 AND production_volume > 100000",
+          "recommendation": "Steel (P20 or H13)",
+          "description": "Tight deflection tolerance and high volume requires steel stiffness and durability"
+        },
+        {
+          "parameter": "material",
+          "condition": "cycle_time_priority == 'critical' AND production_volume < 50000",
+          "recommendation": "Aluminum (if deflection acceptable)",
+          "description": "Aluminum for fast cycle time in low-volume applications"
+        }
+      ],
+      "typical_values": {
+        "elastic_modulus_steels": "200-210 GPa (P20, H13, 1045, 4140 all similar)",
+        "elastic_modulus_aluminum": "71.7 GPa (Al 7075), 70 GPa (Al 6061)",
+        "thermal_conductivity_aluminum": "167 W/m·K (5× better than steel)",
+        "thermal_conductivity_steel": "29 W/m·K (P20)",
+        "deflection_sensitivity": "δ ∝ 1/E → 3× deflection for aluminum vs steel"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_003", "EQ_CH12_006", "EQ_CH12_007"],
+        "rules": ["RULE_CH12_004"],
+        "chapters": ["Chapter 9 - Cooling (thermal conductivity)", "Appendix B - Material Properties"],
+        "source_section": "12.1.3 Minimize Mold Size"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Key insight from Section 12.1.3: 'all steels have nearly the same elastic modulus, around 200 GPa. As a result, the mold designer cannot change the deflection by steel selection.' Deflection control requires geometry changes."
+    },
+    {
+      "rule_id": "RULE_CH12_003",
+      "category": "stress_analysis",
+      "subcategory": "compressive_stress",
+      "name": "Calculate and Verify Compressive Stress in Support Plates",
+      "description": "Estimate compressive stress from clamp force distributed over support area. Verify σ < σ_limit. Deflection from compression is typically small (<0.05 mm) and uniform, so not usually critical for flashing.",
+      "input_parameters": [
+        {
+          "name": "clamp_force_kN",
+          "type": "float",
+          "unit": "kN",
+          "description": "Total clamp force (e.g., 200 tons = 1960 kN)"
+        },
+        {
+          "name": "support_area_mm2",
+          "type": "float",
+          "unit": "mm²",
+          "description": "Effective support area (exclude cavities, leader pins, bushings)"
+        },
+        {
+          "name": "material_limit_stress_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Limit stress for material (yield/safety_factor or endurance)"
+        },
+        {
+          "name": "stack_height_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Total mold stack height for deflection calculation"
+        }
+      ],
+      "logic": "σ = F / A_compression. Check σ < σ_limit. Calculate strain ε = σ / E. Calculate deflection δ = ε × L. Typical result: σ = 10-30 MPa (safe), δ = 0.010-0.050 mm (uniform, acceptable). For deep cavities (>50 mm), consider compensating cavity depth by +δ to account for compression.",
+      "constraints": [
+        {
+          "parameter": "compressive_stress",
+          "operator": "<",
+          "value": "material_limit_stress_MPa",
+          "description": "Compressive stress must be below limit stress"
+        },
+        {
+          "parameter": "deflection_compression",
+          "typical_range": "0.010-0.050 mm",
+          "description": "Compression deflection typically small and uniform"
+        },
+        {
+          "parameter": "support_area",
+          "note": "Exclude cavity area, leader pins, guide bushings from A_compression",
+          "description": "Only load-bearing material area counts"
+        }
+      ],
+      "typical_values": {
+        "clamp_force": "1960 kN (200 tons), 4900 kN (500 tons) typical",
+        "support_area": "40,000-150,000 mm² (200×200 to 400×375 mm) typical",
+        "compressive_stress_typical": "10-30 MPa (well below yield for most materials)",
+        "deflection_typical": "0.010-0.050 mm (small, uniform)",
+        "elastic_modulus_steel": "205-210 GPa"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_002", "EQ_CH12_003", "EQ_CH12_004"],
+        "source_section": "12.2.1 Plate Compression",
+        "example_location": "Lines 127-185 (Bezel mold 200 tons → σ=17 MPa, δ=0.024 mm)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Compression stress analysis from Section 12.2.1. Example: 200 tons on 115,000 mm² → 17 MPa stress → 0.024 mm deflection (acceptable)."
+    },
+    {
+      "rule_id": "RULE_CH12_004",
+      "category": "deflection_control",
+      "subcategory": "plate_bending",
+      "name": "Size Plates to Control Bending Deflection and Prevent Flashing",
+      "description": "Plate bending from unsupported regions is primary deflection concern. Deflection δ ∝ L³/H³ → reduce unsupported span L or increase combined thickness H. Target: δ < 0.050 mm (tight), δ < 0.150 mm (standard).",
+      "input_parameters": [
+        {
+          "name": "cavity_pressure_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Melt pressure in cavity (50-150 MPa typical)"
+        },
+        {
+          "name": "unsupported_span_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Distance between supports (ejector housing rails)"
+        },
+        {
+          "name": "combined_plate_thickness_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Combined thickness of core insert + support plate"
+        },
+        {
+          "name": "tolerance_class",
+          "type": "string",
+          "enum": ["tight", "standard", "commercial"],
+          "description": "Part tolerance class"
+        }
+      ],
+      "logic": "Calculate δ = (F × L³) / (48 × E × I), where I = (W × H³) / 12. IF δ > target: (1) Reduce L by adding support pillars, (2) Increase H (doubling H → 1/8 deflection), (3) Increase W if possible. Conservative: use central load equation (result 60% higher than distributed load). Target: δ < 0.05 mm (tight), δ < 0.15 mm (standard), δ < 0.30 mm (commercial). Deflection > 0.20 mm → flashing risk at parting lines.",
+      "constraints": [
+        {
+          "parameter": "deflection_bending",
+          "condition": "tolerance_class == 'tight'",
+          "operator": "<",
+          "value": 0.050,
+          "unit": "mm",
+          "description": "Tight tolerance requires minimal deflection"
+        },
+        {
+          "parameter": "deflection_bending",
+          "condition": "tolerance_class == 'standard'",
+          "operator": "<",
+          "value": 0.150,
+          "unit": "mm",
+          "description": "Standard tolerance allows moderate deflection"
+        },
+        {
+          "parameter": "deflection_bending",
+          "operator": "<",
+          "value": 0.200,
+          "unit": "mm",
+          "description": "Above 0.20 mm → high flashing risk (typical vent 0.02 mm)"
+        },
+        {
+          "parameter": "unsupported_span",
+          "recommendation": "<200 mm for P20 steel",
+          "description": "Reduce span with support pillars if L > 200 mm"
+        }
+      ],
+      "typical_values": {
+        "unsupported_span_typical": "150-300 mm (distance between ejector housing rails)",
+        "combined_plate_thickness": "50-150 mm (core + support plate)",
+        "deflection_acceptable_tight": "<0.050 mm",
+        "deflection_acceptable_standard": "<0.150 mm",
+        "deflection_excessive": ">0.200 mm (flashing risk)",
+        "stiffness_sensitivity": "δ ∝ 1/H³ → doubling H reduces deflection 8×"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_006", "EQ_CH12_007"],
+        "rules": ["RULE_CH12_005"],
+        "source_section": "12.2.2 Plate Bending",
+        "example_location": "Lines 224-235 (200 tons, L=215.9 mm, H=120 mm → δ=0.057 mm)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Plate bending analysis from Section 12.2.2. Example shows 200 tons load on 215.9 mm span, 120 mm thickness → 0.057 mm deflection. Conservative (central load) gives 60% higher result than FEA (distributed load)."
+    },
+    {
+      "rule_id": "RULE_CH12_005",
+      "category": "deflection_control",
+      "subcategory": "support_pillars",
+      "name": "Add Support Pillars to Reduce Unsupported Span and Deflection",
+      "description": "Support pillars directly under high-force regions reduce unsupported span and deflection significantly. Place pillars to minimize interference with ejector pins. Optimize pillar size, number, and location.",
+      "input_parameters": [
+        {
+          "name": "initial_deflection_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Deflection without support pillars (from plate bending analysis)"
+        },
+        {
+          "name": "ejector_pin_layout",
+          "type": "array",
+          "description": "Ejector pin locations to avoid interference"
+        },
+        {
+          "name": "cavity_pressure_distribution",
+          "type": "string",
+          "description": "Location of highest cavity pressure (target for pillar placement)"
+        }
+      ],
+      "logic": "Place support pillars directly under high-pressure regions if possible. Reduce unsupported span L to minimize deflection (δ ∝ L³). Trade-offs: (1) Two smaller pillars vs one large central pillar, (2) Pillar interference with ejector pins vs knockout rod, (3) Support pillar diameter vs compressive stress. Typical: reduce span from 200-300 mm to 100-150 mm → deflection reduced 4-8×.",
+      "constraints": [
+        {
+          "parameter": "pillar_placement",
+          "recommendation": "Directly under cavity if possible",
+          "description": "Minimize bending moment by placing pillar near load"
+        },
+        {
+          "parameter": "pillar_interference",
+          "condition": "Check against ejector pins, knockout rod, cooling channels",
+          "description": "Avoid conflicts with other mold components"
+        },
+        {
+          "parameter": "pillar_diameter",
+          "note": "Size for compressive stress < σ_limit (typically 50-100 mm diameter)",
+          "description": "Ensure pillar doesn't yield under compressive load"
+        },
+        {
+          "parameter": "reduced_span",
+          "recommendation": "<150 mm with pillars",
+          "description": "Target reduced span for acceptable deflection"
+        }
+      ],
+      "typical_values": {
+        "deflection_reduction": "4-8× with strategic pillar placement",
+        "pillar_diameter": "50-100 mm typical",
+        "pillar_spacing": "Reduce unsupported span to <150 mm",
+        "pillar_location_options": "Two outside ejector blades, one central, one intermediate"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_006"],
+        "rules": ["RULE_CH12_004"],
+        "source_section": "12.2.3 Support Pillars",
+        "example_location": "Lines 245-262 (Multiple pillar layout options for bezel mold)"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Support pillar design from Section 12.2.3. Multiple layout options discussed: two smaller pillars outside ejectors, one large central (may conflict with knockout rod), one intermediate size."
+    },
+    {
+      "rule_id": "RULE_CH12_006",
+      "category": "core_design",
+      "subcategory": "hoop_stress",
+      "name": "Size Hollow Core Wall Thickness to Withstand Hoop Stress",
+      "description": "Hollow cores (for cooling channels) must have sufficient wall thickness to withstand hoop stress from internal melt pressure. Design for fatigue (endurance stress) for high-volume production, or overpressure (yield/safety) for low-volume.",
+      "input_parameters": [
+        {
+          "name": "melt_pressure_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Expected melt pressure in cavity (50-150 MPa typical)"
+        },
+        {
+          "name": "core_outer_diameter_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Outer diameter of core insert"
+        },
+        {
+          "name": "expected_cycles",
+          "type": "integer",
+          "unit": "cycles",
+          "description": "Expected number of molding cycles"
+        },
+        {
+          "name": "material_endurance_stress_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Material endurance stress for desired cycle count"
+        }
+      ],
+      "logic": "Calculate required wall thickness: h_core > (P × φ_core) / (2 × σ_limit). Two failure modes to check: (1) FATIGUE: Use σ_limit = endurance stress for expected cycles (e.g., 140 MPa for Al 6061-T6 at 100k cycles). (2) OVERPRESSURE: Use σ_limit = yield / safety_factor for accidental max pressure (e.g., 200 MPa). Take more conservative (thicker wall) result. For P20 at 150 MPa pressure: h > φ/3. For aluminum at 80 MPa (100k cycles): h > φ/3.5.",
+      "constraints": [
+        {
+          "parameter": "wall_thickness",
+          "operator": ">",
+          "value": "(P × φ_core) / (2 × σ_limit)",
+          "description": "Minimum wall thickness from hoop stress constraint"
+        },
+        {
+          "parameter": "inner_diameter",
+          "operator": "<",
+          "value": "φ_core × (1 - P / σ_limit)",
+          "description": "Maximum cooling channel diameter"
+        },
+        {
+          "parameter": "safety_check_fatigue",
+          "condition": "expected_cycles > 10000",
+          "note": "Use endurance stress from s-n curve for σ_limit",
+          "description": "High-volume production requires fatigue analysis"
+        },
+        {
+          "parameter": "safety_check_overpressure",
+          "note": "Check yield stress / safety_factor for accidental max pressure scenario",
+          "description": "Single overpressure cycle could cause yielding"
+        }
+      ],
+      "typical_values": {
+        "melt_pressure_typical": "50-150 MPa, up to 200 MPa for thin-wall",
+        "core_outer_diameter": "20-100 mm typical",
+        "wall_thickness_minimum": "5-15 mm depending on diameter and pressure",
+        "p20_endurance_stress": "450 MPa",
+        "aluminum_6061_t6_100k_cycles": "140 MPa",
+        "aluminum_6061_t6_yield": "483 MPa",
+        "hoop_stress_typical": "100-400 MPa for standard applications"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_009", "EQ_CH12_010", "EQ_CH12_011"],
+        "rules": ["RULE_CH12_001"],
+        "source_section": "12.3.2 Compressive Hoop Stresses",
+        "example_location": "Lines 562-577 (60 mm OD, 10 mm wall, 80 MPa → σ_hoop=240 MPa safe, but max ID=25.7 mm for Al 100k cycles)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Hoop stress design from Section 12.3.2. Key insight: fatigue is more critical than yield for aluminum (25.7 mm vs 39.5 mm max ID). Always check both failure modes."
+    },
+    {
+      "rule_id": "RULE_CH12_007",
+      "category": "core_design",
+      "subcategory": "core_deflection",
+      "name": "Minimize Core Deflection from Lateral Pressure Gradients",
+      "description": "Slender cores deflect laterally from pressure differences around perimeter (side gating). Deflection δ ∝ L⁴ → extremely sensitive to core length. Minimize L/D ratio, use solid cores, interlock to stationary side, or use center/opposing gates.",
+      "input_parameters": [
+        {
+          "name": "core_length_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Core height (free length if cantilevered)"
+        },
+        {
+          "name": "core_outer_diameter_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Outer diameter of core"
+        },
+        {
+          "name": "pressure_difference_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Pressure difference across core (10-50% of filling pressure for side gates)"
+        },
+        {
+          "name": "gate_location",
+          "type": "string",
+          "enum": ["side", "center", "opposing", "ring"],
+          "description": "Gate configuration affects pressure gradient"
+        }
+      ],
+      "logic": "Calculate δ = (ΔP × L⁴) / (3 × E × I). Check δ < 0.10 mm (acceptable), δ > 0.20 mm (excessive). IF L/D > 5 (slender): high risk. Mitigation strategies: (1) Reduce L (shortest core possible), (2) Increase D (solid core if possible), (3) Interlock core to stationary side (reduces deflection to ~10%), (4) Use center gate or opposing gates (minimize ΔP), (5) Add flow leaders to balance filling. Side gating: ΔP ≈ 50% filling pressure. Long cores: ΔP ≈ 10% but L⁴ dominates.",
+      "constraints": [
+        {
+          "parameter": "core_deflection",
+          "operator": "<",
+          "value": 0.100,
+          "unit": "mm",
+          "description": "Acceptable deflection for standard applications"
+        },
+        {
+          "parameter": "core_deflection",
+          "operator": "<",
+          "value": 0.200,
+          "unit": "mm",
+          "description": "Excessive deflection → wall thickness variation, flashing risk"
+        },
+        {
+          "parameter": "length_diameter_ratio",
+          "operator": "<",
+          "value": 5.0,
+          "description": "L/D < 5 preferred to minimize slenderness"
+        },
+        {
+          "parameter": "interlock",
+          "condition": "L/D > 5",
+          "recommendation": "Interlock core to stationary side",
+          "description": "Reduces deflection to ~10% of cantilever value"
+        },
+        {
+          "parameter": "gate_type",
+          "condition": "core_deflection_risk == 'high'",
+          "recommendation": "Center gate, opposing gates, or ring gate",
+          "description": "Balanced gating minimizes pressure gradient ΔP"
+        }
+      ],
+      "typical_values": {
+        "pressure_difference_side_gate": "50% of filling pressure (e.g., 40 MPa for 80 MPa fill)",
+        "pressure_difference_long_core": "10% of filling pressure but L⁴ effect dominates",
+        "core_length": "20-200 mm typical",
+        "deflection_acceptable": "<0.100 mm",
+        "deflection_excessive": ">0.200 mm",
+        "interlock_deflection_reduction": "~90% (reduces to 10% of cantilever)",
+        "deflection_sensitivity": "δ ∝ L⁴ → doubling L increases deflection 16×"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_012", "EQ_CH12_013"],
+        "source_section": "12.3.3 Core Deflection",
+        "example_location": "Lines 604-627 (58 mm core, 40 MPa ΔP → δ=0.025 mm acceptable)"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Core deflection from Section 12.3.3. Key insight: δ ∝ L⁴ makes core length extremely critical. Interlocking reduces deflection to ~10%. Flow leaders and center gating reduce ΔP."
+    },
+    {
+      "rule_id": "RULE_CH12_008",
+      "category": "stress_analysis",
+      "subcategory": "von_mises_criterion",
+      "name": "Apply Von Mises Stress Criterion for Multiaxial Loading",
+      "description": "For combined stress states (compression + shear, or biaxial stresses), use Von Mises equivalent stress σ_vm to predict failure. Compare σ_vm to limit stress σ_limit.",
+      "input_parameters": [
+        {
+          "name": "principal_stress_1_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "First principal stress σ_1"
+        },
+        {
+          "name": "principal_stress_2_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Second principal stress σ_2"
+        },
+        {
+          "name": "shear_stress_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Shear stress τ_xy (if applicable)"
+        },
+        {
+          "name": "material_limit_stress_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Limit stress (yield/safety or endurance)"
+        }
+      ],
+      "logic": "Calculate σ_vm = √(σ_x² - σ_x·σ_y + σ_y² + 3·τ_xy²). Alternatively for principal stresses: σ_vm = √(σ_1² - σ_1·σ_2 + σ_2²). Verify σ_vm < σ_limit. Von Mises criterion applies to ductile materials (steels, aluminum). For brittle materials (cast iron), use maximum principal stress criterion instead.",
+      "constraints": [
+        {
+          "parameter": "von_mises_stress",
+          "operator": "<",
+          "value": "material_limit_stress_MPa",
+          "description": "Von Mises stress must be below limit stress for safe design"
+        },
+        {
+          "parameter": "material_type",
+          "condition": "material is ductile (steel, aluminum)",
+          "note": "Von Mises criterion applies",
+          "description": "Use Von Mises for ductile failure prediction"
+        },
+        {
+          "parameter": "material_type",
+          "condition": "material is brittle (cast iron)",
+          "note": "Use maximum principal stress criterion instead",
+          "description": "Brittle materials fail differently"
+        }
+      ],
+      "typical_values": {
+        "von_mises_safe_p20": "<115 MPa (230 MPa yield / 2)",
+        "von_mises_safe_h13": "<750 MPa (1500 MPa yield / 2)",
+        "von_mises_safe_aluminum": "<240 MPa (for fatigue at 10k cycles)",
+        "typical_loading": "Compression + bending in support plates, compression + hoop in cores"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_001"],
+        "rules": ["RULE_CH12_001"],
+        "source_section": "12.1.1 Minimize Stress",
+        "example_location": "Lines 27-31"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Von Mises criterion from Section 12.1.1. Used to predict failure under multiaxial loading. Formula reconstructed from standard stress analysis theory."
+    },
+    {
+      "rule_id": "RULE_CH12_009",
+      "category": "fastening_systems",
+      "subcategory": "fit_selection",
+      "name": "Select Appropriate Fit Class for Component Mating",
+      "description": "Choose fit class based on assembly requirements: LC (clearance) for easy assembly/disassembly, LT (transition) for precision, LN (locational interference) for rigidity and alignment, FN (force) for permanent assembly.",
+      "input_parameters": [
+        {
+          "name": "assembly_requirement",
+          "type": "string",
+          "enum": ["easy_assembly", "precision_alignment", "rigid_location", "permanent"],
+          "description": "Primary assembly objective"
+        },
+        {
+          "name": "lateral_forces",
+          "type": "string",
+          "enum": ["none", "low", "medium", "high"],
+          "description": "Expected lateral forces during molding"
+        },
+        {
+          "name": "thermal_expansion_concern",
+          "type": "boolean",
+          "description": "Whether thermal expansion mismatch is a concern"
+        },
+        {
+          "name": "press_capacity_kN",
+          "type": "float",
+          "unit": "kN",
+          "description": "Available press capacity for insertion (if force fit)"
+        }
+      ],
+      "logic": "LC fits: Clearance (0.000-0.050 mm) for easy assembly, minimal lateral rigidity. LT fits: Transition (−0.010 to +0.020 mm) for precision alignment with moderate assembly force. LN fits: Locational interference (0.005-0.025 mm) for accurate location and lateral rigidity, requires press OR screw retention in height direction. FN fits: Force/drive interference (0.010-0.100 mm) for semi-permanent assembly, high press force (100-1000 kN). ALWAYS provide screws or other retention in height direction even for interference fits.",
+      "constraints": [
+        {
+          "parameter": "fit_class",
+          "condition": "assembly_requirement == 'easy_assembly'",
+          "value": "LC1 or LC2",
+          "description": "Clearance fit for easy assembly and disassembly"
+        },
+        {
+          "parameter": "fit_class",
+          "condition": "assembly_requirement == 'precision_alignment'",
+          "value": "LT1 or LT2",
+          "description": "Transition fit for precision with moderate force"
+        },
+        {
+          "parameter": "fit_class",
+          "condition": "assembly_requirement == 'rigid_location' AND lateral_forces IN ['medium', 'high']",
+          "value": "LN1, LN2, or LN3",
+          "description": "Locational interference for lateral rigidity"
+        },
+        {
+          "parameter": "fit_class",
+          "condition": "assembly_requirement == 'permanent'",
+          "value": "FN1, FN2, or FN3",
+          "description": "Force fit for semi-permanent assembly"
+        },
+        {
+          "parameter": "press_capacity",
+          "condition": "fit_class IN ['FN1', 'FN2', 'FN3']",
+          "note": "Calculate required insertion force, verify press capacity sufficient",
+          "description": "FN fits require 100-1000 kN insertion force"
+        },
+        {
+          "parameter": "retention_screws",
+          "condition": "fit_class IN ['LN1', 'LN2', 'LN3', 'FN1', 'FN2', 'FN3']",
+          "note": "ALWAYS provide screws for height direction retention",
+          "description": "Interference fits don't provide significant retention force in height direction"
+        }
+      ],
+      "typical_values": {
+        "lc_clearance": "0.000-0.050 mm (easy assembly, low rigidity)",
+        "lt_transition": "−0.010 to +0.020 mm (precision, moderate force)",
+        "ln_interference": "0.005-0.025 mm (locational, lateral rigidity)",
+        "fn_interference": "0.010-0.100 mm (force fit, high press force)",
+        "insertion_force_ln": "10-100 kN (hand press or light machine press)",
+        "insertion_force_fn": "100-1000 kN (heavy press required)"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_014", "EQ_CH12_015", "EQ_CH12_016", "EQ_CH12_017", "EQ_CH12_018"],
+        "tables": ["TABLE_CH12_003"],
+        "source_section": "12.4.1 Fits",
+        "example_location": "Lines 637-723 (FN1 fit: 88.9 mm diameter → 0.06 mm interference → 808 kN insertion force)"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Fit selection from Section 12.4.1 based on ANSI B4.1 standard. Example shows FN1 fit requires 808 kN (180,000 lbs) insertion force. Always provide screws for height retention."
+    },
+    {
+      "rule_id": "RULE_CH12_010",
+      "category": "fastening_systems",
+      "subcategory": "interference_fits",
+      "name": "Calculate Insertion Force for Interference Fits to Verify Press Capacity",
+      "description": "Estimate insertion force for interference fits to ensure press capacity is sufficient. Force depends on interference amount, contact area, and friction. FN fits typically require 100-1000 kN.",
+      "input_parameters": [
+        {
+          "name": "nominal_diameter_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Nominal diameter of fit (or apparent diameter for rectangular)"
+        },
+        {
+          "name": "fit_class",
+          "type": "string",
+          "enum": ["LN1", "LN2", "LN3", "FN1", "FN2", "FN3"],
+          "description": "Fit class from ANSI B4.1"
+        },
+        {
+          "name": "contact_height_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Height of contact zone between insert and plate"
+        },
+        {
+          "name": "material_modulus_GPa",
+          "type": "float",
+          "unit": "GPa",
+          "description": "Elastic modulus (assume same for both components)"
+        },
+        {
+          "name": "friction_coefficient",
+          "type": "float",
+          "unit": "dimensionless",
+          "description": "Friction coefficient (0.5-1.5 for steel-steel, use 1.0 conservative)"
+        }
+      ],
+      "logic": "Calculate expected interference: l_interference = C_interference × ∛D (from ANSI B4.1 Table). Calculate compressive stress: σ = (E × l_interference) / (2 × D). Calculate insertion force: F = σ × π × D × H × f. Compare F to available press capacity. IF F > capacity: (1) Use lighter fit class (LN instead of FN), (2) Provide taper on leading edge for easier alignment and insertion, (3) Use thermal expansion (heat plate, cool insert) for assembly.",
+      "constraints": [
+        {
+          "parameter": "insertion_force",
+          "operator": "<",
+          "value": "available_press_capacity",
+          "description": "Insertion force must not exceed press capacity"
+        },
+        {
+          "parameter": "friction_coefficient",
+          "typical_range": "0.5-1.5 for dry steel-steel",
+          "recommendation": "Use 1.0 for conservative estimate",
+          "description": "Conservative assumption for safety"
+        },
+        {
+          "parameter": "taper",
+          "recommendation": "Provide slight leading edge taper for alignment",
+          "description": "Assists insertion and prevents galling"
+        }
+      ],
+      "typical_values": {
+        "ln1_interference": "0.005-0.015 mm typical",
+        "fn1_interference": "0.010-0.030 mm typical",
+        "fn3_interference": "0.030-0.100 mm typical",
+        "insertion_force_ln": "10-100 kN",
+        "insertion_force_fn1": "100-500 kN",
+        "insertion_force_fn3": "500-1000 kN",
+        "friction_coefficient": "1.0 (conservative for dry steel-steel)"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_016", "EQ_CH12_017", "EQ_CH12_018"],
+        "rules": ["RULE_CH12_009"],
+        "source_section": "12.4.1 Fits",
+        "example_location": "Lines 711-723 (88.9 mm diameter, FN1, 42 mm height → 808 kN force)"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Insertion force calculation from Section 12.4.1. Example: 88.9 mm diameter, 0.06 mm interference, 42 mm contact height → 808 kN (180,000 lbs). Press capacity is critical constraint."
+    },
+    {
+      "rule_id": "RULE_CH12_011",
+      "category": "fastening_systems",
+      "subcategory": "socket_head_cap_screws",
+      "name": "Size Socket Head Cap Screws for Worst-Case Loading with Safety Margins",
+      "description": "Specify socket head cap screw size based on worst-case loading scenario (shock, single screw support, overpressure). Use conservative estimates: σ_ultimate=800 MPa, n_g=10 (gravity multiplier for shock).",
+      "input_parameters": [
+        {
+          "name": "total_mass_kg",
+          "type": "float",
+          "unit": "kg",
+          "description": "Total mass supported (e.g., mold half mass)"
+        },
+        {
+          "name": "number_of_screws",
+          "type": "integer",
+          "unit": "screws",
+          "description": "Number of screws in assembly"
+        },
+        {
+          "name": "application_criticality",
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"],
+          "description": "Consequence of failure (loss of equipment, life, etc.)"
+        },
+        {
+          "name": "shock_loading",
+          "type": "boolean",
+          "description": "Whether shock loading is possible (crane, impact)"
+        }
+      ],
+      "logic": "Worst-case: assume only ONE screw carries entire load (other screws loose or under-torqued). Apply gravity multiplier n_g = 10 for shock (crane handling). Calculate F_max = mass × g × n_g × (L_COG / L_screw) for moment arm effect. Calculate required screw strength: F_ultimate = σ_ultimate × π × d²/4, use σ_ultimate=800 MPa. Select screw size where F_ultimate > F_max with safety margin. Standard sizes: M8 (40 kN), M10 (63 kN), M12 (90 kN), M16 (161 kN).",
+      "constraints": [
+        {
+          "parameter": "screw_strength",
+          "operator": ">",
+          "value": "F_max",
+          "description": "Ultimate strength must exceed worst-case load"
+        },
+        {
+          "parameter": "gravity_multiplier",
+          "condition": "shock_loading == true",
+          "value": 10,
+          "description": "High safety margin for shock loading (crane, impact)"
+        },
+        {
+          "parameter": "gravity_multiplier",
+          "condition": "shock_loading == false",
+          "value": 2,
+          "description": "Standard safety margin for static loading"
+        },
+        {
+          "parameter": "worst_case_assumption",
+          "note": "Assume only ONE screw carries full load if application is critical",
+          "description": "Conservative design for critical applications"
+        }
+      ],
+      "typical_values": {
+        "socket_head_cap_screw_ultimate_stress": "800 MPa (DIN/ISO standard)",
+        "m8_ultimate_load": "40 kN (800 MPa × 50.3 mm²)",
+        "m10_ultimate_load": "63 kN (800 MPa × 78.5 mm²)",
+        "m12_ultimate_load": "90 kN (800 MPa × 113 mm²)",
+        "m16_ultimate_load": "161 kN (800 MPa × 201 mm²)",
+        "gravity_multiplier_shock": "10 (crane handling, impact)",
+        "gravity_multiplier_static": "2 (normal service)"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_019"],
+        "tables": ["TABLE_CH12_005"],
+        "source_section": "12.4.2 Socket Head Cap Screws",
+        "example_location": "Lines 736-756"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Socket head cap screw sizing from Section 12.4.2. Conservative approach: assume worst case (single screw, shock loading with n_g=10), use σ_ultimate=800 MPa."
+    },
+    {
+      "rule_id": "RULE_CH12_012",
+      "category": "stress_analysis",
+      "subcategory": "stress_concentrations",
+      "name": "Avoid Stress Concentrations Through Geometry Optimization",
+      "description": "Stress concentrations at corners, holes, and abrupt section changes can multiply nominal stress by K_t = 1.5-3.0×. Use generous radii (R ≥ 3 mm), gradual transitions, and avoid sharp corners.",
+      "input_parameters": [
+        {
+          "name": "nominal_stress_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Calculated stress assuming no stress concentration"
+        },
+        {
+          "name": "geometry_feature",
+          "type": "string",
+          "enum": ["sharp_corner", "hole", "abrupt_transition", "generous_radius", "gradual_transition"],
+          "description": "Geometric feature type"
+        },
+        {
+          "name": "material_limit_stress_MPa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Limit stress for material"
+        }
+      ],
+      "logic": "Stress concentration factor K_t depends on geometry: sharp corners (K_t=3.0), holes without relief (K_t=2.0-2.5), abrupt transitions (K_t=1.5-2.0), generous radii R≥3mm (K_t=1.2-1.3). Actual stress: σ_actual = K_t × σ_nominal. Design guidelines: (1) Use R ≥ 3 mm for all internal corners, (2) Provide gradual transitions between sections (taper > 15°), (3) Add relief grooves around holes, (4) Avoid sharp corners completely. IF σ_actual > σ_limit: redesign geometry to reduce K_t.",
+      "constraints": [
+        {
+          "parameter": "actual_stress",
+          "operator": "<",
+          "value": "material_limit_stress_MPa",
+          "description": "Stress with concentration factor must be below limit"
+        },
+        {
+          "parameter": "corner_radius",
+          "operator": ">=",
+          "value": 3.0,
+          "unit": "mm",
+          "description": "Minimum radius for internal corners"
+        },
+        {
+          "parameter": "section_transition",
+          "recommendation": "Gradual taper > 15°",
+          "description": "Avoid abrupt section changes"
+        },
+        {
+          "parameter": "sharp_corners",
+          "recommendation": "Eliminate completely",
+          "description": "Sharp corners cause highest stress concentrations"
+        }
+      ],
+      "typical_values": {
+        "kt_sharp_corner": "2.5-3.0 (highest concentration)",
+        "kt_hole_no_relief": "2.0-2.5",
+        "kt_abrupt_transition": "1.5-2.0",
+        "kt_generous_radius_3mm": "1.2-1.3 (low concentration)",
+        "recommended_radius": "≥3 mm for all internal corners",
+        "recommended_taper": ">15° for section transitions"
+      },
+      "related": {
+        "formulas": ["EQ_CH12_001"],
+        "source_section": "12.2.6 Stress Concentrations",
+        "example_location": "Section 12.2.6 (not fully excerpted)"
+      },
+      "confidence": 0.85,
+      "extraction_notes": "Stress concentration guidance from Section 12.2.6. Design philosophy: avoid sharp corners, use generous radii, provide gradual transitions. K_t factors from standard stress analysis references."
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 3, "title": "Mold Cost Estimation", "relevance": "Material selection and structural complexity affect cost"},
+      {"chapter": 5, "title": "Cavity Filling Analysis", "relevance": "Injection pressure determines structural loading"},
+      {"chapter": 10, "title": "Shrinkage and Warpage", "relevance": "Structural deflection affects dimensional accuracy"},
+      {"chapter": 11, "title": "Ejection System Design", "relevance": "Ejection forces create structural loading"}
+    ],
+    "referenced_appendices": [
+      {"appendix": "B", "title": "Mold Materials", "relevance": "Material properties (E, σ_y, σ_u, σ_endurance) for calculations"}
+    ],
+    "referenced_standards": [
+      {"standard": "ANSI B4.1-1967 (R1999)", "description": "Preferred Limits and Fits for Cylindrical Parts"},
+      {"standard": "DIN/ISO", "description": "Socket head cap screw specifications"}
+    ]
+  },
+  "usage_notes": [
+    "All rules assume elastic behavior with safety factors or fatigue considerations",
+    "Material selection driven by: (1) stress requirements (yield, endurance), (2) production volume, (3) abrasiveness of resin",
+    "Deflection control requires geometry changes (plate thickness, support pillars), not material changes",
+    "Core design critical for: (1) hoop stress in hollow cores, (2) lateral deflection for slender cores",
+    "Fastening systems: always provide screws for height retention even with interference fits",
+    "Stress concentrations: avoid sharp corners, use generous radii ≥3 mm",
+    "Worst-case loading: assume single screw support, shock loading (n_g=10) for critical applications"
+  ]
+}

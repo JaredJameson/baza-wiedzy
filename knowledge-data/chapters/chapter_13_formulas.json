@@ -1,0 +1,192 @@
+{
+  "formulas": [
+    {
+      "formula_id": "EQ_CH13_001",
+      "category": "Lost Core Materials",
+      "name": "Bismuth-Tin Alloy Composition",
+      "description": "Composition of low melting point alloy for lost core molding applications",
+      "formula_plain": "Alloy Composition = 58% Bi + 42% Sn",
+      "formula_latex": "\\text{Alloy} = 0.58\\,\\text{Bi} + 0.42\\,\\text{Sn}",
+      "variables": [
+        {
+          "symbol": "Bi",
+          "description": "Bismuth content",
+          "unit": "mass %",
+          "typical_range": "58% (fixed composition)"
+        },
+        {
+          "symbol": "Sn",
+          "description": "Tin content",
+          "unit": "mass %",
+          "typical_range": "42% (fixed composition)"
+        }
+      ],
+      "application": "Lost core molding for complex internal geometries that cannot be ejected conventionally. Core is melted out after molding.",
+      "source": {
+        "chapter": 13,
+        "section": "13.4.3",
+        "page": "estimate_from_chunk",
+        "equation_ref": "Text reference in lost core molding section"
+      },
+      "notes": "Eutectic composition provides lowest melting point (138°C) for easy removal without damaging thermoplastic part",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH13_002",
+      "category": "Lost Core Materials",
+      "name": "Bismuth-Tin Alloy Melting Point",
+      "description": "Melting temperature of 58/42 Bi-Sn eutectic alloy for lost core removal",
+      "formula_plain": "T_melt = 138°C",
+      "formula_latex": "T_{\\text{melt}} = 138\\,^{\\circ}\\text{C}",
+      "variables": [
+        {
+          "symbol": "T_melt",
+          "description": "Melting temperature of Bi-Sn alloy",
+          "unit": "°C",
+          "typical_range": "138°C (eutectic point)"
+        }
+      ],
+      "application": "Core is removed by heating part above 138°C, melting out the alloy. Must be below plastic heat deflection temperature (typically >80°C margin for common thermoplastics).",
+      "source": {
+        "chapter": 13,
+        "section": "13.4.3",
+        "page": "estimate_from_chunk",
+        "equation_ref": "Text reference in lost core molding section"
+      },
+      "notes": "Suitable for most thermoplastics (ABS, PC, PP, PA) with HDT >180°C. POM cores (dissolve in water) used for ceramics with higher sintering temperatures.",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH13_003",
+      "category": "Coinjection Control",
+      "name": "Coinjection Valve Switching Time",
+      "description": "Time required to switch between skin and core materials in coinjection molding",
+      "formula_plain": "t_switch = V_valve / Q_injection",
+      "formula_latex": "t_{\\text{switch}} = \\frac{V_{\\text{valve}}}{Q_{\\text{injection}}}",
+      "variables": [
+        {
+          "symbol": "t_switch",
+          "description": "Valve switching time",
+          "unit": "seconds",
+          "typical_range": "0.1-0.5 s depending on valve design and flow rate"
+        },
+        {
+          "symbol": "V_valve",
+          "description": "Volume in valve flow channels",
+          "unit": "cm³",
+          "typical_range": "2-10 cm³"
+        },
+        {
+          "symbol": "Q_injection",
+          "description": "Volumetric injection flow rate",
+          "unit": "cm³/s",
+          "typical_range": "20-100 cm³/s"
+        }
+      ],
+      "application": "Calculate timing for material switching in coinjection process. Valve must rotate to switch from skin material to core material after initial cavity fill.",
+      "source": {
+        "chapter": 13,
+        "section": "13.2.2",
+        "page": "estimate_from_chunk",
+        "equation_ref": "Derived from coinjection mold design discussion"
+      },
+      "notes": "Valve pin rotation with dual skewed flow channels enables smooth material transition. Critical for preventing blow-through (core material reaching cavity surface).",
+      "confidence": 0.85
+    },
+    {
+      "formula_id": "EQ_CH13_004",
+      "category": "Gas Assist Process",
+      "name": "Gas Assist Injection Timing",
+      "description": "Optimal timing for gas injection as percentage of cavity fill",
+      "formula_plain": "t_gas = t_fill × 0.80 to 0.95",
+      "formula_latex": "t_{\\text{gas}} = t_{\\text{fill}} \\times (0.80 \\text{ to } 0.95)",
+      "variables": [
+        {
+          "symbol": "t_gas",
+          "description": "Time to initiate gas injection",
+          "unit": "seconds",
+          "typical_range": "After 80-95% cavity fill"
+        },
+        {
+          "symbol": "t_fill",
+          "description": "Total cavity filling time",
+          "unit": "seconds",
+          "typical_range": "1-5 s depending on part size"
+        }
+      ],
+      "application": "Gas (typically nitrogen) is injected after partial cavity fill to create hollow sections and push melt to cavity extremities. Too early causes breakthrough, too late causes insufficient penetration.",
+      "source": {
+        "chapter": 13,
+        "section": "13.3",
+        "page": "estimate_from_chunk",
+        "equation_ref": "Derived from gas assist molding discussion"
+      },
+      "notes": "Gas pressure typically 5-20 MPa. Flow channel placement critical for controlled hollow section formation.",
+      "confidence": 0.85
+    },
+    {
+      "formula_id": "EQ_CH13_005",
+      "category": "Water Assist Process",
+      "name": "Water Cooling Advantage Factor",
+      "description": "Heat capacity advantage of water assist over gas assist for cooling",
+      "formula_plain": "Cooling_advantage = C_p,water / C_p,gas ≈ 4",
+      "formula_latex": "\\text{Cooling Advantage} = \\frac{C_{p,\\text{water}}}{C_{p,\\text{gas}}} \\approx 4",
+      "variables": [
+        {
+          "symbol": "C_p,water",
+          "description": "Specific heat capacity of water",
+          "unit": "J/(g·K)",
+          "typical_range": "4.18 J/(g·K)"
+        },
+        {
+          "symbol": "C_p,gas",
+          "description": "Specific heat capacity of nitrogen gas",
+          "unit": "J/(g·K)",
+          "typical_range": "~1.04 J/(g·K)"
+        }
+      ],
+      "application": "Water assist provides approximately 4× better cooling than gas assist, enabling 30-50% cycle time reduction for heavy wall parts. However, requires corrosion-resistant SS420 stainless steel for all water contact surfaces.",
+      "source": {
+        "chapter": 13,
+        "section": "13.3",
+        "page": "estimate_from_chunk",
+        "equation_ref": "Derived from water assist advantages discussion"
+      },
+      "notes": "Water assist trades corrosion concerns for superior cooling. Critical for thick wall parts (>5mm) where cooling is limiting factor.",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH13_006",
+      "category": "In-Mold Labeling",
+      "name": "In-Mold Label Film Thickness",
+      "description": "Typical film thickness for in-mold labeling applications",
+      "formula_plain": "t_film ≈ 0.15 mm (5 mils)",
+      "formula_latex": "t_{\\text{film}} \\approx 0.15\\,\\text{mm} = 5\\,\\text{mils}",
+      "variables": [
+        {
+          "symbol": "t_film",
+          "description": "Film thickness for in-mold labels",
+          "unit": "mm (or mils)",
+          "typical_range": "0.13-0.18 mm (5-7 mils)"
+        }
+      ],
+      "application": "Pre-printed decorative film is placed in mold cavity using static charge (10-20 kV electrode) or indexed carrier ribbon system. Film bonds with injected plastic during molding.",
+      "source": {
+        "chapter": 13,
+        "section": "13.7",
+        "page": "estimate_from_chunk",
+        "equation_ref": "Text reference in in-mold labeling section"
+      },
+      "notes": "Thermoformed labels used for contoured surfaces. Indexed carrier ribbon enables high-volume continuous production.",
+      "confidence": 0.90
+    }
+  ],
+  "metadata": {
+    "total_formulas": 6,
+    "extraction_date": "2025-12-03",
+    "chapter": 13,
+    "chapter_title": "Special Molding Technologies",
+    "schema_version": "1.0",
+    "notes": "Chapter 13 focuses primarily on process descriptions and mold design approaches rather than mathematical formulas. Most engineering calculations (flow, cooling, structural) reference formulas from other chapters (5, 6, 9, 12). Formulas extracted here are process-specific parameters and material properties."
+  }
+}

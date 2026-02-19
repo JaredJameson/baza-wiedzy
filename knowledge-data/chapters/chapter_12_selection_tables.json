@@ -1,0 +1,491 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": 12,
+    "chapter_title": "Structural System Design",
+    "source_document": "Injection Mold Design Engineering",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "table_metadata": {
+    "total_tables": 6,
+    "table_categories": {
+      "material_properties": 2,
+      "stress_limits": 1,
+      "fit_tolerances": 1,
+      "screw_specifications": 1,
+      "deflection_limits": 1
+    },
+    "notes": "Reference tables extracted from Chapter 12 text, figures, and worked examples. Material properties from Section 12.1, fit coefficients from Table 12.1 (lines 657-668), screw data from Section 12.4.2."
+  },
+  "tables": [
+    {
+      "table_id": "TABLE_CH12_001",
+      "name": "Mold Material Mechanical Properties",
+      "description": "Mechanical properties of common mold materials for structural analysis. Includes elastic modulus, yield stress, ultimate stress, and endurance stress.",
+      "column_definitions": [
+        {"column": "material", "type": "string", "description": "Material designation"},
+        {"column": "material_class", "type": "string", "description": "Material classification (steel or aluminum)"},
+        {"column": "elastic_modulus_GPa", "type": "float", "unit": "GPa", "description": "Elastic modulus E"},
+        {"column": "yield_stress_MPa", "type": "float", "unit": "MPa", "description": "Yield stress σ_y"},
+        {"column": "ultimate_stress_MPa", "type": "float", "unit": "MPa", "description": "Ultimate tensile stress σ_u"},
+        {"column": "endurance_stress_MPa", "type": "float", "unit": "MPa", "description": "Endurance stress (fatigue limit) σ_endurance"},
+        {"column": "typical_application", "type": "string", "description": "Common mold applications"}
+      ],
+      "data": [
+        {
+          "material": "P20 Steel",
+          "material_class": "steel",
+          "elastic_modulus_GPa": 205,
+          "yield_stress_MPa": 230,
+          "ultimate_stress_MPa": 580,
+          "endurance_stress_MPa": 450,
+          "typical_application": "General purpose mold steel, prehardened, HRC 28-32"
+        },
+        {
+          "material": "P20 Steel (High Quality)",
+          "material_class": "steel",
+          "elastic_modulus_GPa": 205,
+          "yield_stress_MPa": 310,
+          "ultimate_stress_MPa": 620,
+          "endurance_stress_MPa": 450,
+          "typical_application": "Higher grade P20 for demanding applications"
+        },
+        {
+          "material": "H13 Steel (Hardened)",
+          "material_class": "steel",
+          "elastic_modulus_GPa": 210,
+          "yield_stress_MPa": 1500,
+          "ultimate_stress_MPa": 1800,
+          "endurance_stress_MPa": 750,
+          "typical_application": "High-wear, high-pressure molds, glass-filled resins, HRC 48-52"
+        },
+        {
+          "material": "H13 Steel (Annealed)",
+          "material_class": "steel",
+          "elastic_modulus_GPa": 210,
+          "yield_stress_MPa": 1000,
+          "ultimate_stress_MPa": 1200,
+          "endurance_stress_MPa": 500,
+          "typical_application": "H13 before hardening, easier machining"
+        },
+        {
+          "material": "1045 Steel",
+          "material_class": "steel",
+          "elastic_modulus_GPa": 200,
+          "yield_stress_MPa": 310,
+          "ultimate_stress_MPa": 565,
+          "endurance_stress_MPa": 280,
+          "typical_application": "Low-cost structural components, support plates"
+        },
+        {
+          "material": "4140 Steel",
+          "material_class": "steel",
+          "elastic_modulus_GPa": 205,
+          "yield_stress_MPa": 415,
+          "ultimate_stress_MPa": 655,
+          "endurance_stress_MPa": 325,
+          "typical_application": "Medium-strength structural steel, can be heat treated"
+        },
+        {
+          "material": "Aluminum 6061-T6",
+          "material_class": "aluminum",
+          "elastic_modulus_GPa": 70,
+          "yield_stress_MPa": 483,
+          "ultimate_stress_MPa": 552,
+          "endurance_stress_MPa": null,
+          "typical_application": "Prototype molds, short-run production, fast cycle time (NO endurance limit - always fatigues)"
+        },
+        {
+          "material": "Aluminum 7075-T6",
+          "material_class": "aluminum",
+          "elastic_modulus_GPa": 71.7,
+          "yield_stress_MPa": 503,
+          "ultimate_stress_MPa": 572,
+          "endurance_stress_MPa": null,
+          "typical_application": "Higher strength aluminum, still NO endurance limit"
+        },
+        {
+          "material": "Aluminum QC7",
+          "material_class": "aluminum",
+          "elastic_modulus_GPa": 71,
+          "yield_stress_MPa": 200,
+          "ultimate_stress_MPa": 280,
+          "endurance_stress_MPa": null,
+          "typical_application": "Aluminum casting alloy for mold components"
+        }
+      ],
+      "usage_notes": [
+        "All steels have similar elastic modulus E ≈ 200-210 GPa → deflection cannot be reduced by changing steel grade",
+        "Aluminum has E ≈ 70 GPa → 3× more deflection than steel for same geometry",
+        "Endurance stress for steels ≈ 50% of yield stress (infinite life at this stress level)",
+        "Aluminum has NO endurance limit → will eventually fatigue at any stress level",
+        "For high-volume production (>100k cycles), use endurance stress as limit stress",
+        "For low-volume (<10k cycles), use yield stress / safety factor as limit stress"
+      ],
+      "related": {
+        "rules": ["RULE_CH12_001", "RULE_CH12_002"],
+        "formulas": ["EQ_CH12_001", "EQ_CH12_002", "EQ_CH12_003"],
+        "source_section": "12.1.1 Minimize Stress, Figures 12.3 and 12.5",
+        "appendix_reference": "Appendix B - Mold Materials (full property tables)"
+      }
+    },
+    {
+      "table_id": "TABLE_CH12_002",
+      "name": "Aluminum 6061-T6 Fatigue Data (S-N Curve)",
+      "description": "Fatigue allowable stress for aluminum 6061-T6 at various cycle counts. Used to determine limit stress for aluminum cores and structural components based on expected production volume.",
+      "column_definitions": [
+        {"column": "cycles", "type": "integer", "unit": "cycles", "description": "Number of molding cycles"},
+        {"column": "allowable_stress_MPa", "type": "float", "unit": "MPa", "description": "Maximum allowable stress for this cycle count"},
+        {"column": "application", "type": "string", "description": "Typical application scenario"}
+      ],
+      "data": [
+        {
+          "cycles": 1000,
+          "allowable_stress_MPa": 483,
+          "application": "Low-volume prototype molds (can use yield stress)"
+        },
+        {
+          "cycles": 10000,
+          "allowable_stress_MPa": 240,
+          "application": "Short-run production molds"
+        },
+        {
+          "cycles": 100000,
+          "allowable_stress_MPa": 140,
+          "application": "Medium-volume production"
+        },
+        {
+          "cycles": 1000000,
+          "allowable_stress_MPa": 110,
+          "application": "High-volume production (approaching practical limit for aluminum)"
+        }
+      ],
+      "usage_notes": [
+        "Aluminum has NO true endurance limit → will eventually fail at any stress level",
+        "S-N curve for aluminum has steeper slope than steel (degrades faster)",
+        "For >1M cycles, aluminum becomes impractical (allowable stress too low)",
+        "Always check both fatigue (s-n curve) AND overpressure (yield/safety) scenarios",
+        "Example from text: 60 mm OD core at 80 MPa pressure → fatigue limit (140 MPa @ 100k) requires max ID=25.7 mm, yield limit (483 MPa) allows max ID=39.5 mm → fatigue is more critical"
+      ],
+      "related": {
+        "rules": ["RULE_CH12_001", "RULE_CH12_006"],
+        "formulas": ["EQ_CH12_009", "EQ_CH12_010", "EQ_CH12_011"],
+        "source_section": "12.1.1 Minimize Stress, Figure 12.5",
+        "example_location": "Lines 562-577 (Aluminum core hoop stress example)"
+      }
+    },
+    {
+      "table_id": "TABLE_CH12_003",
+      "name": "ANSI B4.1 Fit Tolerance Coefficients",
+      "description": "Tolerance limit coefficients for locational interference fits (LN1-3) and force/drive fits (FN1-3) from ANSI B4.1-1967 standard. Used in tolerance calculation l = C × ∛D.",
+      "column_definitions": [
+        {"column": "fit_class", "type": "string", "description": "Fit designation from ANSI B4.1"},
+        {"column": "c_interference_mm", "type": "float", "unit": "mm", "description": "Interference coefficient for expected interference calculation"},
+        {"column": "female_lower_mm", "type": "float", "unit": "mm", "description": "Lower limit coefficient for female component (hole in plate)"},
+        {"column": "female_upper_mm", "type": "float", "unit": "mm", "description": "Upper limit coefficient for female component"},
+        {"column": "male_lower_mm", "type": "float", "unit": "mm", "description": "Lower limit coefficient for male component (insert)"},
+        {"column": "male_upper_mm", "type": "float", "unit": "mm", "description": "Upper limit coefficient for male component"},
+        {"column": "application", "type": "string", "description": "Typical use case"}
+      ],
+      "data": [
+        {
+          "fit_class": "LN1",
+          "c_interference_mm": 4.89,
+          "female_lower_mm": 0.00,
+          "female_upper_mm": 4.93,
+          "male_lower_mm": 5.67,
+          "male_upper_mm": 9.05,
+          "application": "Light locational interference, accurate location, lateral rigidity, hand assembly possible"
+        },
+        {
+          "fit_class": "LN2",
+          "c_interference_mm": 7.14,
+          "female_lower_mm": 0.00,
+          "female_upper_mm": 7.84,
+          "male_lower_mm": 8.59,
+          "male_upper_mm": 13.52,
+          "application": "Medium locational interference, more rigidity, light press or thermal assembly"
+        },
+        {
+          "fit_class": "LN3",
+          "c_interference_mm": 12.22,
+          "female_lower_mm": 0.00,
+          "female_upper_mm": 7.84,
+          "male_lower_mm": 13.67,
+          "male_upper_mm": 18.60,
+          "application": "Heavy locational interference, high rigidity, press required"
+        },
+        {
+          "fit_class": "FN1",
+          "c_interference_mm": 13.57,
+          "female_lower_mm": 0.00,
+          "female_upper_mm": 4.93,
+          "male_lower_mm": 14.34,
+          "male_upper_mm": 17.73,
+          "application": "Light drive fit, semi-permanent assembly, moderate press force (100-500 kN typical)"
+        },
+        {
+          "fit_class": "FN2",
+          "c_interference_mm": 22.02,
+          "female_lower_mm": 0.00,
+          "female_upper_mm": 7.84,
+          "male_lower_mm": 23.47,
+          "male_upper_mm": 28.41,
+          "application": "Medium drive fit, permanent assembly, heavy press force (300-800 kN)"
+        },
+        {
+          "fit_class": "FN3",
+          "c_interference_mm": 30.85,
+          "female_lower_mm": 0.00,
+          "female_upper_mm": 7.84,
+          "male_lower_mm": 32.30,
+          "male_upper_mm": 37.24,
+          "application": "Heavy drive fit, very permanent assembly, very heavy press force (>800 kN)"
+        }
+      ],
+      "usage_notes": [
+        "Unilateral hole basis system: hole lower limit always 0.00",
+        "Tolerance limit: l = C × ∛D where D is nominal diameter in mm",
+        "Expected interference: l_interference = C_interference × ∛D",
+        "Insertion force: F = σ × π × D × H × f where σ = (E × l_interference) / (2 × D)",
+        "Example: 88.9 mm diameter, FN1 fit → upper limit insert = 88.90 + 17.73×∛88.9 = 88.98 mm",
+        "LN fits for accurate location with lateral rigidity (always provide screw retention in height)",
+        "FN fits for semi-permanent assembly (still recommend screw retention for safety)",
+        "Provide leading edge taper on male component for easier alignment and insertion"
+      ],
+      "related": {
+        "rules": ["RULE_CH12_009", "RULE_CH12_010"],
+        "formulas": ["EQ_CH12_014", "EQ_CH12_015", "EQ_CH12_016", "EQ_CH12_017", "EQ_CH12_018"],
+        "source_section": "12.4.1 Fits, Table 12.1 (lines 657-668)",
+        "example_location": "Lines 669-723 (FN1 fit example: 88.9 mm → 808 kN insertion force)"
+      }
+    },
+    {
+      "table_id": "TABLE_CH12_004",
+      "name": "Safety Factors for Mold Structural Design",
+      "description": "Recommended safety factors for mold structural components based on component criticality and failure consequences. Used to calculate limit stress: σ_limit = σ_yield / safety_factor.",
+      "column_definitions": [
+        {"column": "application", "type": "string", "description": "Component type or application"},
+        {"column": "safety_factor", "type": "float", "unit": "dimensionless", "description": "Recommended safety factor"},
+        {"column": "justification", "type": "string", "description": "Reasoning for safety factor selection"}
+      ],
+      "data": [
+        {
+          "application": "Non-critical mold components (support plates, backing plates)",
+          "safety_factor": 1.5,
+          "justification": "Low consequence of failure, easily repaired, no safety hazard"
+        },
+        {
+          "application": "Standard mold components (core inserts, cavity inserts, ejector plates)",
+          "safety_factor": 2.0,
+          "justification": "Moderate consequence of failure, production downtime, part quality issues"
+        },
+        {
+          "application": "Critical mold components (high-stress regions, thin sections, hollow cores)",
+          "safety_factor": 3.0,
+          "justification": "High consequence of failure, difficult repair, potential mold damage"
+        },
+        {
+          "application": "Safety-critical components (hoist rings, lifting lugs, screw attachments for suspended molds)",
+          "safety_factor": 6.0,
+          "justification": "Life safety concern, catastrophic failure potential, regulatory requirements"
+        },
+        {
+          "application": "Cyclic loading with high-volume production (>100k cycles)",
+          "safety_factor": null,
+          "justification": "Use endurance stress as limit (no safety factor applied to endurance stress)"
+        },
+        {
+          "application": "Shock loading (crane handling, impact)",
+          "safety_factor": null,
+          "justification": "Use gravity multiplier n_g = 10 instead of safety factor on stress"
+        }
+      ],
+      "usage_notes": [
+        "Safety factors apply to YIELD STRESS for low-cycle applications",
+        "For high-cycle applications (>100k), use ENDURANCE STRESS as limit (no additional safety factor)",
+        "Do NOT combine safety factor with worst-case loading (over-conservative)",
+        "Either use safety factor with expected loading OR use worst-case loading without safety factor",
+        "Hoist ring safety factor of 6.0 is from ASME standards for life safety",
+        "For shock loading (crane), use n_g = 10 gravity multiplier on force, not on stress"
+      ],
+      "related": {
+        "rules": ["RULE_CH12_001", "RULE_CH12_003"],
+        "formulas": ["EQ_CH12_001", "EQ_CH12_002"],
+        "source_section": "12.1.1 Minimize Stress (lines 51-56)"
+      }
+    },
+    {
+      "table_id": "TABLE_CH12_005",
+      "name": "Socket Head Cap Screw Load Capacity",
+      "description": "Ultimate tensile strength of standard DIN/ISO socket head cap screws. Conservative estimate using σ_ultimate = 800 MPa and outer thread diameter cross-sectional area.",
+      "column_definitions": [
+        {"column": "screw_size", "type": "string", "description": "Metric screw designation (thread diameter × pitch)"},
+        {"column": "thread_diameter_mm", "type": "float", "unit": "mm", "description": "Nominal outer thread diameter"},
+        {"column": "thread_area_mm2", "type": "float", "unit": "mm²", "description": "Cross-sectional area of outer thread diameter"},
+        {"column": "ultimate_load_kN", "type": "float", "unit": "kN", "description": "Ultimate tensile load capacity (800 MPa × area)"},
+        {"column": "head_diameter_mm", "type": "float", "unit": "mm", "description": "Socket head diameter (≈1.5 × thread diameter)"},
+        {"column": "head_height_mm", "type": "float", "unit": "mm", "description": "Socket head height (≈ thread diameter)"},
+        {"column": "typical_application", "type": "string", "description": "Common mold usage"}
+      ],
+      "data": [
+        {
+          "screw_size": "M6×1.0",
+          "thread_diameter_mm": 6.0,
+          "thread_area_mm2": 28.3,
+          "ultimate_load_kN": 22.6,
+          "head_diameter_mm": 10.0,
+          "head_height_mm": 6.0,
+          "typical_application": "Small inserts, ejector pins, light duty fastening"
+        },
+        {
+          "screw_size": "M8×1.25",
+          "thread_diameter_mm": 8.0,
+          "thread_area_mm2": 50.3,
+          "ultimate_load_kN": 40.2,
+          "head_diameter_mm": 13.0,
+          "head_height_mm": 8.0,
+          "typical_application": "Medium inserts, support plates, general fastening"
+        },
+        {
+          "screw_size": "M10×1.5",
+          "thread_diameter_mm": 10.0,
+          "thread_area_mm2": 78.5,
+          "ultimate_load_kN": 62.8,
+          "head_diameter_mm": 16.0,
+          "head_height_mm": 10.0,
+          "typical_application": "Large inserts, cavity plates, heavy duty fastening"
+        },
+        {
+          "screw_size": "M12×1.75",
+          "thread_diameter_mm": 12.0,
+          "thread_area_mm2": 113.1,
+          "ultimate_load_kN": 90.4,
+          "head_diameter_mm": 18.0,
+          "head_height_mm": 12.0,
+          "typical_application": "Heavy plates, high load applications"
+        },
+        {
+          "screw_size": "M16×2.0",
+          "thread_diameter_mm": 16.0,
+          "thread_area_mm2": 201.1,
+          "ultimate_load_kN": 160.8,
+          "head_diameter_mm": 24.0,
+          "head_height_mm": 16.0,
+          "typical_application": "Very heavy duty, mold halves, large molds"
+        },
+        {
+          "screw_size": "M20×2.5",
+          "thread_diameter_mm": 20.0,
+          "thread_area_mm2": 314.2,
+          "ultimate_load_kN": 251.3,
+          "head_diameter_mm": 30.0,
+          "head_height_mm": 20.0,
+          "typical_application": "Extra heavy duty, very large molds, hoist points"
+        }
+      ],
+      "usage_notes": [
+        "Ultimate load based on σ_ultimate = 800 MPa for DIN/ISO socket head cap screws",
+        "Conservative estimate using OUTER thread diameter (actual strength higher due to thread geometry)",
+        "Head diameter ≈ 1.5 × thread diameter (standard for socket head cap screws)",
+        "Head height ≈ thread diameter (standard design)",
+        "For critical applications, assume WORST CASE: only ONE screw carries entire load",
+        "Apply gravity multiplier n_g = 10 for shock loading (crane handling)",
+        "Always consider moment arm effect: F_max = mass × g × n_g × (L_COG / L_screw)",
+        "Socket head cap screws optimized as system (head, threads, bolt) for efficient load transfer"
+      ],
+      "related": {
+        "rules": ["RULE_CH12_011"],
+        "formulas": ["EQ_CH12_019"],
+        "source_section": "12.4.2 Socket Head Cap Screws (lines 728-756)"
+      }
+    },
+    {
+      "table_id": "TABLE_CH12_006",
+      "name": "Deflection Tolerances by Application",
+      "description": "Maximum acceptable deflection limits for different tolerance classes and applications. Used to specify design targets for plate bending and core deflection.",
+      "column_definitions": [
+        {"column": "tolerance_class", "type": "string", "description": "Part tolerance classification"},
+        {"column": "max_deflection_mm", "type": "float", "unit": "mm", "description": "Maximum acceptable deflection"},
+        {"column": "flashing_risk", "type": "string", "enum": ["low", "medium", "high"], "description": "Risk of flashing at parting lines"},
+        {"column": "typical_application", "type": "string", "description": "Example parts and industries"},
+        {"column": "design_approach", "type": "string", "description": "Recommended design strategy"}
+      ],
+      "data": [
+        {
+          "tolerance_class": "Tight (±0.1% or tighter)",
+          "max_deflection_mm": 0.050,
+          "flashing_risk": "high",
+          "typical_application": "Medical devices, precision optical components, tight-fitting assemblies",
+          "design_approach": "Minimize unsupported span (<150 mm), increase plate thickness, add support pillars, use steel (not aluminum)"
+        },
+        {
+          "tolerance_class": "Standard (±0.4%)",
+          "max_deflection_mm": 0.150,
+          "flashing_risk": "medium",
+          "typical_application": "Consumer electronics housings, automotive interior trim, general injection molded parts",
+          "design_approach": "Standard plate thickness (50-100 mm combined), support pillars for span >200 mm"
+        },
+        {
+          "tolerance_class": "Commercial (>±0.4%)",
+          "max_deflection_mm": 0.300,
+          "flashing_risk": "low",
+          "typical_application": "Non-critical covers, packaging, simple structural components",
+          "design_approach": "Basic structural design, minimal support pillars, focus on cost reduction"
+        },
+        {
+          "tolerance_class": "Flashing Critical (parting line near high-pressure area)",
+          "max_deflection_mm": 0.020,
+          "flashing_risk": "very high",
+          "typical_application": "Parts with flash intolerance, visible parting lines, cosmetic A-surfaces",
+          "design_approach": "Extensive support pillars, thick plates, interlocks, avoid parting lines near high-pressure areas"
+        },
+        {
+          "tolerance_class": "Deep Core Applications",
+          "max_deflection_mm": 0.100,
+          "flashing_risk": "high",
+          "typical_application": "Cups, bottles, deep cavities with slender cores",
+          "design_approach": "Minimize core length/diameter ratio (<5), solid cores if possible, interlock to stationary side, center/opposing gates"
+        }
+      ],
+      "usage_notes": [
+        "Deflection >0.20 mm → flashing risk at parting lines (typical vent thickness 0.02 mm)",
+        "Target deflection should be <1/3 of part tolerance (leaves margin for other sources of variation)",
+        "Compression deflection (0.010-0.050 mm) is uniform and typically not critical for flashing",
+        "Plate BENDING deflection is primary concern (non-uniform, opens parting lines)",
+        "Core lateral deflection affects wall thickness variation and can cause flashing if core contacts cavity",
+        "For multi-cavity molds, analyze each cavity region separately"
+      ],
+      "related": {
+        "rules": ["RULE_CH12_004", "RULE_CH12_005", "RULE_CH12_007"],
+        "formulas": ["EQ_CH12_006", "EQ_CH12_012"],
+        "source_section": "12.1.2 Minimize Mold Deflection, 12.2.2 Plate Bending, 12.3.3 Core Deflection",
+        "example_location": "Lines 79-91 (0.36 mm total deflection → flashing expected)"
+      }
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 3, "title": "Mold Cost Estimation", "relevance": "Material cost affects material selection decisions"},
+      {"chapter": 10, "title": "Shrinkage and Warpage", "relevance": "Deflection affects dimensional accuracy"},
+      {"chapter": 11, "title": "Ejection System Design", "relevance": "Ejection forces create structural loading"}
+    ],
+    "referenced_appendices": [
+      {"appendix": "B", "title": "Mold Materials", "relevance": "Complete material property data for structural calculations"}
+    ],
+    "referenced_standards": [
+      {"standard": "ANSI B4.1-1967 (R1999)", "description": "Preferred Limits and Fits for Cylindrical Parts"},
+      {"standard": "DIN/ISO", "description": "Socket head cap screw specifications"},
+      {"standard": "ASME", "description": "Safety factors for lifting equipment (hoist rings)"}
+    ]
+  },
+  "usage_notes": [
+    "Material properties are TYPICAL values - verify with supplier data for specific grades and heat treatments",
+    "Aluminum 6061-T6 fatigue data from Figure 12.5 - use interpolation for intermediate cycle counts",
+    "Fit tolerance coefficients from Table 12.1 in text - applies to UNILATERAL HOLE BASIS system",
+    "Socket head cap screw loads are CONSERVATIVE estimates - actual strength may be 10-20% higher",
+    "Deflection tolerances are GUIDELINES - adjust based on specific part requirements and parting line locations",
+    "For CRITICAL applications, always use worst-case loading and conservative material properties"
+  ]
+}

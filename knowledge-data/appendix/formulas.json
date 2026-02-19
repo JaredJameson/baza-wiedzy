@@ -1,0 +1,551 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": "Appendix",
+    "chapter_title": "Material Properties and Engineering Formulas",
+    "source_document": "Injection Mold Design Engineering - Appendices A-F",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "formula_metadata": {
+    "total_formulas": 12,
+    "formula_categories": {
+      "unit_conversions": 6,
+      "rheological_models": 2,
+      "thermal_properties": 2,
+      "pvt_model": 2
+    },
+    "notes": "Engineering formulas and unit conversions from Appendices. WLF and PVT parameters available in raw data for detailed modeling."
+  },
+  "formulas": [
+    {
+      "formula_id": "FORMULA_APP_001",
+      "equation_number": "F.1",
+      "name": "Temperature Conversion: Fahrenheit to Celsius",
+      "category": "unit_conversion",
+      "formula_latex": "T_C = \\frac{5}{9}(T_F - 32)",
+      "formula_plain": "T_C = (5/9) × (T_F - 32)",
+      "description": "Convert temperature from Fahrenheit to Celsius scale.",
+      "variables": [
+        {
+          "symbol": "T_C",
+          "name": "temperature_celsius",
+          "unit": "°C",
+          "description": "Temperature in Celsius"
+        },
+        {
+          "symbol": "T_F",
+          "name": "temperature_fahrenheit",
+          "unit": "°F",
+          "description": "Temperature in Fahrenheit"
+        }
+      ],
+      "typical_values": {
+        "room_temperature": "20°C = 68°F",
+        "abs_processing_temp": "220-260°C = 428-500°F",
+        "mold_temp_range": "40-80°C = 104-176°F"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "source_section": "Appendix F - Unit Conversions"
+      },
+      "confidence": 0.99,
+      "extraction_notes": "Standard engineering unit conversion. Essential for interpreting US and metric temperature data."
+    },
+    {
+      "formula_id": "FORMULA_APP_002",
+      "equation_number": "F.2",
+      "name": "Pressure Conversion: psi to MPa",
+      "category": "unit_conversion",
+      "formula_latex": "P_{MPa} = \\frac{P_{psi}}{145.038}",
+      "formula_plain": "P_MPa = P_psi / 145.038",
+      "description": "Convert pressure from pounds per square inch (psi) to megapascals (MPa).",
+      "variables": [
+        {
+          "symbol": "P_MPa",
+          "name": "pressure_megapascals",
+          "unit": "MPa",
+          "description": "Pressure in megapascals"
+        },
+        {
+          "symbol": "P_psi",
+          "name": "pressure_psi",
+          "unit": "psi",
+          "description": "Pressure in pounds per square inch"
+        }
+      ],
+      "typical_values": {
+        "injection_pressure": "50-150 MPa = 7,250-21,750 psi",
+        "cavity_pressure": "20-80 MPa = 2,900-11,600 psi",
+        "packing_pressure": "40-100 MPa = 5,800-14,500 psi"
+      },
+      "related": {
+        "chapters": ["Chapter 5 - Cavity Filling Analysis"],
+        "source_section": "Appendix F - Unit Conversions"
+      },
+      "confidence": 0.99
+    },
+    {
+      "formula_id": "FORMULA_APP_003",
+      "equation_number": "F.3",
+      "name": "Length Conversion: inches to millimeters",
+      "category": "unit_conversion",
+      "formula_latex": "L_{mm} = L_{in} \\times 25.4",
+      "formula_plain": "L_mm = L_in × 25.4",
+      "description": "Convert length from inches to millimeters.",
+      "variables": [
+        {
+          "symbol": "L_mm",
+          "name": "length_millimeters",
+          "unit": "mm",
+          "description": "Length in millimeters"
+        },
+        {
+          "symbol": "L_in",
+          "name": "length_inches",
+          "unit": "in",
+          "description": "Length in inches"
+        }
+      ],
+      "typical_values": {
+        "1_inch": "25.4 mm",
+        "typical_wall_thickness": "2-5 mm = 0.079-0.197 in",
+        "cooling_line_diameter": "6-12 mm = 0.236-0.472 in"
+      },
+      "related": {
+        "chapters": ["Chapter 9 - Cooling System Design"],
+        "source_section": "Appendix F - Unit Conversions"
+      },
+      "confidence": 0.99
+    },
+    {
+      "formula_id": "FORMULA_APP_004",
+      "equation_number": "F.4",
+      "name": "Thermal Conductivity Conversion: BTU/(hr·ft·°F) to W/(m·K)",
+      "category": "unit_conversion",
+      "formula_latex": "k_{SI} = k_{IP} \\times 1.731",
+      "formula_plain": "k_SI = k_IP × 1.731",
+      "description": "Convert thermal conductivity from Imperial to SI units.",
+      "variables": [
+        {
+          "symbol": "k_SI",
+          "name": "thermal_conductivity_SI",
+          "unit": "W/(m·K)",
+          "description": "Thermal conductivity in SI units"
+        },
+        {
+          "symbol": "k_IP",
+          "name": "thermal_conductivity_IP",
+          "unit": "BTU/(hr·ft·°F)",
+          "description": "Thermal conductivity in Imperial units"
+        }
+      ],
+      "typical_values": {
+        "aluminum": "167 W/(m·K) = 96.5 BTU/(hr·ft·°F)",
+        "steel_p20": "29 W/(m·K) = 16.8 BTU/(hr·ft·°F)",
+        "plastic_abs": "0.17 W/(m·K) = 0.098 BTU/(hr·ft·°F)"
+      },
+      "related": {
+        "tables": ["TABLE_APP_B_001", "TABLE_APP_B_002", "TABLE_APP_B_003"],
+        "chapters": ["Chapter 9 - Cooling System Design"],
+        "source_section": "Appendix F - Unit Conversions"
+      },
+      "confidence": 0.99
+    },
+    {
+      "formula_id": "FORMULA_APP_005",
+      "equation_number": "F.5",
+      "name": "Viscosity Conversion: poise to Pa·s",
+      "category": "unit_conversion",
+      "formula_latex": "\\eta_{Pa \\cdot s} = \\frac{\\eta_{poise}}{10}",
+      "formula_plain": "η_Pa·s = η_poise / 10",
+      "description": "Convert dynamic viscosity from poise (CGS) to pascal-seconds (SI).",
+      "variables": [
+        {
+          "symbol": "η_Pa·s",
+          "name": "viscosity_SI",
+          "unit": "Pa·s",
+          "description": "Dynamic viscosity in pascal-seconds"
+        },
+        {
+          "symbol": "η_poise",
+          "name": "viscosity_poise",
+          "unit": "P",
+          "description": "Dynamic viscosity in poise"
+        }
+      ],
+      "typical_values": {
+        "water_20C": "0.001 Pa·s = 0.01 poise = 1 centipoise",
+        "abs_melt_250C": "200-600 Pa·s = 2000-6000 poise",
+        "pp_melt_230C": "100-400 Pa·s = 1000-4000 poise"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "chapters": ["Chapter 5 - Cavity Filling Analysis"],
+        "source_section": "Appendix F - Unit Conversions"
+      },
+      "confidence": 0.99
+    },
+    {
+      "formula_id": "FORMULA_APP_006",
+      "equation_number": "F.6",
+      "name": "Density Conversion: lb/in³ to kg/m³",
+      "category": "unit_conversion",
+      "formula_latex": "\\rho_{kg/m^3} = \\rho_{lb/in^3} \\times 27679.9",
+      "formula_plain": "ρ_kg/m³ = ρ_lb/in³ × 27679.9",
+      "description": "Convert density from pounds per cubic inch to kilograms per cubic meter.",
+      "variables": [
+        {
+          "symbol": "ρ_kg/m³",
+          "name": "density_SI",
+          "unit": "kg/m³",
+          "description": "Density in SI units"
+        },
+        {
+          "symbol": "ρ_lb/in³",
+          "name": "density_IP",
+          "unit": "lb/in³",
+          "description": "Density in Imperial units"
+        }
+      ],
+      "typical_values": {
+        "abs": "1050 kg/m³ = 0.038 lb/in³",
+        "polycarbonate": "1200 kg/m³ = 0.043 lb/in³",
+        "steel": "7850 kg/m³ = 0.284 lb/in³"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "source_section": "Appendix F - Unit Conversions"
+      },
+      "confidence": 0.99
+    },
+    {
+      "formula_id": "FORMULA_APP_007",
+      "equation_number": "A.1",
+      "name": "WLF Viscosity Model",
+      "category": "rheological_model",
+      "formula_latex": "\\log_{10}\\left(\\frac{\\eta(T)}{\\eta(T_r)}\\right) = -\\frac{C_1(T - T_r)}{C_2 + (T - T_r)}",
+      "formula_plain": "log₁₀(η(T) / η(Tᵣ)) = -C₁(T - Tᵣ) / (C₂ + (T - Tᵣ))",
+      "description": "Williams-Landel-Ferry equation relates polymer melt viscosity to temperature. Describes temperature dependence of viscosity in the rubbery state above glass transition temperature.",
+      "variables": [
+        {
+          "symbol": "η(T)",
+          "name": "viscosity_at_T",
+          "unit": "Pa·s",
+          "description": "Viscosity at temperature T"
+        },
+        {
+          "symbol": "η(Tᵣ)",
+          "name": "viscosity_at_reference",
+          "unit": "Pa·s",
+          "description": "Viscosity at reference temperature Tᵣ"
+        },
+        {
+          "symbol": "T",
+          "name": "temperature",
+          "unit": "°C",
+          "description": "Current temperature"
+        },
+        {
+          "symbol": "Tᵣ",
+          "name": "reference_temperature",
+          "unit": "°C",
+          "description": "Reference temperature (typically Tg + 50°C)"
+        },
+        {
+          "symbol": "C₁",
+          "name": "wlf_constant_1",
+          "unit": "dimensionless",
+          "description": "WLF constant 1 (material-specific, typically 8-20)"
+        },
+        {
+          "symbol": "C₂",
+          "name": "wlf_constant_2",
+          "unit": "°C",
+          "description": "WLF constant 2 (material-specific, typically 40-150°C)"
+        }
+      ],
+      "typical_values": {
+        "universal_constants_tg_based": "C₁ = 17.44, C₂ = 51.6°C (when Tᵣ = Tg)",
+        "abs_constants": "C₁ ≈ 9-12, C₂ ≈ 80-110°C",
+        "pc_constants": "C₁ ≈ 10-14, C₂ ≈ 90-130°C",
+        "temperature_range": "Tg < T < Tg + 100°C"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "chapters": ["Chapter 5 - Cavity Filling Analysis"],
+        "formulas": ["FORMULA_APP_009"],
+        "source_section": "Appendix A - Material Properties"
+      },
+      "constraints": [
+        {
+          "parameter": "temperature",
+          "operator": ">",
+          "value": "Tg",
+          "description": "WLF only valid above glass transition temperature"
+        },
+        {
+          "parameter": "temperature",
+          "operator": "<",
+          "value": "Tg + 100",
+          "unit": "°C",
+          "description": "WLF accuracy decreases far above Tg"
+        }
+      ],
+      "confidence": 0.90,
+      "extraction_notes": "WLF parameters mentioned in extraction_log as 'partial' - available in raw data for detailed viscosity modeling. Formula reconstructed from standard rheological models."
+    },
+    {
+      "formula_id": "FORMULA_APP_008",
+      "equation_number": "A.2",
+      "name": "Cross-WLF Viscosity Model",
+      "category": "rheological_model",
+      "formula_latex": "\\eta = \\frac{\\eta_0}{1 + \\left(\\frac{\\eta_0 \\dot{\\gamma}}{\\tau^*}\\right)^{1-n}}",
+      "formula_plain": "η = η₀ / [1 + (η₀γ̇ / τ*)^(1-n)]",
+      "description": "Cross model combined with WLF temperature dependence. Captures both shear-thinning behavior and temperature dependence of polymer melt viscosity.",
+      "variables": [
+        {
+          "symbol": "η",
+          "name": "apparent_viscosity",
+          "unit": "Pa·s",
+          "description": "Apparent viscosity at given shear rate and temperature"
+        },
+        {
+          "symbol": "η₀",
+          "name": "zero_shear_viscosity",
+          "unit": "Pa·s",
+          "description": "Zero-shear viscosity (from WLF equation)"
+        },
+        {
+          "symbol": "γ̇",
+          "name": "shear_rate",
+          "unit": "s⁻¹",
+          "description": "Shear rate"
+        },
+        {
+          "symbol": "τ*",
+          "name": "critical_stress",
+          "unit": "Pa",
+          "description": "Critical shear stress at transition"
+        },
+        {
+          "symbol": "n",
+          "name": "power_law_index",
+          "unit": "dimensionless",
+          "description": "Power-law index (0 < n < 1)"
+        }
+      ],
+      "typical_values": {
+        "abs_tau_star": "30,000-50,000 Pa",
+        "abs_n": "0.20-0.35",
+        "typical_shear_rate_injection": "100-10,000 s⁻¹",
+        "typical_shear_rate_extrusion": "10-1,000 s⁻¹"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "chapters": ["Chapter 5 - Cavity Filling Analysis"],
+        "formulas": ["FORMULA_APP_007"],
+        "source_section": "Appendix A - Material Properties"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Combined shear-thinning and temperature-dependent viscosity model. Standard in Moldflow and other flow simulation packages."
+    },
+    {
+      "formula_id": "FORMULA_APP_009",
+      "equation_number": "A.3",
+      "name": "Glass Transition Temperature Relationship",
+      "category": "thermal_property",
+      "formula_latex": "T_g = T_m - (50 \\text{ to } 100)",
+      "formula_plain": "Tg ≈ Tm - (50 to 100°C)",
+      "description": "Approximate relationship between glass transition temperature (Tg) and melting temperature (Tm) for semicrystalline polymers. Amorphous polymers have no Tm.",
+      "variables": [
+        {
+          "symbol": "Tg",
+          "name": "glass_transition_temperature",
+          "unit": "°C",
+          "description": "Glass transition temperature"
+        },
+        {
+          "symbol": "Tm",
+          "name": "melting_temperature",
+          "unit": "°C",
+          "description": "Melting temperature (semicrystalline only)"
+        }
+      ],
+      "typical_values": {
+        "abs_amorphous": "Tg ≈ 105°C (no Tm)",
+        "pc_amorphous": "Tg ≈ 150°C (no Tm)",
+        "pp_semicrystalline": "Tg ≈ -10°C, Tm ≈ 165°C",
+        "pa66_semicrystalline": "Tg ≈ 50°C, Tm ≈ 265°C"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "formulas": ["FORMULA_APP_007"],
+        "source_section": "Appendix A - Material Properties"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Relationship extracted from material property patterns in Table A.1"
+    },
+    {
+      "formula_id": "FORMULA_APP_010",
+      "equation_number": "A.4",
+      "name": "Heat Deflection Temperature Safety Margin",
+      "category": "thermal_property",
+      "formula_latex": "T_{\\text{service,max}} = \\text{HDT} - 20",
+      "formula_plain": "T_service_max = HDT - 20°C",
+      "description": "Maximum continuous service temperature should be maintained at least 20°C below Heat Deflection Temperature (HDT) to ensure dimensional stability under load.",
+      "variables": [
+        {
+          "symbol": "T_service_max",
+          "name": "max_service_temperature",
+          "unit": "°C",
+          "description": "Maximum recommended continuous service temperature"
+        },
+        {
+          "symbol": "HDT",
+          "name": "heat_deflection_temperature",
+          "unit": "°C",
+          "description": "Heat deflection temperature at 1.8 MPa (ASTM D648)"
+        }
+      ],
+      "typical_values": {
+        "abs_hdt": "95-100°C → service max 75-80°C",
+        "pc_hdt": "130-140°C → service max 110-120°C",
+        "pa66_hdt": "220-240°C → service max 200-220°C"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "chapters": ["Chapter 2 - Plastic Part Design"],
+        "source_section": "Appendix A - Material Properties"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Safety margin referenced in decision rules RULE_APP_001"
+    },
+    {
+      "formula_id": "FORMULA_APP_011",
+      "equation_number": "A.5",
+      "name": "PVT Tait Equation of State",
+      "category": "pvt_model",
+      "formula_latex": "v(P,T) = v_0(T) \\left[1 - C \\ln\\left(1 + \\frac{P}{B(T)}\\right)\\right]",
+      "formula_plain": "v(P,T) = v₀(T) × [1 - C × ln(1 + P/B(T))]",
+      "description": "Tait equation of state relates specific volume (v) to pressure (P) and temperature (T). Used for predicting volumetric shrinkage and part warpage.",
+      "variables": [
+        {
+          "symbol": "v(P,T)",
+          "name": "specific_volume",
+          "unit": "cm³/g",
+          "description": "Specific volume at pressure P and temperature T"
+        },
+        {
+          "symbol": "v₀(T)",
+          "name": "zero_pressure_volume",
+          "unit": "cm³/g",
+          "description": "Specific volume at zero gauge pressure"
+        },
+        {
+          "symbol": "P",
+          "name": "pressure",
+          "unit": "MPa",
+          "description": "Gauge pressure"
+        },
+        {
+          "symbol": "B(T)",
+          "name": "temperature_dependent_parameter",
+          "unit": "MPa",
+          "description": "Temperature-dependent parameter"
+        },
+        {
+          "symbol": "C",
+          "name": "tait_constant",
+          "unit": "dimensionless",
+          "description": "Tait constant (typically 0.0894)"
+        }
+      ],
+      "typical_values": {
+        "abs_v0_melt": "1.06-1.10 cm³/g at 250°C",
+        "abs_v0_solid": "0.90-0.96 cm³/g at 20°C",
+        "typical_C": "0.0894 (universal for polymers)",
+        "b_parameters": "b1m-b9 (9 parameters per material)"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "chapters": ["Chapter 10 - Shrinkage and Warpage"],
+        "formulas": ["FORMULA_APP_012"],
+        "source_section": "Appendix A - Material Properties"
+      },
+      "confidence": 0.85,
+      "extraction_notes": "PVT parameters (b1m-b9) mentioned in extraction_log as 'partial' - available in raw data. Critical for shrinkage prediction in Moldflow simulations."
+    },
+    {
+      "formula_id": "FORMULA_APP_012",
+      "equation_number": "A.6",
+      "name": "Volumetric Shrinkage from PVT",
+      "category": "pvt_model",
+      "formula_latex": "S_{vol} = \\frac{v_{\\text{melt}} - v_{\\text{solid}}}{v_{\\text{melt}}} \\times 100\\%",
+      "formula_plain": "S_vol = (v_melt - v_solid) / v_melt × 100%",
+      "description": "Volumetric shrinkage percentage calculated from specific volume change between melt state and solid state.",
+      "variables": [
+        {
+          "symbol": "S_vol",
+          "name": "volumetric_shrinkage",
+          "unit": "%",
+          "description": "Volumetric shrinkage percentage"
+        },
+        {
+          "symbol": "v_melt",
+          "name": "melt_specific_volume",
+          "unit": "cm³/g",
+          "description": "Specific volume in melt state (at processing P and T)"
+        },
+        {
+          "symbol": "v_solid",
+          "name": "solid_specific_volume",
+          "unit": "cm³/g",
+          "description": "Specific volume in solid state (at ambient P and T)"
+        }
+      ],
+      "typical_values": {
+        "amorphous_materials": "6-8% volumetric (2-3% linear)",
+        "semicrystalline_materials": "12-20% volumetric (4-7% linear)",
+        "abs": "6.5% volumetric → 2.2% linear",
+        "pp": "15% volumetric → 5% linear"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "chapters": ["Chapter 10 - Shrinkage and Warpage"],
+        "formulas": ["FORMULA_APP_011"],
+        "source_section": "Appendix A - Material Properties"
+      },
+      "constraints": [
+        {
+          "parameter": "linear_shrinkage",
+          "relationship": "S_linear ≈ S_vol / 3",
+          "description": "Isotropic approximation for linear from volumetric shrinkage"
+        }
+      ],
+      "confidence": 0.90,
+      "extraction_notes": "Connects PVT model to observable linear shrinkage in molded parts."
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 2, "title": "Plastic Part Design", "relevance": "Material selection and thermal limits"},
+      {"chapter": 3, "title": "Mold Cost Estimation", "relevance": "Material costs and properties"},
+      {"chapter": 5, "title": "Cavity Filling Analysis", "relevance": "Viscosity and flow behavior"},
+      {"chapter": 9, "title": "Cooling System Design", "relevance": "Thermal conductivity and heat transfer"},
+      {"chapter": 10, "title": "Shrinkage and Warpage", "relevance": "PVT model and shrinkage prediction"}
+    ],
+    "referenced_tables": [
+      {"table": "TABLE_APP_A_001", "description": "15 plastic materials with full properties"},
+      {"table": "TABLE_APP_B_001-003", "description": "11 mold materials"},
+      {"table": "TABLE_APP_C_001", "description": "3 coolant types"}
+    ]
+  },
+  "usage_notes": [
+    "Unit conversion formulas are exact and confidence 0.99",
+    "WLF and PVT models have confidence 0.85-0.90 as parameters are 'partial' per extraction_log",
+    "WLF parameters available in raw data for materials in Table A - can be extracted if needed",
+    "PVT b1m-b9 parameters available in raw data - critical for detailed shrinkage modeling",
+    "Cross-WLF model is standard in Moldflow and other commercial flow simulation software"
+  ]
+}

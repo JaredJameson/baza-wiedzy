@@ -1,0 +1,393 @@
+{
+  "decision_rules": [
+    {
+      "rule_id": "RULE_CH14_001",
+      "category": "commissioning_workflow",
+      "name": "Mold Acceptance Timeline and Payment Terms",
+      "description": "Determine mold acceptance criteria and payment schedule based on commissioning results",
+      "input_parameters": [
+        "first_article_quality",
+        "process_stability",
+        "documentation_completeness",
+        "timeline_since_delivery"
+      ],
+      "logic": "IF first_article_passes_inspection AND process_capability_verified AND documentation_complete THEN approve_mold_acceptance WITHIN 30_days AND release_balance_payment ELSE issue_ECO_for_corrections AND extend_acceptance_period",
+      "output": "Mold acceptance decision with payment release or ECO issuance",
+      "constraints": [
+        "Acceptance certification must occur within 30 days of delivery",
+        "Balance payment (typically 30-40% of purchase price) released after approval",
+        "Rework budget: 50%+ of mold purchase cost is typical for corrections"
+      ],
+      "typical_values": {
+        "acceptance_timeline": "30 days maximum",
+        "balance_payment": "30-40% of total cost",
+        "rework_budget": "50-150% of mold cost"
+      },
+      "source_reference": {
+        "section": "14.1",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.95,
+      "notes": "Mold acceptance is critical milestone. Delays beyond 30 days indicate serious issues requiring root cause analysis."
+    },
+    {
+      "rule_id": "RULE_CH14_002",
+      "category": "commissioning_workflow",
+      "name": "Engineering Change Order (ECO) Responsibility Determination",
+      "description": "Determine cost responsibility for mold modifications based on root cause of required changes",
+      "input_parameters": [
+        "change_type",
+        "root_cause",
+        "defect_source",
+        "specification_change"
+      ],
+      "logic": "IF root_cause = product_design_change THEN responsibility = OEM ELSE IF root_cause = specification_change THEN responsibility = end_user_or_molder ELSE IF root_cause = design_making_defect THEN responsibility = mold_designer_or_mold_maker ELSE perform_root_cause_analysis",
+      "output": "Cost responsibility assignment for ECO and required modifications",
+      "constraints": [
+        "Root cause categories: material, processing, product design, or mold design",
+        "Documentation required: ECO form with justification and cost estimate",
+        "Approval required before modifications begin"
+      ],
+      "typical_values": {
+        "ECO_processing_time": "1-7 days",
+        "modification_cost_range": "10-50% of original mold cost"
+      },
+      "source_reference": {
+        "section": "14.2",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.90,
+      "notes": "Clear responsibility determination prevents disputes. Product design changes are most common ECO source."
+    },
+    {
+      "rule_id": "RULE_CH14_003",
+      "category": "commissioning_workflow",
+      "name": "Parting Line Sealing Verification (Prussian Blue Test)",
+      "description": "Verify parting line sealing quality and vent integrity using Prussian blue ink test",
+      "input_parameters": [
+        "ink_transfer_pattern",
+        "vent_condition",
+        "compression_uniformity"
+      ],
+      "logic": "IF ink_transfer_uniform THEN parting_line_sealed_properly ELSE IF ink_transfer_nonuniform THEN excessive_compression_detected ELSE IF ink_across_vents THEN vent_crushing_detected AND requires_rework",
+      "output": "Parting line seal quality assessment with rework recommendations",
+      "constraints": [
+        "Apply thin coat of Prussian blue ink to parting plane",
+        "Close mold under full clamp force",
+        "Open and inspect ink transfer pattern",
+        "Uniform transfer indicates proper sealing"
+      ],
+      "typical_values": {
+        "acceptable_ink_coverage": "90-100% uniform transfer",
+        "vent_clearance": "0.025-0.050mm (no ink crushing)"
+      },
+      "source_reference": {
+        "section": "14.2",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.95,
+      "notes": "Prussian blue test is simple but highly effective. Must verify before first molding trials."
+    },
+    {
+      "rule_id": "RULE_CH14_004",
+      "category": "quality_control",
+      "name": "Gauge R&R Requirement Before Process Capability Studies",
+      "description": "Verify measurement system capability before conducting process capability studies",
+      "input_parameters": [
+        "operator_repeatability",
+        "operator_reproducibility",
+        "process_repeatability",
+        "measurement_variation"
+      ],
+      "logic": "IF measurement_system_not_verified THEN perform_gauge_RR_study BEFORE process_capability_study ELSE IF gauge_RR_acceptable THEN proceed_with_Cp_Cpk_analysis ELSE improve_measurement_system_first",
+      "output": "Measurement system validation decision and process capability study approval",
+      "constraints": [
+        "Operator repeatability: variation within same operator",
+        "Operator reproducibility: variation between operators",
+        "Process repeatability: variation across multiple parts",
+        "Gauge R&R must pass before capability studies are meaningful"
+      ],
+      "typical_values": {
+        "acceptable_gauge_RR": "<10% of tolerance",
+        "marginal_gauge_RR": "10-30% of tolerance",
+        "unacceptable_gauge_RR": ">30% of tolerance"
+      },
+      "source_reference": {
+        "section": "14.4.3",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.95,
+      "notes": "Critical: Process capability studies are meaningless if measurement system is not capable. Always verify gauge R&R first."
+    },
+    {
+      "rule_id": "RULE_CH14_005",
+      "category": "quality_control",
+      "name": "Process Capability Target Selection",
+      "description": "Select appropriate process capability target (Cp value) based on application requirements",
+      "input_parameters": [
+        "application_type",
+        "quality_requirement",
+        "industry_standard",
+        "cost_constraint"
+      ],
+      "logic": "IF automotive_PPAP_required THEN target_Cp = 1.67 (99.9% yield, 400 consecutive cycles) ELSE IF six_sigma_goal THEN target_Cp = 2.0 (99.9998% yield, 2 DPMO) ELSE IF standard_quality THEN target_Cp = 1.0 (99.73% yield, 2700 DPMO) ELSE IF cost_critical THEN target_Cp = 0.67 (95% yield)",
+      "output": "Process capability target specification with yield and DPMO expectations",
+      "constraints": [
+        "Cp = (USL - LSL) / (6σ) for centered process",
+        "Cpk accounts for process centering: Cpk = min[(USL-μ)/(3σ), (μ-LSL)/(3σ)]",
+        "Higher Cp requires tighter process control and higher cost"
+      ],
+      "typical_values": {
+        "Cp_0.67": "95% yield (50,000 DPMO)",
+        "Cp_1.0": "99.73% yield (2,700 DPMO) - Standard",
+        "Cp_1.33": "99.94% yield (600 DPMO)",
+        "Cp_1.67": "99.9% yield (400 DPMO) - PPAP Automotive",
+        "Cp_2.0": "99.9998% yield (2 DPMO) - Six Sigma"
+      },
+      "source_reference": {
+        "section": "14.4.4",
+        "page": "Chapter 14",
+        "equation": "EQ_CH14_002, EQ_CH14_003"
+      },
+      "confidence": 0.95,
+      "notes": "Automotive PPAP requires Cp ≥ 1.67 for 400 consecutive cycles. Six Sigma programs target Cp ≥ 2.0."
+    },
+    {
+      "rule_id": "RULE_CH14_006",
+      "category": "quality_control",
+      "name": "Quality Assurance Methodology Selection",
+      "description": "Select appropriate quality assurance methodology based on production volume and cost constraints",
+      "input_parameters": [
+        "production_volume",
+        "part_criticality",
+        "inspection_cost",
+        "automation_level"
+      ],
+      "logic": "IF high_volume AND cost_critical THEN acceptance_sampling (AQL tables) ELSE IF medium_volume AND process_stable THEN statistical_process_control (SPC charts) ELSE IF high_value_parts OR tight_tolerances THEN online_metrology_systems (optical, CT scanning) ELSE use_100_percent_inspection",
+      "output": "Quality assurance methodology recommendation with implementation requirements",
+      "constraints": [
+        "Acceptance sampling: AQL (Acceptable Quality Level) tables, lot-based sampling",
+        "SPC: X-bar and R charts, control limits, capability studies",
+        "Online metrology: Optical scanning (10 megapixel = 0.1mm resolution), CT scanning for internal features",
+        "100% inspection: High cost, only for critical low-volume parts"
+      ],
+      "typical_values": {
+        "acceptance_sampling_volume": ">10,000 parts/month",
+        "SPC_volume": "1,000-10,000 parts/month",
+        "online_metrology_volume": ">50,000 parts/month with tight tolerances",
+        "optical_resolution": "0.1mm across 100mm FOV (10 megapixel)"
+      },
+      "source_reference": {
+        "section": "14.4.1, 14.4.2, 14.4.5",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.90,
+      "notes": "Multiple methodologies can be combined. SPC is most common for injection molding production."
+    },
+    {
+      "rule_id": "RULE_CH14_007",
+      "category": "process_optimization",
+      "name": "V/P Switchover Method Selection",
+      "description": "Select optimal velocity-to-pressure (V/P) switchover method for filling-to-packing transition",
+      "input_parameters": [
+        "part_geometry",
+        "material_viscosity",
+        "process_stability",
+        "machine_capability"
+      ],
+      "logic": "IF thin_wall_part OR complex_geometry THEN position_based_switchover_at_95_99_percent_fill (PREFERRED) ELSE IF process_unstable OR material_variable THEN pressure_based_switchover (BACKUP) ELSE IF simple_geometry AND stable_process THEN time_based_switchover (ACCEPTABLE)",
+      "output": "V/P switchover method recommendation with switchover point specification",
+      "constraints": [
+        "Position-based: Most accurate, requires calibration, 95-99% cavity fill",
+        "Pressure-based: Less accurate, sensitive to viscosity variation",
+        "Time-based: Least accurate, only for very stable processes",
+        "Switchover should be smooth: melt pressure at end of filling = packing pressure"
+      ],
+      "typical_values": {
+        "position_switchover": "95-99% cavity fill",
+        "pressure_switchover": "80-90% of peak filling pressure",
+        "time_switchover": "Calibrated for specific shot size and injection speed",
+        "switchover_smoothness": "Pressure transition <5 MPa/s"
+      },
+      "source_reference": {
+        "section": "14.3.3",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.95,
+      "notes": "Position-based switchover is industry best practice. Critical for tight-tolerance parts and thin-wall molding."
+    },
+    {
+      "rule_id": "RULE_CH14_008",
+      "category": "process_optimization",
+      "name": "Packing Pressure and Gate Freeze Time Determination",
+      "description": "Determine optimal packing pressure and packing time based on gate freeze study",
+      "input_parameters": [
+        "peak_filling_pressure",
+        "gate_dimensions",
+        "cooling_time",
+        "part_wall_thickness"
+      ],
+      "logic": "IF gate_freeze_time_unknown THEN perform_gate_freeze_study ELSE set_packing_pressure = 0.75 × peak_filling_pressure AND set_packing_time = gate_freeze_time (typically 0.25 × cooling_time) ELSE use_pressure_ramp_strategy_to_equilibrate_melt_pressures",
+      "output": "Packing pressure and packing time settings with gate freeze validation",
+      "constraints": [
+        "Packing pressure: Typically 75% of peak filling pressure",
+        "Gate freeze time: Time required for gate to solidify and seal",
+        "Packing time: Must be ≥ gate freeze time to prevent sink marks",
+        "Pressure ramp: Gradual reduction to equilibrate pressures throughout cavity"
+      ],
+      "typical_values": {
+        "packing_pressure": "50-80% of peak filling pressure",
+        "gate_freeze_time": "15-40% of total cooling time",
+        "typical_packing_time": "3-15 seconds",
+        "pressure_ramp_rate": "5-20 MPa/s"
+      },
+      "source_reference": {
+        "section": "14.3.4",
+        "page": "Chapter 14",
+        "equation": "EQ_CH14_008"
+      },
+      "confidence": 0.90,
+      "notes": "Gate freeze study is essential. Inadequate packing causes sink marks, excessive packing causes flash and overpacking."
+    },
+    {
+      "rule_id": "RULE_CH14_009",
+      "category": "process_optimization",
+      "name": "Cooling Time Optimization Strategy",
+      "description": "Determine optimal cooling time based on multiple limiting factors",
+      "input_parameters": [
+        "ejection_temperature_limit",
+        "plastication_time",
+        "drool_tendency",
+        "cycle_time_target"
+      ],
+      "logic": "IF part_temperature > ejection_limit THEN increase_cooling_time ELSE IF cooling_time < plastication_time THEN increase_cooling_OR_reduce_shot_size ELSE IF hot_runner_drools THEN reduce_cooling_time_OR_lower_nozzle_temperature ELSE optimize_for_minimum_cycle_time",
+      "output": "Cooling time setting with validation against multiple constraints",
+      "constraints": [
+        "Ejection constraint: Part must be cool enough to maintain shape (typically >HDT-20°C)",
+        "Plastication constraint: Cooling time ≥ plastication time for continuous molding",
+        "Drool constraint: Excessive cooling causes hot runner drool and stringing",
+        "Economics: Minimize cycle time while meeting quality requirements"
+      ],
+      "typical_values": {
+        "cooling_time_range": "10-60 seconds (typical 20-40s)",
+        "ejection_temperature": "60-100°C (material-dependent)",
+        "plastication_time": "5-30 seconds",
+        "cycle_time_distribution": "Cooling typically 50-70% of total cycle"
+      },
+      "source_reference": {
+        "section": "14.3.5",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.90,
+      "notes": "Cooling time is usually longest phase of cycle. Optimization requires balancing multiple constraints."
+    },
+    {
+      "rule_id": "RULE_CH14_010",
+      "category": "maintenance_scheduling",
+      "name": "Pre-Molding and Post-Molding Maintenance Requirements",
+      "description": "Define mandatory pre-molding and post-molding maintenance procedures for every production run",
+      "input_parameters": [
+        "mold_condition",
+        "storage_duration",
+        "production_run_length",
+        "environmental_conditions"
+      ],
+      "logic": "BEFORE_EVERY_RUN: record_date_work_order AND verify_process_settings AND inspect_critical_components (gates, vents, ejector pins, cooling connections) THEN AFTER_EVERY_RUN: purge_material AND blow_out_water_lines AND clean_mold_surfaces AND apply_rust_preventive AND install_safety_straps",
+      "output": "Pre-molding and post-molding maintenance checklist completion",
+      "constraints": [
+        "Pre-molding: Verify mold condition, process data, component integrity",
+        "Post-molding: Clean, preserve, protect mold for storage",
+        "Documentation: Record date, work order, inspector, observations",
+        "Safety: Install safety straps before moving mold"
+      ],
+      "typical_values": {
+        "pre_molding_time": "15-30 minutes",
+        "post_molding_time": "20-40 minutes",
+        "inspection_points": "10-20 critical features",
+        "documentation_retention": "Permanent record"
+      },
+      "source_reference": {
+        "section": "14.5.1, 14.5.2",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.95,
+      "notes": "Every-run maintenance prevents catastrophic failures. Documentation provides traceability for troubleshooting."
+    },
+    {
+      "rule_id": "RULE_CH14_011",
+      "category": "maintenance_scheduling",
+      "name": "Regular Maintenance Interval Determination",
+      "description": "Schedule regular maintenance based on cycle count, visual inspection, and performance degradation",
+      "input_parameters": [
+        "cycle_count",
+        "wear_indicators",
+        "quality_trends",
+        "maintenance_history"
+      ],
+      "logic": "IF cycle_count ≥ 50000 OR wear_detected OR quality_degrading THEN perform_regular_maintenance: inspect_moving_components (slides, lifters, ejector pins) AND clean_cooling_lines AND verify_gates_vents AND replace_wear_items ELSE continue_production_with_monitoring",
+      "output": "Regular maintenance schedule with component inspection and replacement plan",
+      "constraints": [
+        "Typical interval: ~50,000 cycles for moving components",
+        "Inspection areas: Slides, lifters, ejector pins, cooling lines, gates, vents",
+        "Wear indicators: Flash, surface defects, cycle time increase, ejection difficulty",
+        "Preventive approach: Schedule before failures occur"
+      ],
+      "typical_values": {
+        "maintenance_interval": "50,000 cycles (typical)",
+        "inspection_duration": "2-4 hours",
+        "component_replacement_cost": "2-10% of mold cost",
+        "downtime": "4-8 hours per maintenance cycle"
+      },
+      "source_reference": {
+        "section": "14.5.3",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.90,
+      "notes": "Regular maintenance extends mold life 2-5×. Schedule during planned downtime to minimize production impact."
+    },
+    {
+      "rule_id": "RULE_CH14_012",
+      "category": "maintenance_scheduling",
+      "name": "Mold Rebuilding Schedule and Trigger Conditions",
+      "description": "Determine when mold requires complete rebuilding based on cycle count, wear severity, and quality issues",
+      "input_parameters": [
+        "total_cycle_count",
+        "flash_severity",
+        "dimensional_drift",
+        "surface_quality_degradation",
+        "repair_history"
+      ],
+      "logic": "IF total_cycles ≥ 100000_to_500000 OR flash_length > 0.5 × allowable_limit OR dimensional_drift_exceeds_tolerance OR surface_damage_severe THEN schedule_mold_rebuilding: welding AND plating AND Prussian_blue_test AND full_recommissioning ELSE continue_with_regular_maintenance",
+      "output": "Mold rebuilding decision with scope of work and recommissioning requirements",
+      "constraints": [
+        "Typical rebuilding cycles: 100,000-500,000 depending on material and design",
+        "Flash trigger: When flash length exceeds 50% of allowable limit",
+        "Rebuilding scope: Welding worn areas, replating surfaces, re-machining critical features",
+        "Validation: Prussian blue test, dimensional verification, full molding trials",
+        "Cost: 20-40% of original mold cost"
+      ],
+      "typical_values": {
+        "rebuild_cycle_range": "100,000-500,000 cycles",
+        "rebuild_duration": "2-6 weeks",
+        "rebuild_cost": "20-40% of original mold cost",
+        "post_rebuild_life": "50-100% of original life expectancy"
+      },
+      "source_reference": {
+        "section": "14.5.4",
+        "page": "Chapter 14",
+        "equation": "N/A"
+      },
+      "confidence": 0.90,
+      "notes": "Proactive rebuilding prevents catastrophic failures. Flash is early warning sign requiring intervention."
+    }
+  ]
+}

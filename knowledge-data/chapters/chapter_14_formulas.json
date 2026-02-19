@@ -1,0 +1,326 @@
+{
+  "formulas": [
+    {
+      "formula_id": "EQ_CH14_001",
+      "category": "Process Setup",
+      "name": "Shot Volume Calculation",
+      "description": "Calculate injection shot volume from shot weight, material density, and process reserves",
+      "formula_plain": "V_shot = (m_shot / ρ_melt) × (1 + f_packing) × (1 + f_cushion)",
+      "formula_latex": "V_{\\text{shot}} = \\frac{m_{\\text{shot}}}{\\rho_{\\text{melt}}} \\times (1 + f_{\\text{packing}}) \\times (1 + f_{\\text{cushion}})",
+      "variables": [
+        {
+          "symbol": "V_shot",
+          "description": "Injection shot volume",
+          "unit": "cm³",
+          "typical_range": "10-500 cm³ depending on part size"
+        },
+        {
+          "symbol": "m_shot",
+          "description": "Shot weight (parts + runners)",
+          "unit": "g",
+          "typical_range": "10-500 g"
+        },
+        {
+          "symbol": "ρ_melt",
+          "description": "Polymer melt density at mid-range temperature",
+          "unit": "g/cm³",
+          "typical_range": "0.7-1.4 g/cm³ (from Appendix A)"
+        },
+        {
+          "symbol": "f_packing",
+          "description": "Packing reserve fraction (volumetric shrinkage compensation)",
+          "unit": "fraction",
+          "typical_range": "0.05 (5%) typical"
+        },
+        {
+          "symbol": "f_cushion",
+          "description": "Cushion reserve fraction (remains after injection)",
+          "unit": "fraction",
+          "typical_range": "0.05 (5%) typical"
+        }
+      ],
+      "application": "Calculate injection stroke from shot volume: Stroke = V_shot / (π × R_screw²). Used in preliminary process setup sheets (Section 14.2.5).",
+      "source": {
+        "chapter": 14,
+        "section": "14.2.5",
+        "page": "estimate_from_chunk_010",
+        "equation_ref": "Text formula for shot volume"
+      },
+      "notes": "5% reserves typical starting point. Cup/lid example: 69.5g shot, PP (0.74 g/cm³) → V_shot = 105 cm³",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH14_002",
+      "category": "Process Capability",
+      "name": "Process Capability Index (Cp)",
+      "description": "Standard process capability index for centered processes",
+      "formula_plain": "Cp = (USL - LSL) / (6 × σ)",
+      "formula_latex": "C_P = \\frac{\\text{USL} - \\text{LSL}}{6\\sigma}",
+      "variables": [
+        {
+          "symbol": "Cp",
+          "description": "Process capability index",
+          "unit": "dimensionless",
+          "typical_range": "1.0 standard, 1.67 PPAP, 2.0 Six Sigma"
+        },
+        {
+          "symbol": "USL",
+          "description": "Upper specification limit",
+          "unit": "same as measured dimension",
+          "typical_range": "depends on specification"
+        },
+        {
+          "symbol": "LSL",
+          "description": "Lower specification limit",
+          "unit": "same as measured dimension",
+          "typical_range": "depends on specification"
+        },
+        {
+          "symbol": "σ",
+          "description": "Standard deviation of process",
+          "unit": "same as measured dimension",
+          "typical_range": "depends on process variation"
+        }
+      ],
+      "application": "Quality assurance metric. Cp=1 → 99.73% yield (2700 DPMO). Cp=1.67 → 99.9% yield (PPAP requirement). Cp=2 → 99.9998% yield (Six Sigma).",
+      "source": {
+        "chapter": 14,
+        "section": "14.4.2",
+        "page": "estimate_from_chunk_011",
+        "equation_ref": "Text formula for Cp"
+      },
+      "notes": "Assumes process centered between specifications. Use Cpk for off-center processes.",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH14_003",
+      "category": "Process Capability",
+      "name": "Asymmetric Process Capability Index (Cpk)",
+      "description": "Process capability index accounting for off-center processes",
+      "formula_plain": "Cpk = min[(USL - μ)/(3σ), (μ - LSL)/(3σ)]",
+      "formula_latex": "C_{PK} = \\min\\left[\\frac{\\text{USL} - \\mu}{3\\sigma}, \\frac{\\mu - \\text{LSL}}{3\\sigma}\\right]",
+      "variables": [
+        {
+          "symbol": "Cpk",
+          "description": "Asymmetric process capability index",
+          "unit": "dimensionless",
+          "typical_range": "≤ Cp, measures actual capability considering centering"
+        },
+        {
+          "symbol": "μ",
+          "description": "Process mean",
+          "unit": "same as measured dimension",
+          "typical_range": "ideally centered between LSL and USL"
+        },
+        {
+          "symbol": "USL",
+          "description": "Upper specification limit",
+          "unit": "same as measured dimension",
+          "typical_range": "depends on specification"
+        },
+        {
+          "symbol": "LSL",
+          "description": "Lower specification limit",
+          "unit": "same as measured dimension",
+          "typical_range": "depends on specification"
+        },
+        {
+          "symbol": "σ",
+          "description": "Standard deviation of process",
+          "unit": "same as measured dimension",
+          "typical_range": "depends on process variation"
+        }
+      ],
+      "application": "More accurate capability metric when process mean is not centered. Cpk < Cp indicates process centering issue. Use for asymmetric specifications or off-target processes.",
+      "source": {
+        "chapter": 14,
+        "section": "14.4.2",
+        "page": "estimate_from_chunk_011",
+        "equation_ref": "Text formula for Cpk"
+      },
+      "notes": "If Cpk << Cp, adjust process centering (change setpoints) rather than reduce variation",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH14_004",
+      "category": "Process Capability",
+      "name": "Yield from Process Capability",
+      "description": "Expected yield (fraction acceptable) from process capability index assuming centered process",
+      "formula_plain": "Yield = erf(3 × Cp / √2)",
+      "formula_latex": "\\text{Yield} = \\text{erf}\\left(\\frac{3 C_P}{\\sqrt{2}}\\right)",
+      "variables": [
+        {
+          "symbol": "Yield",
+          "description": "Fraction of parts within specification",
+          "unit": "fraction (0-1)",
+          "typical_range": "0.8664 (Cp=0.5) to 0.999999998 (Cp=3)"
+        },
+        {
+          "symbol": "Cp",
+          "description": "Process capability index",
+          "unit": "dimensionless",
+          "typical_range": "1.0 standard, 1.67 PPAP, 2.0 Six Sigma"
+        },
+        {
+          "symbol": "erf",
+          "description": "Gaussian error function",
+          "unit": "dimensionless",
+          "typical_range": "-1 to +1"
+        }
+      ],
+      "application": "Calculate expected yield from Cp. Cp=1 → 99.73%, Cp=1.67 → 99.99%, Cp=2 → 99.9998%. Used for PPAP approval and Six Sigma initiatives.",
+      "source": {
+        "chapter": 14,
+        "section": "14.4.4",
+        "page": "estimate_from_chunk_011",
+        "equation_ref": "Text formula relating yield to Cp"
+      },
+      "notes": "Assumes normal distribution and centered process. See Table 14.1 for lookup values.",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH14_005",
+      "category": "Process Capability",
+      "name": "Total DPMO (Capability Roll-Up)",
+      "description": "Sum of defects per million opportunities across multiple quality requirements",
+      "formula_plain": "DPMO_total = Σ DPMO_i = Σ [1,000,000 × (1 - erf(3 × Cp,i / √2))]",
+      "formula_latex": "\\text{DPMO}_{\\text{total}} = \\sum_{i=1}^{m} \\text{DPMO}_i = \\sum_{i=1}^{m} \\left[1{,}000{,}000 \\times \\left(1 - \\text{erf}\\left(\\frac{3 C_{P,i}}{\\sqrt{2}}\\right)\\right)\\right]",
+      "variables": [
+        {
+          "symbol": "DPMO_total",
+          "description": "Total defects per million opportunities",
+          "unit": "defects/million",
+          "typical_range": "0-1,000,000"
+        },
+        {
+          "symbol": "m",
+          "description": "Number of quality specifications",
+          "unit": "count",
+          "typical_range": "5-20 typical for molded parts"
+        },
+        {
+          "symbol": "Cp,i",
+          "description": "Process capability for i-th specification",
+          "unit": "dimensionless",
+          "typical_range": "varies by specification"
+        }
+      ],
+      "application": "Calculate rolled-up process capability across multiple quality requirements. Essential for Six Sigma and PPAP with multiple specifications.",
+      "source": {
+        "chapter": 14,
+        "section": "14.4.4",
+        "page": "estimate_from_chunk_011",
+        "equation_ref": "Text formula for DPMO roll-up"
+      },
+      "notes": "Low Cp for any specification dominates total DPMO. Focus improvement on weakest specifications.",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH14_006",
+      "category": "Process Capability",
+      "name": "Final Yield from Total DPMO",
+      "description": "Overall yield considering all quality requirements",
+      "formula_plain": "Yield_final = 1 - (DPMO_total / 1,000,000)",
+      "formula_latex": "\\text{Yield}_{\\text{final}} = 1 - \\frac{\\text{DPMO}_{\\text{total}}}{1{,}000{,}000}",
+      "variables": [
+        {
+          "symbol": "Yield_final",
+          "description": "Final yield considering all specifications",
+          "unit": "fraction (0-1)",
+          "typical_range": "0.90-0.9999+ depending on complexity"
+        },
+        {
+          "symbol": "DPMO_total",
+          "description": "Total defects per million opportunities",
+          "unit": "defects/million",
+          "typical_range": "0-100,000"
+        }
+      ],
+      "application": "Calculate overall yield from rolled-up DPMO. Used to predict production yield and scrap rates.",
+      "source": {
+        "chapter": 14,
+        "section": "14.4.4",
+        "page": "estimate_from_chunk_011",
+        "equation_ref": "Text formula for yield from DPMO"
+      },
+      "notes": "Final yield always less than individual yields due to multiplicative effects",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH14_007",
+      "category": "Process Capability",
+      "name": "Rolled-Up Process Capability Index",
+      "description": "Calculate equivalent Cp from rolled-up DPMO across multiple specifications",
+      "formula_plain": "Cp_rolled = (1/3) × √2 × erf⁻¹(1 - DPMO_total/1,000,000)",
+      "formula_latex": "C_{P,\\text{rolled}} = \\frac{1}{3} \\times \\sqrt{2} \\times \\text{erf}^{-1}\\left(1 - \\frac{\\text{DPMO}_{\\text{total}}}{1{,}000{,}000}\\right)",
+      "variables": [
+        {
+          "symbol": "Cp_rolled",
+          "description": "Rolled-up process capability index",
+          "unit": "dimensionless",
+          "typical_range": "< individual Cp values"
+        },
+        {
+          "symbol": "erf⁻¹",
+          "description": "Inverse Gaussian error function",
+          "unit": "dimensionless",
+          "typical_range": "depends on DPMO"
+        },
+        {
+          "symbol": "DPMO_total",
+          "description": "Total defects per million opportunities",
+          "unit": "defects/million",
+          "typical_range": "0-100,000"
+        }
+      ],
+      "application": "Single capability metric for complex parts with multiple specifications. Six Sigma requires Cp_rolled ≥ 2.",
+      "source": {
+        "chapter": 14,
+        "section": "14.4.4",
+        "page": "estimate_from_chunk_011",
+        "equation_ref": "Text formula for rolled-up Cp"
+      },
+      "notes": "Simplifies reporting. Cp_rolled ≥ 2 is Six Sigma goal.",
+      "confidence": 0.85
+    },
+    {
+      "formula_id": "EQ_CH14_008",
+      "category": "Molding Trials",
+      "name": "Gate Freeze Time Estimation",
+      "description": "Estimate packing time from cooling time for gate freeze-off",
+      "formula_plain": "t_pack ≈ 0.25 × t_cool",
+      "formula_latex": "t_{\\text{pack}} \\approx 0.25 \\times t_{\\text{cool}}",
+      "variables": [
+        {
+          "symbol": "t_pack",
+          "description": "Packing time (until gate freeze)",
+          "unit": "seconds",
+          "typical_range": "2-15 s depending on gate size and material"
+        },
+        {
+          "symbol": "t_cool",
+          "description": "Total cooling time (including packing time)",
+          "unit": "seconds",
+          "typical_range": "10-60 s typical"
+        }
+      ],
+      "application": "Initial estimate for packing time during molding trials. Gate freeze study required to confirm actual freeze time. Cup/lid example: 25s cooling → 6.25s packing time.",
+      "source": {
+        "chapter": 14,
+        "section": "14.2.5, 14.3.2",
+        "page": "estimate_from_chunk_010",
+        "equation_ref": "Text guidance for pack time estimation"
+      },
+      "notes": "Convection of hot melt during packing keeps gate open longer than pure conduction prediction (Ch 7.3.5). Validate with gate freeze study.",
+      "confidence": 0.85
+    }
+  ],
+  "metadata": {
+    "total_formulas": 8,
+    "extraction_date": "2025-12-03",
+    "chapter": 14,
+    "chapter_title": "Mold Commissioning",
+    "schema_version": "1.0",
+    "notes": "Chapter 14 focuses on process development, quality assurance methodologies, and statistical process control. Most formulas relate to process capability analysis (Cp, Cpk, yield, DPMO) essential for PPAP and Six Sigma initiatives."
+  }
+}

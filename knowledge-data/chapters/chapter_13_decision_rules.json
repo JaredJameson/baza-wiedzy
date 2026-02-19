@@ -1,0 +1,313 @@
+{
+  "decision_rules": [
+    {
+      "rule_id": "RULE_CH13_001",
+      "category": "Technology Selection",
+      "name": "Coinjection vs Single Material Selection",
+      "input_parameters": [
+        "part_structural_requirements",
+        "weight_reduction_target",
+        "cost_budget",
+        "surface_finish_requirements"
+      ],
+      "logic": "IF (weight_reduction_target > 20% OR structural_foam_needed) AND surface_finish = high THEN select_coinjection ELSE IF cost_sensitive OR simple_geometry THEN select_single_material",
+      "output": "Technology recommendation: coinjection or single material injection",
+      "constraints": [
+        "Coinjection requires specialized valve gate system",
+        "Skin material must be compatible with core material (no delamination)",
+        "Injection compression control required for foam cores",
+        "Mold cost 30-50% higher than single material"
+      ],
+      "typical_values": {
+        "weight_reduction": "20-40% with structural foam cores",
+        "cycle_time_impact": "+10-30% due to sequential injection",
+        "mold_cost_premium": "30-50%"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.2",
+        "confidence": 0.90
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_002",
+      "category": "Technology Selection",
+      "name": "Gas Assist vs Water Assist Selection",
+      "input_parameters": [
+        "part_wall_thickness",
+        "cooling_time_critical",
+        "hollow_section_requirements",
+        "corrosion_resistance_capability"
+      ],
+      "logic": "IF wall_thickness > 5mm AND cooling_time_critical THEN prefer_water_assist (IF corrosion_protection_available) ELSE select_gas_assist",
+      "output": "Technology recommendation: gas assist or water assist",
+      "constraints": [
+        "Water assist requires SS420 stainless steel for corrosion resistance",
+        "Gas assist uses nitrogen (5-20 MPa pressure)",
+        "Injection timing critical: 80-95% cavity fill before fluid injection",
+        "Flow channel placement determines hollow section quality"
+      ],
+      "typical_values": {
+        "gas_pressure": "5-20 MPa nitrogen",
+        "water_cooling_advantage": "4× heat capacity vs gas",
+        "cycle_time_reduction_water": "30-50% for thick walls (>5mm)",
+        "injection_timing": "After 80-95% cavity fill"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.3",
+        "confidence": 0.90
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_003",
+      "category": "Technology Selection",
+      "name": "Lost Core Material Selection",
+      "input_parameters": [
+        "core_removal_method_preference",
+        "part_material_HDT",
+        "internal_geometry_complexity",
+        "production_volume"
+      ],
+      "logic": "IF part_material = ceramic THEN select_POM_core (dissolve in water after sintering) ELSE IF part_HDT > 180°C THEN select_BiSn_alloy_core (melt at 138°C) ELSE IF complex_internal_threads OR undercuts THEN select_3D_printed_core",
+      "output": "Lost core material recommendation: Bi-Sn alloy, POM, or 3D printed",
+      "constraints": [
+        "Bi-Sn alloy (58% Bi, 42% Sn) melts at 138°C",
+        "Plastic HDT must be >180°C (80°C margin above alloy melting point)",
+        "POM cores dissolve in water, suitable for ceramic green bodies",
+        "3D printed cores enable most complex geometries but higher cost"
+      ],
+      "typical_values": {
+        "BiSn_composition": "58% Bi, 42% Sn",
+        "BiSn_melting_point": "138°C",
+        "plastic_HDT_requirement": ">180°C (ABS, PC, PP, PA suitable)",
+        "POM_dissolution": "Water soluble after sintering >600°C"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.4.3",
+        "confidence": 0.95
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_004",
+      "category": "Technology Selection",
+      "name": "Insert Molding Process Selection",
+      "input_parameters": [
+        "insert_fragility",
+        "insert_material",
+        "temperature_control_requirements",
+        "flash_tolerance"
+      ],
+      "logic": "IF insert_fragile OR precise_positioning_critical THEN select_low_pressure_compression ELSE IF temperature_control_needed THEN select_heated_insert_mold ELSE select_standard_insert_molding",
+      "output": "Insert molding process recommendation",
+      "constraints": [
+        "Low pressure compression: gradual clamp force prevents insert damage",
+        "Temperature control: preheat inserts to reduce thermal stress",
+        "Flash control: critical at parting line around insert",
+        "Insert placement accuracy: ±0.1-0.2mm typical"
+      ],
+      "typical_values": {
+        "low_pressure_compression_rate": "5-20 MPa/s clamp force ramp",
+        "insert_preheat_temperature": "80-120°C for metal inserts",
+        "flash_tolerance": "<0.05mm for tight assemblies"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.4.1, 13.4.2",
+        "confidence": 0.85
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_005",
+      "category": "Technology Selection",
+      "name": "Multishot vs Overmolding Decision",
+      "input_parameters": [
+        "material_combination_count",
+        "part_complexity",
+        "production_volume",
+        "material_adhesion_requirements"
+      ],
+      "logic": "IF material_count = 2 AND simple_overmold_geometry THEN select_overmolding ELSE IF material_count > 2 OR complex_transfer_required THEN select_multistation_multishot ELSE IF undercuts_without_splits_needed THEN select_core_back_molding",
+      "output": "Multishot process recommendation: overmolding, core-back, or multi-station",
+      "constraints": [
+        "Material compatibility: chemical adhesion or mechanical interlock required",
+        "Overmolding: substrate molded first, then overmolded (2-shot)",
+        "Core-back: retractable blades create undercuts without split lines",
+        "Multi-station: transfer plates move parts between stations (2-shot, 3-shot, 4-shot)",
+        "Equipment cost: turret machines 50-100% more expensive than standard presses"
+      ],
+      "typical_values": {
+        "overmolding_applications": "Soft-touch grips, seals, gaskets (Shore A 30-70 over Shore D 70-85)",
+        "core_back_retraction": "5-30mm depending on undercut depth",
+        "turret_indexing_time": "2-5 seconds per station rotation",
+        "material_adhesion_requirement": ">80% substrate strength for structural"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.6",
+        "confidence": 0.90
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_006",
+      "category": "Technology Selection",
+      "name": "In-Mold Labeling Method Selection",
+      "input_parameters": [
+        "production_volume",
+        "part_surface_contour",
+        "label_complexity",
+        "automation_level"
+      ],
+      "logic": "IF production_volume > 100K/year AND flat_or_simple_contour THEN select_indexed_carrier_ribbon ELSE IF complex_contour THEN select_thermoformed_labels ELSE IF low_volume OR prototype THEN select_static_charge_film",
+      "output": "In-mold labeling method recommendation",
+      "constraints": [
+        "Film thickness: 0.13-0.18mm (5-7 mils)",
+        "Static charge: 10-20 kV electrode holds film in cavity",
+        "Indexed ribbon: continuous feed system for high volume",
+        "Thermoformed labels: pre-formed to match part contour"
+      ],
+      "typical_values": {
+        "film_thickness": "0.15mm (5 mils) typical",
+        "static_voltage": "10-20 kV",
+        "production_volume_threshold": ">100K parts/year for indexed system",
+        "label_placement_accuracy": "±0.5mm"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.7",
+        "confidence": 0.90
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_007",
+      "category": "Material Compatibility",
+      "name": "Multishot Material Compatibility Check",
+      "input_parameters": [
+        "substrate_material",
+        "overmold_material",
+        "adhesion_type_required",
+        "operating_temperature"
+      ],
+      "logic": "IF (substrate = PC/ABS AND overmold = TPE) OR (substrate = PP AND overmold = TPO) THEN adhesion_likely_good ELSE IF chemical_compatibility_unknown THEN require_adhesion_testing ELSE recommend_mechanical_interlock",
+      "output": "Material compatibility assessment and adhesion strategy",
+      "constraints": [
+        "Chemical compatibility required for molecular bonding",
+        "Mechanical interlock (undercuts) alternative if no chemical adhesion",
+        "Surface treatment (plasma, corona) can improve adhesion",
+        "Adhesion strength >80% of substrate for structural applications"
+      ],
+      "typical_values": {
+        "compatible_pairs": "PC/ABS + TPE, PP + TPO, PA + PA, PC + PC",
+        "incompatible_pairs": "PE + most materials (low surface energy)",
+        "adhesion_strength_target": ">80% substrate tensile strength",
+        "surface_treatment_improvement": "20-50% adhesion increase"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.6",
+        "confidence": 0.85
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_008",
+      "category": "Equipment Requirements",
+      "name": "Specialized Equipment Assessment",
+      "input_parameters": [
+        "selected_technology",
+        "production_volume",
+        "part_complexity",
+        "budget_constraints"
+      ],
+      "logic": "IF technology = coinjection THEN require_valve_gate_system ELSE IF technology = gas_assist THEN require_nitrogen_injection_unit ELSE IF technology = water_assist THEN require_water_system + SS420_tooling ELSE IF technology = multishot THEN require_turret_or_transfer_system",
+      "output": "Equipment requirements list and cost estimate",
+      "constraints": [
+        "Coinjection: valve gate system $20-50K per gate",
+        "Gas assist: nitrogen unit $10-30K + accumulator",
+        "Water assist: water system $15-40K + corrosion-resistant tooling",
+        "Multishot: turret machine 50-100% premium over standard press",
+        "In-mold label: static charge or indexed feed system $5-20K"
+      ],
+      "typical_values": {
+        "coinjection_valve_cost": "$20-50K per valve gate",
+        "gas_assist_unit_cost": "$10-30K",
+        "water_assist_system_cost": "$15-40K + tooling premium",
+        "turret_machine_premium": "50-100% vs standard press",
+        "IML_system_cost": "$5-20K depending on automation"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "Multiple sections",
+        "confidence": 0.80
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_009",
+      "category": "Cost-Benefit Analysis",
+      "name": "Technology Justification Assessment",
+      "input_parameters": [
+        "technology_selected",
+        "production_volume",
+        "part_value_add",
+        "alternative_processes_cost"
+      ],
+      "logic": "IF (part_value_add × production_volume) > (technology_cost + mold_premium) THEN technology_justified ELSE IF secondary_operations_eliminated × production_volume > technology_cost THEN technology_justified ELSE recommend_alternative",
+      "output": "Technology economic justification with ROI calculation",
+      "constraints": [
+        "Consider mold cost premium: 20-100% depending on technology",
+        "Cycle time impact: -30% (water assist) to +30% (coinjection)",
+        "Secondary operations eliminated (assembly, decoration) = major cost savings",
+        "Production volume threshold varies by technology"
+      ],
+      "typical_values": {
+        "mold_cost_premium": "20-100% depending on technology complexity",
+        "cycle_time_impact": "-30% to +30%",
+        "secondary_ops_cost_saving": "$0.50-5.00 per part",
+        "min_production_volume": "10K-100K parts for positive ROI"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.8",
+        "confidence": 0.80
+      }
+    },
+    {
+      "rule_id": "RULE_CH13_010",
+      "category": "Process Requirements",
+      "name": "Injection Blow Molding Applicability",
+      "input_parameters": [
+        "part_type",
+        "barrier_requirements",
+        "wall_thickness_uniformity",
+        "production_volume"
+      ],
+      "logic": "IF part_type = hollow_container AND barrier_requirements = high THEN select_multilayer_injection_blow ELSE IF part_type = simple_bottle AND volume > 50K THEN select_standard_injection_blow ELSE recommend_alternative_process",
+      "output": "Injection blow molding recommendation and machine configuration",
+      "constraints": [
+        "Rotating manifold with reciprocating cores required",
+        "Four position machine: injection, blow, eject, idle",
+        "Parison control critical for wall thickness uniformity",
+        "Multilayer: co-extrusion for barrier properties (EVOH, nylon)"
+      ],
+      "typical_values": {
+        "parison_thickness": "3-8mm before blow",
+        "blow_pressure": "0.5-2.0 MPa",
+        "production_rate": "1000-5000 bottles/hour",
+        "multilayer_barrier_improvement": "10-100× vs monolayer"
+      },
+      "source": {
+        "chapter": 13,
+        "section": "13.5",
+        "confidence": 0.85
+      }
+    }
+  ],
+  "metadata": {
+    "total_rules": 10,
+    "extraction_date": "2025-12-03",
+    "chapter": 13,
+    "chapter_title": "Special Molding Technologies",
+    "schema_version": "1.0",
+    "notes": "Decision rules focus on technology selection criteria, process requirements, material compatibility, and economic justification. Rules are designed to guide Advanced Process Advisor agent in recommending appropriate specialized molding technologies based on part requirements and production constraints."
+  }
+}

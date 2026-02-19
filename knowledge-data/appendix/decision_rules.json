@@ -1,0 +1,362 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": "Appendix",
+    "chapter_title": "Material Properties and Selection Guidelines",
+    "source_document": "Injection Mold Design Engineering - Appendices A, B, C",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "rule_metadata": {
+    "total_rules": 5,
+    "rule_categories": {
+      "plastic_material_selection": 2,
+      "mold_material_selection": 2,
+      "coolant_selection": 1
+    },
+    "notes": "Decision rules derived from material property tables and engineering best practices for selecting optimal materials based on application requirements."
+  },
+  "rules": [
+    {
+      "rule_id": "RULE_APP_001",
+      "category": "material_selection",
+      "subcategory": "plastic_selection",
+      "name": "Select Plastic Material Based on Thermal and Mechanical Requirements",
+      "description": "Choose plastic material based on required operating temperature range, mechanical strength, and processing conditions. Use Appendix A properties to match application requirements.",
+      "input_parameters": [
+        {
+          "name": "max_service_temperature_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "Maximum continuous service temperature"
+        },
+        {
+          "name": "required_strength",
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Required mechanical strength level"
+        },
+        {
+          "name": "chemical_resistance_required",
+          "type": "boolean",
+          "description": "Whether chemical resistance is needed"
+        }
+      ],
+      "logic": "Filter materials from Appendix A Table where max_service_temp >= required_temp AND strength_category matches requirement. Prefer materials with: (1) higher heat deflection temp for high-temp apps, (2) lower melt viscosity for thin walls, (3) lower shrinkage for tight tolerances.",
+      "constraints": [
+        {
+          "parameter": "max_service_temperature_C",
+          "operator": "<=",
+          "value": "material.heat_deflection_temp_C - 20",
+          "description": "Maintain 20°C safety margin below HDT"
+        },
+        {
+          "parameter": "wall_thickness_mm",
+          "operator": ">=",
+          "value": "material.min_recommended_wall",
+          "description": "Wall thickness must meet material minimum"
+        }
+      ],
+      "typical_values": {
+        "low_temp_materials": "PE, PP, PS (max 60-80°C)",
+        "medium_temp_materials": "ABS, PC/ABS, PMMA (max 80-110°C)",
+        "high_temp_materials": "PC, PA66, PBT, PPS, PEI (max 110-200°C)",
+        "engineering_plastics": "PEEK, PPS, LCP (max 200-260°C)"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "formulas": [],
+        "source_section": "Appendix A"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Rule synthesized from material property ranges in Appendix A. Actual material selection requires cross-referencing multiple properties including HDT, tensile strength, shrinkage, melt temp, and viscosity."
+    },
+    {
+      "rule_id": "RULE_APP_002",
+      "category": "material_selection",
+      "subcategory": "plastic_selection",
+      "name": "Select Plastic Based on Shrinkage and Dimensional Stability",
+      "description": "For tight tolerance parts, select materials with low shrinkage and minimal warpage tendency. Amorphous plastics generally have lower and more isotropic shrinkage than semicrystalline.",
+      "input_parameters": [
+        {
+          "name": "tolerance_requirement",
+          "type": "string",
+          "enum": ["tight", "medium", "loose"],
+          "description": "Required dimensional tolerance class"
+        },
+        {
+          "name": "part_geometry",
+          "type": "string",
+          "enum": ["simple", "complex", "thin_wall"],
+          "description": "Part geometry complexity"
+        }
+      ],
+      "logic": "For tight tolerances (<0.1%): prefer amorphous materials (ABS, PC, PMMA) with shrinkage 0.4-0.7%. For medium tolerances: semicrystalline OK (PP, PA) with shrinkage 1.0-2.0%. For loose tolerances: any material acceptable. Add fillers (glass, mineral) to reduce shrinkage by 30-50%.",
+      "constraints": [
+        {
+          "parameter": "shrinkage_pct",
+          "condition": "tolerance_requirement == 'tight'",
+          "operator": "<",
+          "value": 0.8,
+          "unit": "%",
+          "description": "Low shrinkage required for tight tolerances"
+        },
+        {
+          "parameter": "shrinkage_pct",
+          "condition": "tolerance_requirement == 'medium'",
+          "operator": "<",
+          "value": 1.5,
+          "unit": "%",
+          "description": "Moderate shrinkage acceptable for medium tolerances"
+        }
+      ],
+      "typical_values": {
+        "low_shrinkage_amorphous": "PS (0.3-0.6%), ABS (0.4-0.7%), PC (0.5-0.7%), PMMA (0.4-0.8%)",
+        "medium_shrinkage_semicrystalline": "PP (1.0-2.5%), PA6 (0.8-2.0%), PA66 (1.5-2.0%), POM (2.0-3.5%)",
+        "high_shrinkage": "PE (1.5-5.0%), HDPE (2.0-5.0%)",
+        "filled_materials_reduction": "30-50% shrinkage reduction with glass or mineral fillers"
+      },
+      "related": {
+        "tables": ["TABLE_APP_A_001"],
+        "chapters": ["Chapter 10 - Shrinkage and Warpage"],
+        "source_section": "Appendix A - Shrinkage data"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Shrinkage values and trends extracted from Appendix A material properties table."
+    },
+    {
+      "rule_id": "RULE_APP_003",
+      "category": "material_selection",
+      "subcategory": "mold_material_selection",
+      "name": "Select Mold Material Based on Production Volume and Plastic Type",
+      "description": "Choose mold material based on expected production volume, abrasiveness of molded plastic, and budget constraints. Use Appendix B properties for mold steel selection.",
+      "input_parameters": [
+        {
+          "name": "production_quantity",
+          "type": "integer",
+          "unit": "parts",
+          "description": "Expected total production quantity"
+        },
+        {
+          "name": "plastic_abrasiveness",
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Abrasiveness of plastic (unfilled, mineral-filled, glass-filled)"
+        },
+        {
+          "name": "mold_pressure_mpa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Expected maximum mold cavity pressure"
+        }
+      ],
+      "logic": "Low volume (<50k): Aluminum (Al 7075, QC-10) for fast machining. Medium volume (50k-500k): P20 steel for balance of cost/durability. High volume (>500k): H13, D2 for wear resistance. Glass-filled plastics ALWAYS require hardened steel (H13, D2) due to extreme abrasion.",
+      "constraints": [
+        {
+          "parameter": "production_quantity",
+          "operator": "<",
+          "value": 50000,
+          "recommendation": "Aluminum (Al 7075-T6, QC-10) or P20 steel",
+          "description": "Low volume favors lower tooling cost"
+        },
+        {
+          "parameter": "production_quantity",
+          "operator": ">=",
+          "value": 50000,
+          "condition": "plastic_abrasiveness == 'low'",
+          "recommendation": "P20 or S7 steel",
+          "description": "Medium volume with unfilled plastics"
+        },
+        {
+          "parameter": "production_quantity",
+          "operator": ">=",
+          "value": 500000,
+          "recommendation": "H13, D2, or A6 hardened steel",
+          "description": "High volume requires wear-resistant steel"
+        },
+        {
+          "parameter": "plastic_abrasiveness",
+          "operator": "==",
+          "value": "high",
+          "recommendation": "H13 or D2 minimum (fiber-filled resins)",
+          "description": "Glass/carbon-filled plastics require hardened steel regardless of volume"
+        }
+      ],
+      "typical_values": {
+        "aluminum_cost_multiplier": "1.0× (baseline, fast machining)",
+        "p20_cost_multiplier": "1.3-1.5×",
+        "h13_cost_multiplier": "2.0-2.5× (slower machining, but 10× wear resistance)",
+        "maintenance_aluminum_with_fillers": "64× per million cycles",
+        "maintenance_h13_unfilled": "1× per million cycles (from Chapter 3)"
+      },
+      "related": {
+        "tables": ["TABLE_APP_B_001", "TABLE_APP_B_002", "TABLE_APP_B_003"],
+        "chapters": ["Chapter 3 - Cost Estimation", "Chapter 4 - Material Selection"],
+        "formulas": [],
+        "source_section": "Appendix B"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Material selection guidance derived from Appendix B properties and Chapter 3 cost/maintenance data."
+    },
+    {
+      "rule_id": "RULE_APP_004",
+      "category": "material_selection",
+      "subcategory": "mold_material_selection",
+      "name": "Select Mold Material Based on Thermal Performance Requirements",
+      "description": "For short cycle time applications, choose mold materials with high thermal conductivity (aluminum, copper alloys). For structural applications, choose materials with high strength (tool steels).",
+      "input_parameters": [
+        {
+          "name": "cycle_time_priority",
+          "type": "string",
+          "enum": ["critical", "important", "normal"],
+          "description": "Importance of minimizing cycle time"
+        },
+        {
+          "name": "part_wall_thickness_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Maximum wall thickness of molded part"
+        },
+        {
+          "name": "required_strength",
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Required mold structural strength"
+        }
+      ],
+      "logic": "High thermal conductivity reduces cooling time. Aluminum: k=167 W/m·K (5× faster cooling than steel). Copper C17200: k=320 W/m·K (best cooling but expensive). Steel P20: k=29 W/m·K (adequate for most apps). Trade-off: High conductivity materials (Al, Cu) have lower strength than steels.",
+      "constraints": [
+        {
+          "parameter": "thermal_conductivity",
+          "condition": "cycle_time_priority == 'critical'",
+          "operator": ">=",
+          "value": 100,
+          "unit": "W/m·K",
+          "recommendation": "Aluminum or copper alloys",
+          "description": "High thermal conductivity for minimum cycle time"
+        },
+        {
+          "parameter": "thermal_conductivity",
+          "condition": "cycle_time_priority == 'normal'",
+          "operator": ">=",
+          "value": 25,
+          "unit": "W/m·K",
+          "recommendation": "Steel (P20, H13, etc.)",
+          "description": "Standard thermal conductivity acceptable"
+        },
+        {
+          "parameter": "allowable_stress_fatigue",
+          "condition": "required_strength == 'high'",
+          "operator": ">=",
+          "value": 400,
+          "unit": "MPa",
+          "recommendation": "Tool steels (H13, D2, S7)",
+          "description": "High strength required for structural integrity"
+        }
+      ],
+      "typical_values": {
+        "aluminum_conductivity": "167 W/m·K (Al 7075), 110 W/m·K (Al 6061)",
+        "copper_conductivity": "320 W/m·K (C17200)",
+        "steel_conductivity": "29 W/m·K (P20), 25 W/m·K (H13)",
+        "cycle_time_reduction_aluminum": "30-50% faster cooling vs steel for same geometry"
+      },
+      "related": {
+        "tables": ["TABLE_APP_B_001", "TABLE_APP_B_002", "TABLE_APP_B_003"],
+        "chapters": ["Chapter 9 - Cooling System Design", "Chapter 4 - Material Selection"],
+        "source_section": "Appendix B - Thermal and mechanical properties"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Thermal conductivity values and strength data from Appendix B. Cycle time relationships from Chapter 9."
+    },
+    {
+      "rule_id": "RULE_APP_005",
+      "category": "material_selection",
+      "subcategory": "coolant_selection",
+      "name": "Select Coolant Based on Temperature Range and Heat Transfer Requirements",
+      "description": "Choose coolant type based on required operating temperature range, heat transfer capacity, and system constraints. Use Appendix C properties for coolant selection.",
+      "input_parameters": [
+        {
+          "name": "mold_temp_required_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "Required mold wall temperature"
+        },
+        {
+          "name": "heat_removal_rate_W",
+          "type": "float",
+          "unit": "W",
+          "description": "Required heat removal rate"
+        },
+        {
+          "name": "freeze_protection_required",
+          "type": "boolean",
+          "description": "Whether freeze protection is needed"
+        }
+      ],
+      "logic": "Water: best heat transfer (k=0.60 W/m·K), use for 5-95°C. Ethylene Glycol mix: freeze protection to -20°C, use for 0-120°C. Oil: high-temp applications 80-200°C but lower heat transfer (k=0.14 W/m·K). Select based on: (1) required temp range, (2) heat transfer needs, (3) freeze protection.",
+      "constraints": [
+        {
+          "parameter": "mold_temp_required_C",
+          "operator": ">=",
+          "value": 5,
+          "condition": "AND mold_temp_required_C <= 95",
+          "recommendation": "Water",
+          "description": "Best heat transfer for standard temperature range"
+        },
+        {
+          "parameter": "freeze_protection_required",
+          "operator": "==",
+          "value": true,
+          "recommendation": "Ethylene Glycol (50/50 mix with water)",
+          "description": "Freeze protection to -20°C, operates 0-120°C"
+        },
+        {
+          "parameter": "mold_temp_required_C",
+          "operator": ">",
+          "value": 120,
+          "recommendation": "Oil",
+          "description": "High temperature applications 80-200°C"
+        }
+      ],
+      "typical_values": {
+        "water_thermal_conductivity": "0.60 W/m·K at 20°C",
+        "water_temp_range": "5-95°C (practical operating range)",
+        "glycol_50_50_thermal_conductivity": "0.42 W/m·K at 20°C",
+        "glycol_temp_range": "0-120°C (with freeze protection to -20°C)",
+        "oil_thermal_conductivity": "0.14 W/m·K at 100°C",
+        "oil_temp_range": "80-200°C",
+        "heat_transfer_reduction_glycol": "30% lower than water",
+        "heat_transfer_reduction_oil": "75% lower than water"
+      },
+      "related": {
+        "tables": ["TABLE_APP_C_001"],
+        "chapters": ["Chapter 9 - Cooling System Design"],
+        "formulas": ["FORMULA_APP_001", "FORMULA_APP_002"],
+        "source_section": "Appendix C"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Coolant properties and operating ranges from Appendix C. Heat transfer relationships from Chapter 9."
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 3, "title": "Mold Cost Estimation", "relevance": "Material cost and maintenance factors"},
+      {"chapter": 4, "title": "Mold Layout Design", "relevance": "Mold material selection guidelines"},
+      {"chapter": 9, "title": "Cooling System Design", "relevance": "Coolant selection and thermal analysis"},
+      {"chapter": 10, "title": "Shrinkage and Warpage", "relevance": "Plastic shrinkage characteristics"}
+    ],
+    "referenced_tables": [
+      {"table": "TABLE_APP_A_001", "description": "15 plastic materials with full properties"},
+      {"table": "TABLE_APP_B_001", "description": "Nonferrous mold metals (Al, Cu)"},
+      {"table": "TABLE_APP_B_002", "description": "Common mold steels (1045, 4140, P20)"},
+      {"table": "TABLE_APP_B_003", "description": "Premium mold steels (A6, D2, H13, S7, SS420)"},
+      {"table": "TABLE_APP_C_001", "description": "Coolant properties (Water, Glycol, Oil)"}
+    ]
+  },
+  "usage_notes": [
+    "These decision rules provide high-level guidance for material selection based on Appendix A, B, C property tables",
+    "Actual material selection requires detailed analysis using specific property values from lookup tables",
+    "Cross-reference with chapter-specific design rules for comprehensive material selection",
+    "Material selection is often a multi-criteria optimization problem balancing cost, performance, durability, and manufacturability"
+  ]
+}

@@ -4,8 +4,8 @@
 > do zastosowania w innych aplikacjach dla przemysłu wtryskowego.
 
 Extracted from: **ARGUS v3.2.0** — AI-powered injection molding platform
-Source: `backend/src/argus/`
-Files: **179 plików** (Python + JSON)
+Source: `backend/src/argus/` + `knowledge_base/`
+Files: **229 plików** (Python + JSON + Markdown)
 
 ---
 
@@ -27,26 +27,28 @@ Files: **179 plików** (Python + JSON)
 
 ```
 argus-knowledge-export/
-├── knowledge-data/              ← Strukturalna wiedza z podręcznika (JSON)
-│   ├── chapters/                   Rozdziały 2-11: formuły, reguły, tabele
-│   ├── appendix/                   Dodatki: stale narzędziowe, czynniki chłodzące
-│   └── troubleshooting/            Baza defektów, reguły diagnostyczne
+├── knowledge-data/                      ← Strukturalna wiedza (JSON + Markdown)
+│   ├── chapters/                           Rozdziały 2-14: formuły, reguły, tabele
+│   ├── appendix/                           Dodatki: stale, czynniki chłodzące, materiały
+│   ├── troubleshooting/                    Baza defektów, reguły diagnostyczne
+│   ├── mold_engineering_knowledge/         Kalkulacje inżynierii form (9 subdirektorii)
+│   └── process_knowledge/                  Dokumentacja ARGUS (12 plików Markdown)
 │
-├── calculations/                ← 42 moduły kalkulacji (pure Python, no DB deps)
-│   └── mold_engineering/           11 modułów inżynierii formy
+├── calculations/                        ← 42 moduły kalkulacji (pure Python, no DB deps)
+│   └── mold_engineering/                   11 modułów inżynierii formy (płaskie)
 │
-├── agents/                      ← System agentów AI (LangGraph)
-│   ├── tools/                      23 narzędzia LangChain (@tool decorated)
-│   ├── core/                       Graf LangGraph, stan, persona
-│   └── historical_intelligence/    System uczenia z historii projektów
+├── agents/                              ← System agentów AI (LangGraph)
+│   ├── tools/                              23 narzędzia LangChain (@tool decorated)
+│   ├── core/                               Graf LangGraph, stan, persona
+│   └── historical_intelligence/            System uczenia z historii projektów
 │
-├── rag/                         ← System RAG (Hybrid BM25 + pgvector)
+├── rag/                                 ← System RAG (Hybrid BM25 + pgvector)
 │
-├── services/                    ← Serwisy domenowe
-│   ├── file_parsers/               Parsery CAD/CSV/Material/ParamsCard
-│   └── drawing_analysis/           Analiza rysunków technicznych (Vision AI)
+├── services/                            ← Serwisy domenowe
+│   ├── file_parsers/                       Parsery CAD/CSV/Material/ParamsCard
+│   └── drawing_analysis/                   Analiza rysunków technicznych (Vision AI)
 │
-└── data/reference/              ← Drzewo decyzyjne troubleshootingu (Python)
+└── data/reference/                      ← Drzewo decyzyjne troubleshootingu (Python)
 ```
 
 ---
@@ -55,7 +57,7 @@ argus-knowledge-export/
 
 ### `knowledge-data/chapters/` — Structured Knowledge z podręcznika
 
-Wiedza wyekstrahowana z książki *"Injection Mold Design Engineering"* (11 rozdziałów).
+Wiedza wyekstrahowana z książki *"Injection Mold Design Engineering"* (14 rozdziałów).
 Każdy rozdział ma 4 pliki: `formulas`, `decision_rules`, `selection_tables`, `extraction_log`.
 
 #### Statystyki
@@ -72,7 +74,10 @@ Każdy rozdział ma 4 pliki: `formulas`, `decision_rules`, `selection_tables`, `
 | Ch09 | Materials & Properties | 19 | 15 | 9 |
 | Ch10 | Processing & Optimization | 11 | 10 | 3 |
 | Ch11 | Quality & Troubleshooting | 18 | 13 | 0 |
-| **SUMA** | | **126 formuł** | **46 reguł** | **39 tabel** |
+| Ch12 | Structural System Design | 19 | 0 | 0 |
+| Ch13 | Special Molding Technologies | 6 | 10 | 4 |
+| Ch14 | Mold Commissioning | 8 | 12 | 5 |
+| **SUMA** | | **159 formuł** | **68 reguł** | **48 tabel** |
 
 #### Struktura JSON — Formuła
 
@@ -142,6 +147,47 @@ Metadane o procesie ekstrakcji: koszt API, użyte tokeny, czas, strategia.
   "severity": "critical"
 }
 ```
+
+---
+
+### `knowledge-data/mold_engineering_knowledge/`
+
+**Struktura subdirektorii** — kalkulacje inżynierii form zorganizowane tematycznie (9 kategorii).
+
+| Katalog | Moduły | Opis |
+|---------|--------|------|
+| `01_cavity_design/` | cavity_calculations.py | Obliczenia gniazd formy, objętość detalu, shot weight |
+| `02_clamping_force/` | clamping_calculations.py | Siła zwarcia, ciśnienie, obszar rzutowany |
+| `03_core_ejection/` | core_ejection_calculations.py | Wyrzutniki, siły wypychania, timing |
+| `04_cooling_system/` | cooling_calculations.py | System chłodzenia, przepływ, Reynolds number |
+| `05_gates_runners/` | gates_runners_calculations.py | Projektowanie kanałów zasilających i wlewów |
+| `06_shrinkage_warpage/` | shrinkage_warpage_calculations.py | Skurcz kierunkowy, anizotropia, deformacje |
+| `07_core_pulling_mechanisms/` | core_pulling_calculations.py | Mechanizmy suwakowe, hydraulika, siły |
+| `08_cycle_time_machine/` | cycle_time_calculations.py | Optymalizacja czasu cyklu, produktywność |
+| `09_ejection_tolerances/` | ejection_tolerances_calculations.py | Tolerancje wypychania, deformacje |
+
+**README.md** — dokumentacja systemu kalkulacji inżynierii form.
+
+---
+
+### `knowledge-data/process_knowledge/`
+
+**12 plików Markdown** — dokumentacja architektury systemu ARGUS (agents, RAG, calculators).
+
+| Plik | Opis |
+|------|------|
+| `API_SPEC.md` | Specyfikacja API — endpointy, schematy JSON, autentykacja |
+| `TROUBLESHOOTING_METHODOLOGY.md` | Metodologia diagnostyczna (część 1) |
+| `TROUBLESHOOTING_METHODOLOGY_PART2.md` | Metodologia diagnostyczna (część 2) |
+| `chapter_01_introduction_architecture.md` | Rozdział 1: wprowadzenie, architektura systemu |
+| `chapter_02_materials.md` | Rozdział 2: baza materiałów, właściwości |
+| `chapter_02_materials_database.md` | Rozdział 2: struktura bazy danych materiałów |
+| `chapter_03_formulas_engineering.md` | Rozdział 3: formuły inżynierskie, implementacje |
+| `chapter_04_defects_troubleshooting.md` | Rozdział 4: defekty, flowcharty FC01-FC22 |
+| `chapter_05_machines_parameters.md` | Rozdział 5: maszyny wtryskowe, parametry |
+| `chapter_06_agents_implementation.md` | Rozdział 6: implementacja agentów LangGraph |
+| `chapter_07_scenarios_examples.md` | Rozdział 7: scenariusze użycia, przykłady |
+| `chapter_08_troubleshooting_agent.md` | Rozdział 8: agent diagnostyczny (Phase 7c) |
 
 ---
 

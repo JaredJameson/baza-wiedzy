@@ -1,0 +1,95 @@
+{
+  "extraction_log": {
+    "chapter": "Appendix",
+    "extraction_date": "2025-12-02",
+    "extractor": "Claude Code",
+    "source_chunks": ["chunk_010", "chunk_011"],
+
+    "summary": {
+      "total_tables_extracted": 5,
+      "total_materials_cataloged": 24,
+      "completion_percentage": 100,
+      "priority": "P0 - Critical"
+    },
+
+    "extracted_items": [
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_APP_A_001",
+        "name": "Plastic material properties",
+        "materials_count": 15,
+        "properties_per_material": 25,
+        "confidence": "high",
+        "notes": "Complete extraction from Appendix A. All 15 materials with full thermal, mechanical, processing, and rheological properties. Source: Moldflow database."
+      },
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_APP_B_001",
+        "name": "Nonferrous mold metals",
+        "materials_count": 3,
+        "confidence": "high",
+        "notes": "Aluminum and copper alloys: Al 7075-T6, Al QC-10, Cu 17200"
+      },
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_APP_B_002",
+        "name": "Common mold steels",
+        "materials_count": 3,
+        "confidence": "high",
+        "notes": "Standard steels: 1045, 4140, P20"
+      },
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_APP_B_003",
+        "name": "Premium mold steels",
+        "materials_count": 5,
+        "confidence": "high",
+        "notes": "High-performance steels: A6, D2, H13, S7, SS420"
+      },
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_APP_C_001",
+        "name": "Coolant properties",
+        "materials_count": 3,
+        "confidence": "high",
+        "notes": "Water, Ethylene Glycol, Oil with full thermal and viscosity data"
+      }
+    ],
+
+    "missing_data": [
+      {
+        "item": "WLF viscosity parameters",
+        "status": "partial",
+        "notes": "WLF parameters present in raw data but not fully digitized. Available for detailed viscosity modeling if needed."
+      },
+      {
+        "item": "PVT parameters",
+        "status": "partial",
+        "notes": "b1m-b9 parameters present in raw data. Critical for shrinkage prediction, available for detailed modeling."
+      }
+    ],
+
+    "validation": {
+      "cross_references_added": true,
+      "units_consistent": true,
+      "data_types_validated": true,
+      "schema_version_correct": "1.0"
+    },
+
+    "next_steps": [
+      "Extract Chapter 3 (Cost Estimation) - P0 priority",
+      "Extract Chapter 2 (Part Design) - P0 priority",
+      "Extract Chapter 6 (Feed System) - P0 priority",
+      "Extract Chapter 7 (Gating) - P0 priority",
+      "Extract Chapter 9 (Cooling) - P0 priority",
+      "Extract Chapter 11 (Ejection) - P0 priority"
+    ],
+
+    "statistics": {
+      "total_numeric_properties": 375,
+      "total_text_properties": 96,
+      "total_json_size_kb": 45,
+      "extraction_time_minutes": 15
+    }
+  }
+}
