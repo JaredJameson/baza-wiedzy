@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Appendix B",
+  "chapter_title": "Mold Material Properties",
+  "tables": [
+    {
+      "table_id": "TABLE_APP_B_001",
+      "category": "materials",
+      "subcategory": "mold_steels_nonferrous",
+      "name": "Nonferrous mold metals properties",
+      "description": "Aluminum and copper alloys for injection molds with machining rates",
+      "data": [
+        {
+          "material": "Al 7075-T6",
+          "description": "Aircraft grade aluminum alloy with high strength and corrosion resistance",
+          "cost_per_kg": 26.9,
+          "cost_per_cm3": 0.076,
+          "ultimate_strength_mpa": 565,
+          "modulus_mpa": 71000,
+          "yield_stress_mpa": 421,
+          "hardness_hb": 150,
+          "thermal_conductivity": 130,
+          "density_kg_m3": 2810,
+          "machining_rate_m3_h": 0.0091
+        },
+        {
+          "material": "Al QC-10",
+          "description": "Aluminum alloy developed for molds with higher strength, hardness, and conductivity",
+          "cost_per_kg": 20.7,
+          "cost_per_cm3": 0.058,
+          "ultimate_strength_mpa": 579,
+          "modulus_mpa": 70000,
+          "yield_stress_mpa": 525,
+          "hardness_hb": 160,
+          "thermal_conductivity": 160,
+          "density_kg_m3": 2850,
+          "machining_rate_m3_h": 0.0091
+        },
+        {
+          "material": "Cu 17200",
+          "description": "Beryllium-free copper alloy with high strength and thermal conductivity",
+          "cost_per_kg": 61.2,
+          "cost_per_cm3": 0.531,
+          "ultimate_strength_mpa": 689,
+          "modulus_mpa": 120000,
+          "yield_stress_mpa": 517,
+          "hardness_hb": 210,
+          "thermal_conductivity": 259,
+          "density_kg_m3": 8690,
+          "machining_rate_m3_h": 0.0014
+        }
+      ],
+      "source": {"page": 495, "section": "Appendix B.1"},
+      "confidence": "high",
+      "tags": ["mold_materials", "aluminum", "copper", "P0"]
+    },
+    {
+      "table_id": "TABLE_APP_B_002",
+      "category": "materials",
+      "subcategory": "mold_steels_common",
+      "name": "Common mold steels properties",
+      "description": "Standard mold steels (1045, 4140, P20) for general purpose molds",
+      "data": [
+        {
+          "material": "1045",
+          "description": "High strength carbon steel, low cost but poor corrosion and wear resistance",
+          "cost_per_kg": 4.8,
+          "cost_per_m3": 0.037,
+          "ultimate_strength_mpa": 752,
+          "modulus_mpa": 207000,
+          "yield_stress_mpa": 647,
+          "hardness_hb": 225,
+          "thermal_conductivity": 49.8,
+          "density_kg_m3": 7850,
+          "machining_rate_m3_h": 0.0021
+        },
+        {
+          "material": "4140",
+          "description": "Chrome alloyed steel with good fatigue, abrasion, and impact resistance",
+          "cost_per_kg": 10.3,
+          "cost_per_m3": 0.081,
+          "ultimate_strength_mpa": 778,
+          "modulus_mpa": 200000,
+          "yield_stress_mpa": 669,
+          "hardness_hb": 259,
+          "thermal_conductivity": 42.7,
+          "density_kg_m3": 7850,
+          "machining_rate_m3_h": 0.0012
+        },
+        {
+          "material": "P20",
+          "description": "Common mold steel with good fatigue, abrasion, and impact resistance",
+          "cost_per_kg": 11.6,
+          "cost_per_m3": 0.091,
+          "ultimate_strength_mpa": 965,
+          "modulus_mpa": 205000,
+          "yield_stress_mpa": 830,
+          "hardness_hb": 300,
+          "thermal_conductivity": 32,
+          "density_kg_m3": 7820,
+          "machining_rate_m3_h": 0.001
+        }
+      ],
+      "source": {"page": 495, "section": "Appendix B.2"},
+      "confidence": "high",
+      "tags": ["mold_materials", "steel", "P20", "P0"]
+    },
+    {
+      "table_id": "TABLE_APP_B_003",
+      "category": "materials",
+      "subcategory": "mold_steels_premium",
+      "name": "Premium mold steels properties",
+      "description": "High-performance mold steels (A6, D2, H13, S7, SS420) for demanding applications",
+      "data": [
+        {
+          "material": "A6",
+          "description": "Heat treatable to be very hard with good wear resistance and fatigue life",
+          "cost_per_kg": 20.6,
+          "cost_per_m3": 0.165,
+          "ultimate_strength_mpa": 2380,
+          "hardness_hb": 650,
+          "thermal_conductivity": 27,
+          "machining_rate_m3_h": 0.0007
+        },
+        {
+          "material": "D2",
+          "description": "High carbon/chrome steel for wear and abrasion resistance",
+          "cost_per_kg": 19.7,
+          "cost_per_m3": 0.151,
+          "ultimate_strength_mpa": 2200,
+          "hardness_hb": 685,
+          "thermal_conductivity": 21,
+          "machining_rate_m3_h": 0.0007
+        },
+        {
+          "material": "H13",
+          "description": "Heavily alloyed, hard steel with excellent temperature and wear resistance",
+          "cost_per_kg": 46.7,
+          "cost_per_m3": 0.364,
+          "ultimate_strength_mpa": 1990,
+          "hardness_hb": 528,
+          "thermal_conductivity": 24.3,
+          "machining_rate_m3_h": 0.0002
+        },
+        {
+          "material": "S7",
+          "description": "Excellent toughness and high strength but lower wear resistance",
+          "cost_per_kg": 25.5,
+          "cost_per_m3": 0.199,
+          "ultimate_strength_mpa": 1620,
+          "hardness_hb": 369,
+          "thermal_conductivity": 29,
+          "machining_rate_m3_h": 0.001
+        },
+        {
+          "material": "SS420",
+          "description": "Excellent polishability and corrosion resistance with good hardness",
+          "cost_per_kg": 63.6,
+          "cost_per_m3": 0.496,
+          "ultimate_strength_mpa": 655,
+          "hardness_hb": 195,
+          "thermal_conductivity": 24.9,
+          "machining_rate_m3_h": 0.0013
+        }
+      ],
+      "source": {"page": 495, "section": "Appendix B.3"},
+      "confidence": "high",
+      "tags": ["mold_materials", "premium_steel", "H13", "D2", "P0"]
+    }
+  ]
+}

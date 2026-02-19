@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Appendix C",
+  "chapter_title": "Properties of Coolants",
+  "tables": [
+    {
+      "table_id": "TABLE_APP_C_001",
+      "category": "materials",
+      "subcategory": "coolants",
+      "name": "Coolant properties for injection molds",
+      "description": "Thermal and physical properties of common mold coolants: water, ethylene glycol, and oil",
+      
+      "input_parameters": [
+        {"name": "coolant_type", "type": "string", "description": "Type of coolant (Water, Ethylene Glycol, Oil)"}
+      ],
+      
+      "output_parameters": [
+        {"name": "cost_per_liter", "type": "float", "unit": "USD/L"},
+        {"name": "temp_min", "type": "float", "unit": "°C"},
+        {"name": "temp_max", "type": "float", "unit": "°C"},
+        {"name": "density", "type": "float", "unit": "kg/m³"},
+        {"name": "specific_heat", "type": "float", "unit": "J/kg°C"},
+        {"name": "thermal_conductivity", "type": "float", "unit": "W/m°C"},
+        {"name": "thermal_diffusivity", "type": "float", "unit": "m²/s"},
+        {"name": "viscosity_50c", "type": "float", "unit": "Pa·s"},
+        {"name": "viscosity_100c", "type": "float", "unit": "Pa·s"}
+      ],
+      
+      "data": [
+        {
+          "coolant_type": "Water",
+          "formulation": "100% H₂O",
+          "description": "Typical plant water, possibly contaminated with corroded metals",
+          "cost_per_liter": 0.0,
+          "temp_min": 1,
+          "temp_max": 100,
+          "density": 1000,
+          "specific_heat": 4187,
+          "thermal_conductivity": 0.6,
+          "thermal_diffusivity": 1.43e-07,
+          "viscosity_50c": 0.0010,
+          "viscosity_100c": 0.0002,
+          "notes": "Most common coolant, excellent thermal properties, low cost, limited temperature range"
+        },
+        {
+          "coolant_type": "Ethylene Glycol",
+          "formulation": "100% C₂H₆O₂",
+          "description": "Undiluted ethylene glycol with corrosion inhibitors",
+          "cost_per_liter": 7.0,
+          "temp_min": -56,
+          "temp_max": 134,
+          "density": 800,
+          "specific_heat": 2261,
+          "thermal_conductivity": 0.18,
+          "thermal_diffusivity": 9.95e-08,
+          "viscosity_50c": 4.8,
+          "viscosity_100c": 3.4,
+          "notes": "Extended temperature range, antifreeze properties, higher viscosity than water"
+        },
+        {
+          "coolant_type": "Oil",
+          "formulation": "(CH₄)ₙ",
+          "description": "ISO grade 32 oil, a lower viscosity oil appropriate for circulating systems",
+          "cost_per_liter": 3.0,
+          "temp_min": 32,
+          "temp_max": 288,
+          "density": 900,
+          "specific_heat": 1842,
+          "thermal_conductivity": 0.16,
+          "thermal_diffusivity": 9.65e-08,
+          "viscosity_50c": 23.5,
+          "viscosity_100c": 4.6,
+          "notes": "High temperature applications, lower thermal performance than water, higher viscosity"
+        }
+      ],
+      
+      "interpolation": {
+        "method": "none",
+        "extrapolation": false
+      },
+      
+      "source": {
+        "page": 496,
+        "section": "Appendix C",
+        "table_ref": "Appendix C Table"
+      },
+      
+      "notes": [
+        "Water is the most efficient coolant for most applications (high thermal conductivity, low viscosity)",
+        "Ethylene glycol provides extended temperature range for sub-zero or high-temp applications",
+        "Oil is used for very high temperature molds (>100°C) but has lower cooling efficiency",
+        "Viscosity increases at lower temperatures, affecting flow rates and pressure drops"
+      ],
+      
+      "confidence": "high",
+      "tags": ["coolants", "cooling_system", "thermal_management", "P0"]
+    }
+  ]
+}

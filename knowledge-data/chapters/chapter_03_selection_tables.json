@@ -1,0 +1,929 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 3",
+  "chapter_title": "Mold Cost Estimation",
+  "extraction_date": "2025-12-02",
+  "tables": [
+    {
+      "table_id": "TABLE_CH3_001",
+      "table_ref": "Table 3.2",
+      "category": "cost_estimation",
+      "subcategory": "mold_maintenance",
+      "name": "Mold Maintenance Coefficient",
+      "description": "Maintenance coefficients by mold material and plastic type for estimating mold wear and maintenance costs",
+
+      "input_parameters": [
+        {"name": "mold_material", "type": "string", "description": "Mold insert material type"},
+        {"name": "plastic_type", "type": "string", "description": "Thermoplastic or thermoset"}
+      ],
+
+      "output_parameters": [
+        {"name": "maintenance_coefficient", "type": "float", "unit": "dimensionless", "description": "Mold maintenance cost factor"}
+      ],
+
+      "data": [
+        {"mold_material": "Aluminum", "plastic_type": "Thermoplastic", "maintenance_coefficient": 0.25},
+        {"mold_material": "Aluminum", "plastic_type": "Thermoset", "maintenance_coefficient": 0.5},
+        {"mold_material": "P20", "plastic_type": "Thermoplastic", "maintenance_coefficient": 0.3},
+        {"mold_material": "P20", "plastic_type": "Thermoset", "maintenance_coefficient": 0.6},
+        {"mold_material": "H13", "plastic_type": "Thermoplastic", "maintenance_coefficient": 0.02},
+        {"mold_material": "H13", "plastic_type": "Thermoset", "maintenance_coefficient": 0.04}
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~60",
+        "section": "3.2.1",
+        "table_ref": "Table 3.2",
+        "lines": "290-314"
+      },
+
+      "notes": [
+        "Aluminum has highest maintenance due to lower hardness",
+        "H13 tool steel has lowest maintenance due to high hardness",
+        "Thermosets cause more wear than thermoplastics (2x coefficient)",
+        "Maintenance factor multiplies mold cost to get per-part maintenance cost"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "mold_maintenance", "material_selection", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_002",
+      "table_ref": "Table 3.3",
+      "category": "cost_estimation",
+      "subcategory": "material_waste",
+      "name": "Material Waste Coefficient",
+      "description": "Waste coefficients for different feed systems accounting for sprues, runners, and scrap",
+
+      "input_parameters": [
+        {"name": "feed_system_type", "type": "string", "description": "Type of feed system (cold runner, hot runner, etc.)"}
+      ],
+
+      "output_parameters": [
+        {"name": "waste_coefficient", "type": "float", "unit": "dimensionless", "description": "Material waste multiplier"}
+      ],
+
+      "data": [
+        {
+          "feed_system_type": "Cold runner",
+          "waste_coefficient": 1.25,
+          "notes": "25% waste from runners, sprues, and defects"
+        },
+        {
+          "feed_system_type": "Hot runner with thermal gate",
+          "waste_coefficient": 1.05,
+          "notes": "5% waste primarily from startup and defects"
+        },
+        {
+          "feed_system_type": "Hot runner with valve gate",
+          "waste_coefficient": 1.02,
+          "notes": "2% waste - most efficient system"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~62",
+        "section": "3.2.2",
+        "table_ref": "Table 3.3",
+        "lines": "315-335"
+      },
+
+      "notes": [
+        "Cold runners have highest waste due to solidified material in runners",
+        "Hot runners reduce waste but have higher upfront cost",
+        "Valve gates provide tightest control and lowest waste",
+        "Waste coefficient multiplies material usage to get actual material cost"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "material_cost", "feed_system", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_003",
+      "table_ref": "Table 3.4",
+      "category": "cost_estimation",
+      "subcategory": "cycle_efficiency",
+      "name": "Cycle Efficiency Coefficient",
+      "description": "Efficiency coefficients accounting for non-productive time in molding cycles",
+
+      "input_parameters": [
+        {"name": "molding_mode", "type": "string", "description": "Operator mode or automation level"}
+      ],
+
+      "output_parameters": [
+        {"name": "efficiency_coefficient", "type": "float", "unit": "dimensionless", "description": "Cycle time multiplier"}
+      ],
+
+      "data": [
+        {
+          "molding_mode": "Manual",
+          "efficiency_coefficient": 2.0,
+          "notes": "Manual operation with significant downtime"
+        },
+        {
+          "molding_mode": "Semi-automatic",
+          "efficiency_coefficient": 1.5,
+          "notes": "Operator present but some automation"
+        },
+        {
+          "molding_mode": "Fully automatic",
+          "efficiency_coefficient": 1.2,
+          "notes": "Fully automated with minimal supervision"
+        },
+        {
+          "molding_mode": "Robotic",
+          "efficiency_coefficient": 1.1,
+          "notes": "Robotic automation with continuous operation"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~64",
+        "section": "3.2.3",
+        "table_ref": "Table 3.4",
+        "lines": "346-366"
+      },
+
+      "notes": [
+        "Manual mode has 100% overhead time (2x multiplier)",
+        "Fully automatic still has 20% overhead for setup, QC, maintenance",
+        "Robotic systems approach 90% efficiency",
+        "Efficiency coefficient accounts for downtime, changeovers, and quality checks"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "processing_cost", "cycle_time", "automation", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_004",
+      "table_ref": "Table 3.7",
+      "category": "materials",
+      "subcategory": "mold_materials",
+      "name": "Mold Material Cost Coefficients",
+      "description": "Cost and hardness data for common mold materials used in cost estimation",
+
+      "input_parameters": [
+        {"name": "material_name", "type": "string", "description": "Commercial mold material designation"}
+      ],
+
+      "output_parameters": [
+        {"name": "cost_per_kg", "type": "float", "unit": "USD/kg"},
+        {"name": "hardness", "type": "float", "unit": "HRC"}
+      ],
+
+      "data": [
+        {
+          "material_name": "Alcoa QC10 (Aluminum)",
+          "cost_per_kg": 7.0,
+          "hardness": 25,
+          "notes": "Aluminum alloy for short-run molds"
+        },
+        {
+          "material_name": "DME #1 Steel (4130)",
+          "cost_per_kg": 3.0,
+          "hardness": 28,
+          "notes": "Carbon steel for moderate production"
+        },
+        {
+          "material_name": "DME #2 Steel (P20)",
+          "cost_per_kg": 4.0,
+          "hardness": 32,
+          "notes": "Pre-hardened tool steel, most common"
+        },
+        {
+          "material_name": "DME #3 Steel (H13)",
+          "cost_per_kg": 5.0,
+          "hardness": 50,
+          "notes": "Hardened tool steel for high-volume production"
+        },
+        {
+          "material_name": "DME #7 Steel (S7)",
+          "cost_per_kg": 6.0,
+          "hardness": 56,
+          "notes": "Premium tool steel for demanding applications"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~72",
+        "section": "3.3.1",
+        "table_ref": "Table 3.7",
+        "lines": "483-502"
+      },
+
+      "notes": [
+        "Aluminum is most expensive per kg but machines fastest",
+        "P20 (DME #2) is industry standard for most applications",
+        "H13 and S7 provide maximum wear resistance",
+        "Hardness correlates with mold life and maintenance costs",
+        "Cross-reference with Appendix B for complete mold steel properties"
+      ],
+
+      "confidence": "high",
+      "tags": ["materials", "mold_materials", "cost_estimation", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_005",
+      "table_ref": "Table 3.9",
+      "category": "cost_estimation",
+      "subcategory": "machining_factors",
+      "name": "Machining Factor for Various Processes",
+      "description": "Relative machining difficulty factors for different manufacturing processes",
+
+      "input_parameters": [
+        {"name": "machining_process", "type": "string", "description": "Type of machining operation"}
+      ],
+
+      "output_parameters": [
+        {"name": "machining_factor", "type": "float", "unit": "dimensionless", "description": "Relative machining difficulty"}
+      ],
+
+      "data": [
+        {
+          "machining_process": "Turning",
+          "machining_factor": 0.5,
+          "notes": "Fastest process, continuous cutting"
+        },
+        {
+          "machining_process": "Drilling",
+          "machining_factor": 0.5,
+          "notes": "Fast for simple holes"
+        },
+        {
+          "machining_process": "Milling",
+          "machining_factor": 1.0,
+          "notes": "Baseline process for cavity machining"
+        },
+        {
+          "machining_process": "Grinding",
+          "machining_factor": 2.0,
+          "notes": "Slow but high precision"
+        },
+        {
+          "machining_process": "EDM",
+          "machining_factor": 2.0,
+          "notes": "Electrical discharge machining, slow but handles complex geometry"
+        }
+      ],
+
+      "interpolation": {
+        "method": "weighted_average",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~82",
+        "section": "3.3.2.3",
+        "table_ref": "Table 3.9",
+        "lines": "672-682"
+      },
+
+      "notes": [
+        "Milling is baseline (factor = 1.0)",
+        "Turning and drilling are 2x faster than milling",
+        "Grinding and EDM are 2x slower than milling",
+        "Overall machining factor is weighted average based on process mix",
+        "Assumes carbide tooling with standard parameters"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "machining", "cavity_manufacturing", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_006",
+      "table_ref": "Table 3.10",
+      "category": "cost_estimation",
+      "subcategory": "cavity_discount",
+      "name": "Discount Factor as a Function of Number of Cavity Sets",
+      "description": "Learning curve discount factors for multiple cavity manufacturing",
+
+      "input_parameters": [
+        {"name": "number_of_cavity_sets", "type": "integer", "description": "Total number of cavity sets to manufacture"}
+      ],
+
+      "output_parameters": [
+        {"name": "discount_factor", "type": "float", "unit": "dimensionless", "description": "Cost multiplier for learning curve"}
+      ],
+
+      "data": [
+        {
+          "number_of_cavity_sets": 1,
+          "discount_factor": 1.0,
+          "notes": "First cavity, no discount"
+        },
+        {
+          "number_of_cavity_sets": 2,
+          "discount_factor": 0.85,
+          "notes": "15% reduction for second cavity"
+        },
+        {
+          "number_of_cavity_sets": 4,
+          "discount_factor": 0.72,
+          "notes": "28% reduction for 4 cavities"
+        },
+        {
+          "number_of_cavity_sets": 8,
+          "discount_factor": 0.61,
+          "notes": "39% reduction for 8 cavities"
+        },
+        {
+          "number_of_cavity_sets": 16,
+          "discount_factor": 0.52,
+          "notes": "48% reduction for 16+ cavities (maximum)"
+        }
+      ],
+
+      "interpolation": {
+        "method": "log_interpolation",
+        "extrapolation": true,
+        "extrapolation_note": "Use 0.52 for >16 cavities"
+      },
+
+      "source": {
+        "page": "~86",
+        "section": "3.3.2.4",
+        "table_ref": "Table 3.10",
+        "lines": "710-722"
+      },
+
+      "notes": [
+        "Based on generic human factors research (learning curve)",
+        "15% cost reduction for each doubling of cavity count",
+        "Discount saturates at 16 cavities (no further improvement)",
+        "Applies to cavity machining and finishing costs only",
+        "Does not apply to mold base or material costs"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "learning_curve", "multi_cavity", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_007",
+      "table_ref": "Table 3.11",
+      "category": "cost_estimation",
+      "subcategory": "finishing_rates",
+      "name": "Finishing Rates",
+      "description": "Surface finishing rates for different finish levels per SPI standards",
+
+      "input_parameters": [
+        {"name": "finish_level", "type": "string", "description": "SPI finish specification"}
+      ],
+
+      "output_parameters": [
+        {"name": "finishing_rate_m2_per_h", "type": "float", "unit": "m²/h"},
+        {"name": "finishing_rate_in2_per_h", "type": "float", "unit": "in²/h"},
+        {"name": "surface_roughness_um", "type": "string", "unit": "µm"}
+      ],
+
+      "data": [
+        {
+          "finish_level": "Texture",
+          "finishing_method": "Electrochemical engraving",
+          "surface_roughness_um": "50-200",
+          "finishing_rate_m2_per_h": 0.0002,
+          "finishing_rate_in2_per_h": 0.3,
+          "notes": "Slowest - custom texture patterns"
+        },
+        {
+          "finish_level": "SPI A-1",
+          "finishing_method": "#3 diamond polish",
+          "surface_roughness_um": "1",
+          "finishing_rate_m2_per_h": 0.0005,
+          "finishing_rate_in2_per_h": 1.0,
+          "notes": "Mirror finish, highest quality"
+        },
+        {
+          "finish_level": "SPI A-3",
+          "finishing_method": "#15 diamond polish",
+          "surface_roughness_um": "3",
+          "finishing_rate_m2_per_h": 0.001,
+          "finishing_rate_in2_per_h": 2.0,
+          "notes": "High gloss finish"
+        },
+        {
+          "finish_level": "SPI B-3",
+          "finishing_method": "#320 grit cloth",
+          "surface_roughness_um": "8",
+          "finishing_rate_m2_per_h": 0.002,
+          "finishing_rate_in2_per_h": 4.0,
+          "notes": "Semi-gloss, most common"
+        },
+        {
+          "finish_level": "SPI C-3",
+          "finishing_method": "#320 stone",
+          "surface_roughness_um": "40",
+          "finishing_rate_m2_per_h": 0.005,
+          "finishing_rate_in2_per_h": 8.0,
+          "notes": "Matte finish"
+        },
+        {
+          "finish_level": "SPI D-2",
+          "finishing_method": "#240 oxide blast",
+          "surface_roughness_um": "30",
+          "finishing_rate_m2_per_h": 0.01,
+          "finishing_rate_in2_per_h": 20.0,
+          "notes": "Satin texture, fast"
+        },
+        {
+          "finish_level": "SPI D-3",
+          "finishing_method": "#24 oxide blast",
+          "surface_roughness_um": "200",
+          "finishing_rate_m2_per_h": 0.02,
+          "finishing_rate_in2_per_h": 30.0,
+          "notes": "Coarse texture, fastest"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~88",
+        "section": "3.3.2.5",
+        "table_ref": "Table 3.11",
+        "lines": "744-754"
+      },
+
+      "notes": [
+        "Rates adapted from Rosato for various finish levels",
+        "Finishing can be 5-30% of total mold cost",
+        "Often outsourced to specialized finishing shops",
+        "SPI A finishes require diamond polishing (slowest)",
+        "SPI D finishes use bead blasting (fastest)",
+        "Different surfaces of same part may have different finish requirements"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "surface_finishing", "SPI_standards", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_008",
+      "table_ref": "Table 3.12",
+      "category": "cost_estimation",
+      "subcategory": "feed_system_costs",
+      "name": "Feed System Cost Coefficients",
+      "description": "Customization cost factors for different feed system designs",
+
+      "input_parameters": [
+        {"name": "feed_system_design", "type": "string", "description": "Type of feed system"}
+      ],
+
+      "output_parameters": [
+        {"name": "cavity_cost_coefficient", "type": "float", "unit": "dimensionless"},
+        {"name": "mold_cost_coefficient", "type": "float", "unit": "dimensionless"}
+      ],
+
+      "data": [
+        {
+          "feed_system_design": "Two-plate cold runner system",
+          "cavity_cost_coefficient": 0.05,
+          "mold_cost_coefficient": 0.1,
+          "notes": "Simplest system, lowest cost, 1-4 cavities typical"
+        },
+        {
+          "feed_system_design": "Three-plate cold runner system",
+          "cavity_cost_coefficient": 0.1,
+          "mold_cost_coefficient": 1.0,
+          "notes": "Automatic runner separation, 4-8 cavities typical"
+        },
+        {
+          "feed_system_design": "Hot runner system with thermal gate",
+          "cavity_cost_coefficient": 0.4,
+          "mold_cost_coefficient": 2.0,
+          "notes": "No runner waste, 8-16 cavities typical"
+        },
+        {
+          "feed_system_design": "Hot runner system with valve gates",
+          "cavity_cost_coefficient": 0.5,
+          "mold_cost_coefficient": 4.0,
+          "notes": "Best gate appearance, 16+ cavities typical"
+        },
+        {
+          "feed_system_design": "Hot runner stack mold with thermal gates",
+          "cavity_cost_coefficient": 0.5,
+          "mold_cost_coefficient": 8.0,
+          "notes": "Double cavitation in same footprint"
+        },
+        {
+          "feed_system_design": "Hot runner stack mold with valve gates",
+          "cavity_cost_coefficient": 0.9,
+          "mold_cost_coefficient": 12.0,
+          "notes": "Most complex and expensive system"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~92",
+        "section": "3.3.3",
+        "table_ref": "Table 3.12",
+        "lines": "797-807"
+      },
+
+      "notes": [
+        "Coefficients multiply cavity insert cost and mold base cost",
+        "Includes procurement cost of hot runner components",
+        "Cold runners have low upfront cost but material waste",
+        "Hot runners have high upfront cost but save material",
+        "Stack molds double cavitation for same machine tonnage",
+        "See Chapter 6 for detailed feed system design"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "feed_system", "hot_runner", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_009",
+      "table_ref": "Table 3.13",
+      "category": "cost_estimation",
+      "subcategory": "cooling_system_costs",
+      "name": "Cooling System Cost Coefficients",
+      "description": "Customization cost factors for different cooling system designs",
+
+      "input_parameters": [
+        {"name": "cooling_system_design", "type": "string", "description": "Type of cooling system"}
+      ],
+
+      "output_parameters": [
+        {"name": "cavity_cost_coefficient", "type": "float", "unit": "dimensionless"},
+        {"name": "mold_cost_coefficient", "type": "float", "unit": "dimensionless"}
+      ],
+
+      "data": [
+        {
+          "cooling_system_design": "Straight lines with O-rings and fittings",
+          "cavity_cost_coefficient": 0.05,
+          "mold_cost_coefficient": 0.2,
+          "notes": "Simplest cooling, straight drilled holes"
+        },
+        {
+          "cooling_system_design": "Straight lines with bubblers or baffles, O-rings, and fittings",
+          "cavity_cost_coefficient": 0.1,
+          "mold_cost_coefficient": 0.2,
+          "notes": "Added cooling for cores and pins"
+        },
+        {
+          "cooling_system_design": "Circuitous cooling lines with O-rings, plugs, and fittings",
+          "cavity_cost_coefficient": 0.15,
+          "mold_cost_coefficient": 0.4,
+          "notes": "Complex routing for better temperature control"
+        },
+        {
+          "cooling_system_design": "Circuitous cooling lines with bubblers or baffles, O-rings, plugs, and fittings",
+          "cavity_cost_coefficient": 0.2,
+          "mold_cost_coefficient": 0.4,
+          "notes": "Comprehensive cooling for complex parts"
+        },
+        {
+          "cooling_system_design": "Complex cooling line layout with thermally conductive inserts or contoured cooling inserts",
+          "cavity_cost_coefficient": 0.25,
+          "mold_cost_coefficient": 0.8,
+          "notes": "Advanced cooling with conformal channels or thermal pins"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~93",
+        "section": "3.3.3",
+        "table_ref": "Table 3.13",
+        "lines": "808-816"
+      },
+
+      "notes": [
+        "Cooling system adds 5-25% to cavity cost",
+        "Complex cooling can reduce cycle time significantly",
+        "Bubblers/baffles cool cores and thin sections",
+        "Conformal cooling requires additive manufacturing or thermal inserts",
+        "See Chapter 9 for detailed cooling system design"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "cooling_system", "cycle_time", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_010",
+      "table_ref": "Table 3.14",
+      "category": "cost_estimation",
+      "subcategory": "ejector_system_costs",
+      "name": "Ejector System Cost Coefficients",
+      "description": "Customization cost factors for different ejection system designs",
+
+      "input_parameters": [
+        {"name": "ejector_system_design", "type": "string", "description": "Type of ejection system"}
+      ],
+
+      "output_parameters": [
+        {"name": "cavity_cost_coefficient", "type": "float", "unit": "dimensionless"},
+        {"name": "mold_cost_coefficient", "type": "float", "unit": "dimensionless"}
+      ],
+
+      "data": [
+        {
+          "ejector_system_design": "Round ejector pins",
+          "cavity_cost_coefficient": 0.1,
+          "mold_cost_coefficient": 0.1,
+          "notes": "Standard ejection, simplest system"
+        },
+        {
+          "ejector_system_design": "Mix of round ejector pins, blades, and sleeves",
+          "cavity_cost_coefficient": 0.2,
+          "mold_cost_coefficient": 0.2,
+          "notes": "Most common system for typical parts"
+        },
+        {
+          "ejector_system_design": "Stripper plate",
+          "cavity_cost_coefficient": 0.2,
+          "mold_cost_coefficient": 0.4,
+          "notes": "For parts with deep draws or internal threads"
+        },
+        {
+          "ejector_system_design": "External slide or lifter",
+          "cavity_cost_coefficient": 0.2,
+          "mold_cost_coefficient": 0.4,
+          "notes": "For external undercuts"
+        },
+        {
+          "ejector_system_design": "Internal slide or lifter",
+          "cavity_cost_coefficient": 0.4,
+          "mold_cost_coefficient": 0.4,
+          "notes": "For internal undercuts, more complex"
+        },
+        {
+          "ejector_system_design": "Actuated core pull",
+          "cavity_cost_coefficient": 0.4,
+          "mold_cost_coefficient": 0.5,
+          "notes": "Hydraulic or pneumatic actuation"
+        },
+        {
+          "ejector_system_design": "Reverse ejection system",
+          "cavity_cost_coefficient": 0.5,
+          "mold_cost_coefficient": 1.0,
+          "notes": "Part remains on core side, complex ejection"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~94",
+        "section": "3.3.3",
+        "table_ref": "Table 3.14",
+        "lines": "818-828"
+      },
+
+      "notes": [
+        "Ejection complexity depends on part geometry",
+        "Slides and lifters handle undercuts",
+        "Stripper plates for deep recessed parts",
+        "Reverse ejection for parts with critical cavity surfaces",
+        "See Chapter 11 for detailed ejection system design"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "ejection_system", "undercuts", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_011",
+      "table_ref": "Table 3.15",
+      "category": "cost_estimation",
+      "subcategory": "structural_system_costs",
+      "name": "Structural System Cost Coefficients",
+      "description": "Customization cost factors for structural system and parting surface design",
+
+      "input_parameters": [
+        {"name": "structural_system_design", "type": "string", "description": "Type of structural support and parting surface"}
+      ],
+
+      "output_parameters": [
+        {"name": "cavity_cost_coefficient", "type": "float", "unit": "dimensionless"},
+        {"name": "mold_cost_coefficient", "type": "float", "unit": "dimensionless"}
+      ],
+
+      "data": [
+        {
+          "structural_system_design": "No additional support structures and planar mold parting surface",
+          "cavity_cost_coefficient": 0.0,
+          "mold_cost_coefficient": 0.0,
+          "notes": "Simple flat parting line, minimal structure"
+        },
+        {
+          "structural_system_design": "Multistepped parting surface",
+          "cavity_cost_coefficient": 0.2,
+          "mold_cost_coefficient": 0.0,
+          "notes": "Parting line with steps to clear part features"
+        },
+        {
+          "structural_system_design": "Complex contoured parting surface",
+          "cavity_cost_coefficient": 0.4,
+          "mold_cost_coefficient": 0.2,
+          "notes": "3D parting surface following part geometry"
+        },
+        {
+          "structural_system_design": "Support pillars",
+          "cavity_cost_coefficient": 0.0,
+          "mold_cost_coefficient": 0.1,
+          "notes": "Pillars support core plates in large molds"
+        },
+        {
+          "structural_system_design": "Support pillars and interlocks",
+          "cavity_cost_coefficient": 0.1,
+          "mold_cost_coefficient": 0.2,
+          "notes": "Interlocks prevent parting line shift"
+        },
+        {
+          "structural_system_design": "Split cavity mold",
+          "cavity_cost_coefficient": 0.5,
+          "mold_cost_coefficient": 1.0,
+          "notes": "Cavity splits for complex geometry"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~95",
+        "section": "3.3.3",
+        "table_ref": "Table 3.15",
+        "lines": "834-843"
+      },
+
+      "notes": [
+        "Parting surface complexity increases cavity machining cost",
+        "Support pillars required for large molds to prevent deflection",
+        "Interlocks prevent misalignment under clamping pressure",
+        "Split cavity molds for parts with complex external undercuts",
+        "See Chapter 4 for detailed parting surface design"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "structural_design", "parting_surface", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH3_012",
+      "table_ref": "Table 3.16",
+      "category": "cost_estimation",
+      "subcategory": "other_customizations",
+      "name": "Other Customization Cost Coefficients",
+      "description": "Cost factors for additional mold customizations and special molding techniques",
+
+      "input_parameters": [
+        {"name": "required_mold_customization", "type": "string", "description": "Type of customization or special technique"}
+      ],
+
+      "output_parameters": [
+        {"name": "cavity_cost_coefficient", "type": "float", "unit": "dimensionless"},
+        {"name": "mold_cost_coefficient", "type": "float", "unit": "dimensionless"}
+      ],
+
+      "data": [
+        {
+          "required_mold_customization": "Mold temperature sensors",
+          "cavity_cost_coefficient": 0.05,
+          "mold_cost_coefficient": 0.1,
+          "notes": "Thermocouples for process monitoring"
+        },
+        {
+          "required_mold_customization": "Mold pressure sensors",
+          "cavity_cost_coefficient": 0.05,
+          "mold_cost_coefficient": 0.1,
+          "notes": "Pressure transducers for cavity pressure control"
+        },
+        {
+          "required_mold_customization": "Gas assist molding",
+          "cavity_cost_coefficient": 0.2,
+          "mold_cost_coefficient": 0.5,
+          "notes": "Gas injection for hollow thick sections"
+        },
+        {
+          "required_mold_customization": "Runner shut-offs",
+          "cavity_cost_coefficient": 0.0,
+          "mold_cost_coefficient": 0.1,
+          "notes": "Shut-offs for sequential filling"
+        },
+        {
+          "required_mold_customization": "Dynamic melt control",
+          "cavity_cost_coefficient": 0.2,
+          "mold_cost_coefficient": 1.0,
+          "notes": "Active flow control systems"
+        },
+        {
+          "required_mold_customization": "Insert molding",
+          "cavity_cost_coefficient": 0.4,
+          "mold_cost_coefficient": 0.4,
+          "notes": "Molding around metal inserts"
+        },
+        {
+          "required_mold_customization": "In-mold labeling",
+          "cavity_cost_coefficient": 0.4,
+          "mold_cost_coefficient": 0.4,
+          "notes": "Label insertion and molding system"
+        },
+        {
+          "required_mold_customization": "Two-shot molding",
+          "cavity_cost_coefficient": 2.0,
+          "mold_cost_coefficient": 4.0,
+          "notes": "Two materials molded sequentially"
+        },
+        {
+          "required_mold_customization": "Three-shot molding",
+          "cavity_cost_coefficient": 3.0,
+          "mold_cost_coefficient": 6.0,
+          "notes": "Three materials molded sequentially"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~96",
+        "section": "3.3.3",
+        "table_ref": "Table 3.16",
+        "lines": "845-857"
+      },
+
+      "notes": [
+        "Most molds do not require these customizations",
+        "Sensors add 5-10% for process monitoring and quality control",
+        "Multi-shot molding significantly increases mold complexity and cost",
+        "Insert molding and in-mold labeling require robotic loading",
+        "See Chapter 13 for advanced molding technologies"
+      ],
+
+      "confidence": "high",
+      "tags": ["cost_estimation", "advanced_molding", "process_control", "P0"]
+    }
+  ],
+
+  "summary": {
+    "total_tables_extracted": 12,
+    "coverage": "Complete Chapter 3 cost estimation tables",
+    "completion_percentage": 100
+  },
+
+  "notes": [
+    "All 12 cost estimation tables extracted with complete data",
+    "Tables cover full mold cost estimation methodology from Section 3.2-3.3",
+    "Cross-references to Appendix B (mold materials) and Appendix D (labor rates)",
+    "Coefficients are multiplicative factors applied to base costs",
+    "Example laptop bezel case study demonstrates application of all tables"
+  ],
+
+  "next_steps": [
+    "Extract formulas from Chapter 3 into formulas.json",
+    "Extract decision rules for cost optimization",
+    "Extract Chapter 4 (Mold Layout Design)",
+    "Cross-reference with Appendix materials data"
+  ]
+}

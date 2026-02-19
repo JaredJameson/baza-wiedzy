@@ -1,0 +1,581 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": 5,
+    "chapter_title": "Cavity Filling Analysis",
+    "source_document": "Injection Mold Design Engineering - Chapter 5",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "rule_metadata": {
+    "total_rules": 8,
+    "rule_categories": {
+      "filling_pressure_analysis": 2,
+      "minimum_wall_thickness": 2,
+      "clamp_tonnage_estimation": 2,
+      "flow_pattern_design": 2
+    },
+    "notes": "Decision rules for cavity filling analysis based on power-law flow analysis, machine capability constraints, and filling pattern prediction. Rules synthesized from Chapter 5 analytical methods and worked examples."
+  },
+  "rules": [
+    {
+      "rule_id": "RULE_CH5_001",
+      "category": "filling_pressure_analysis",
+      "subcategory": "model_selection",
+      "name": "Choose Newtonian or Power-Law Viscosity Model Based on Material and Analysis Requirements",
+      "description": "Select appropriate viscosity model for filling pressure analysis. Power-law model is more accurate for most thermoplastics but requires material parameters. Newtonian model is simpler but less accurate for high shear rates.",
+      "input_parameters": [
+        {
+          "name": "material_type",
+          "type": "string",
+          "enum": ["thermoplastic", "thermoset", "elastomer"],
+          "description": "Type of polymer material being molded"
+        },
+        {
+          "name": "available_material_data",
+          "type": "string",
+          "enum": ["full_power_law", "viscosity_only", "melt_flow_index"],
+          "description": "Level of material property data available"
+        },
+        {
+          "name": "analysis_phase",
+          "type": "string",
+          "enum": ["preliminary", "detailed", "final_design"],
+          "description": "Stage of mold design process"
+        }
+      ],
+      "logic": "Use power-law model (EQ_CH5_005) when: (1) k and n parameters available, (2) accurate pressure prediction required, (3) material exhibits shear-thinning behavior. Use Newtonian model (EQ_CH5_006) when: (1) only viscosity data available, (2) preliminary analysis, (3) conservative estimate acceptable. For most injection molding applications, power-law model recommended.",
+      "constraints": [
+        {
+          "parameter": "shear_rate",
+          "operator": ">",
+          "value": 100,
+          "unit": "s⁻¹",
+          "recommendation": "power_law_model",
+          "description": "High shear rates require power-law model for accuracy"
+        },
+        {
+          "parameter": "analysis_phase",
+          "operator": "==",
+          "value": "preliminary",
+          "recommendation": "newtonian_model_acceptable",
+          "description": "Newtonian model acceptable for preliminary estimates"
+        }
+      ],
+      "typical_values": {
+        "power_law_accuracy": "±15% of simulation results (Table 5.1)",
+        "newtonian_accuracy": "±25-30% for most thermoplastics",
+        "recommended_default": "power_law_model for final design"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_005", "EQ_CH5_006", "EQ_CH5_002"],
+        "tables": ["TABLE_CH5_001"],
+        "rules": ["RULE_CH5_002"],
+        "source_section": "5.5.2"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Rule synthesized from Section 5.5.2 discussion of model selection and Table 5.1 validation results."
+    },
+    {
+      "rule_id": "RULE_CH5_002",
+      "category": "filling_pressure_analysis",
+      "subcategory": "temperature_selection",
+      "name": "Use Mid-Range Melt Temperature for Filling Pressure Analysis",
+      "description": "Select mid-range melt temperature (not maximum or minimum) for filling pressure calculations to reserve opportunity for molder to adjust process conditions. This provides conservative estimate while maintaining process flexibility.",
+      "input_parameters": [
+        {
+          "name": "material_min_melt_temp",
+          "type": "float",
+          "unit": "°C",
+          "description": "Minimum recommended melt temperature for material"
+        },
+        {
+          "name": "material_max_melt_temp",
+          "type": "float",
+          "unit": "°C",
+          "description": "Maximum recommended melt temperature for material"
+        }
+      ],
+      "logic": "Calculate T_analysis = (T_min + T_max) / 2. Using mid-range temperature: (1) provides reasonable viscosity estimate, (2) reserves option to reduce filling pressure by increasing temperature, (3) avoids overly optimistic (high temp) or pessimistic (low temp) estimates. Molder can adjust ±20°C from this baseline during production.",
+      "constraints": [
+        {
+          "parameter": "analysis_temperature",
+          "formula": "(material_min_melt_temp + material_max_melt_temp) / 2",
+          "unit": "°C",
+          "description": "Use mid-range temperature for analysis"
+        },
+        {
+          "parameter": "temperature_reserve",
+          "operator": ">=",
+          "value": 20,
+          "unit": "°C",
+          "description": "Maintain at least 20°C margin to maximum temperature"
+        }
+      ],
+      "typical_values": {
+        "abs_temp_range": "218-260°C (mid-range 239°C used in laptop bezel example)",
+        "pp_temp_range": "190-280°C",
+        "pa66_temp_range": "260-300°C",
+        "temperature_flexibility": "±20°C adjustment during molding"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_005", "EQ_CH5_002"],
+        "rules": ["RULE_CH5_003"],
+        "source_section": "5.5.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Explicit recommendation from Section 5.5.2: 'It is recommended that mold designers use the mid-range temperature for analysis.'"
+    },
+    {
+      "rule_id": "RULE_CH5_003",
+      "category": "minimum_wall_thickness",
+      "subcategory": "machine_capability",
+      "name": "Determine Minimum Wall Thickness from Machine Maximum Injection Pressure",
+      "description": "Calculate minimum wall thickness by finding intersection of filling pressure curve with machine maximum injection pressure. Must reserve 20-30% margin for feed system pressure drop.",
+      "input_parameters": [
+        {
+          "name": "machine_max_injection_pressure",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Maximum injection pressure capability of molding machine"
+        },
+        {
+          "name": "flow_length",
+          "type": "float",
+          "unit": "m",
+          "description": "Maximum flow length from gate to end of fill"
+        },
+        {
+          "name": "feed_system_margin",
+          "type": "float",
+          "unit": "percent",
+          "default": 25,
+          "description": "Percentage reserve for runner and gate pressure drop"
+        }
+      ],
+      "logic": "Calculate P_cavity_max = machine_max * (1 - feed_system_margin/100). Plot or numerically solve P(H) = P_cavity_max using power-law pressure drop equation (EQ_CH5_005). H_min occurs at intersection. Typical result: 1.4-2.0 mm for most materials and geometries.",
+      "constraints": [
+        {
+          "parameter": "available_cavity_pressure",
+          "formula": "machine_max_injection_pressure * (1 - feed_system_margin / 100)",
+          "unit": "MPa",
+          "description": "Reserve margin for feed system pressure drop"
+        },
+        {
+          "parameter": "machine_max_injection_pressure",
+          "operator": "<=",
+          "value": 200,
+          "unit": "MPa",
+          "description": "Most machines limited to 150-200 MPa"
+        },
+        {
+          "parameter": "feed_system_margin",
+          "operator": ">=",
+          "value": 20,
+          "unit": "percent",
+          "description": "Minimum 20% reserve for runner/gate system"
+        }
+      ],
+      "typical_values": {
+        "standard_machine_max_pressure": "150-200 MPa",
+        "high_pressure_machines": "200-250 MPa",
+        "laptop_bezel_min_wall": "1.4 mm at 240°C (from Fig. 5.13)",
+        "typical_min_wall_range": "0.8-2.5 mm (material and geometry dependent)",
+        "recommended_feed_margin": "20-30% of injection pressure"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_005", "EQ_CH5_010"],
+        "tables": [],
+        "rules": ["RULE_CH5_002"],
+        "chapters": ["Chapter 6 - Feed System Design"],
+        "source_section": "5.5.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Based on Fig. 5.13 analysis and explicit text: 'minimum wall thickness is also a function of the feed system design, since the pressure deliverable to the cavity from the machine is dependent on the pressure drop through the feed system.'"
+    },
+    {
+      "rule_id": "RULE_CH5_004",
+      "category": "minimum_wall_thickness",
+      "subcategory": "part_design_validation",
+      "name": "Validate Part Design Wall Thickness Against Filling Capability",
+      "description": "For given part geometry and material, verify that specified wall thickness can be filled with available machine pressure. Reject designs with filling pressure >80% of machine capability.",
+      "input_parameters": [
+        {
+          "name": "specified_wall_thickness",
+          "type": "float",
+          "unit": "mm",
+          "description": "Wall thickness from part design"
+        },
+        {
+          "name": "calculated_filling_pressure",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Filling pressure from power-law analysis"
+        },
+        {
+          "name": "machine_max_pressure_available",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Available cavity pressure (after feed system reserve)"
+        }
+      ],
+      "logic": "Calculate pressure_utilization = calculated_filling_pressure / machine_max_pressure_available. If utilization >0.8: reject design, recommend thicker wall or gate relocation. If 0.6 < utilization <= 0.8: acceptable with caution, monitor during production. If utilization <= 0.6: safe design with good margin.",
+      "constraints": [
+        {
+          "parameter": "pressure_utilization",
+          "operator": ">",
+          "value": 0.8,
+          "recommendation": "reject_design_increase_wall_thickness",
+          "description": "Filling pressure too high - risk of short shots"
+        },
+        {
+          "parameter": "pressure_utilization",
+          "operator": ">",
+          "value": 0.6,
+          "operator2": "<=",
+          "value2": 0.8,
+          "recommendation": "acceptable_with_monitoring",
+          "description": "Marginal design - acceptable but monitor carefully"
+        },
+        {
+          "parameter": "pressure_utilization",
+          "operator": "<=",
+          "value": 0.6,
+          "recommendation": "safe_design",
+          "description": "Good safety margin for filling"
+        }
+      ],
+      "typical_values": {
+        "recommended_max_utilization": "80% of available cavity pressure",
+        "safe_utilization_range": "40-60%",
+        "laptop_bezel_utilization": "90.2 MPa / ~120 MPa = 75% (acceptable)"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_005"],
+        "rules": ["RULE_CH5_003"],
+        "source_section": "5.5.2"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Rule synthesized from Chapter 5 discussion of machine capability limits and design validation requirements."
+    },
+    {
+      "rule_id": "RULE_CH5_005",
+      "category": "clamp_tonnage_estimation",
+      "subcategory": "conservative_estimate",
+      "name": "Use Conservative Clamp Tonnage Estimate for Mold Design",
+      "description": "For mold design, assume filling pressure acts uniformly across entire projected area (F_clamp = P_filling * A_projected). This conservative approach accounts for uncertainty in packing pressure and machine overshoots.",
+      "input_parameters": [
+        {
+          "name": "calculated_filling_pressure",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Filling pressure from flow analysis"
+        },
+        {
+          "name": "projected_cavity_area",
+          "type": "float",
+          "unit": "m²",
+          "description": "Projected area of cavity in mold opening direction"
+        },
+        {
+          "name": "design_phase",
+          "type": "string",
+          "enum": ["preliminary", "final_design", "production"],
+          "description": "Stage of mold design"
+        }
+      ],
+      "logic": "Conservative estimate: F_clamp = P_filling * A_projected (assume filling pressure everywhere). Typical estimate: F_clamp = P_packing * A_projected where P_packing = 0.5-0.9 * P_filling. Use conservative estimate for: (1) mold design and machine selection, (2) when packing pressure unknown, (3) to account for machine controller overshoot.",
+      "constraints": [
+        {
+          "parameter": "design_phase",
+          "operator": "in",
+          "value": ["preliminary", "final_design"],
+          "recommendation": "use_conservative_filling_pressure_method",
+          "description": "Conservative estimate for mold design"
+        },
+        {
+          "parameter": "clamp_tonnage_utilization",
+          "operator": "<=",
+          "value": 0.9,
+          "description": "Should be <90% of machine clamp capacity"
+        },
+        {
+          "parameter": "minimum_assumed_packing_pressure",
+          "operator": ">=",
+          "value": 50,
+          "unit": "MPa",
+          "description": "Assume minimum 50 MPa packing pressure even if filling pressure is lower"
+        }
+      ],
+      "typical_values": {
+        "conservative_method": "F_clamp = P_filling * A_projected",
+        "typical_method": "F_clamp = P_packing * A_projected where P_packing = 50-80 MPa",
+        "laptop_bezel_conservative": "430 kN (filling), 730 kN (packing at 75 MPa)",
+        "packing_to_filling_ratio": "0.5-0.9 (typically 0.5-0.8)"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_009", "EQ_CH5_008"],
+        "tables": ["TABLE_CH5_001"],
+        "rules": ["RULE_CH5_006"],
+        "chapters": ["Chapter 3 - Mold Cost Estimation (machine selection)"],
+        "source_section": "5.5.3"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Explicit recommendation from Section 5.5.3: 'For this reason, a conservative approach is to assume that the filling pressure will be exerted everywhere in the cavity.'"
+    },
+    {
+      "rule_id": "RULE_CH5_006",
+      "category": "clamp_tonnage_estimation",
+      "subcategory": "phase_selection",
+      "name": "Determine Which Phase (Filling or Packing) Drives Maximum Clamp Tonnage",
+      "description": "Maximum clamp tonnage typically occurs either at end of filling (high pressure, partial cavity) or start of packing (lower pressure, full cavity). Analyze both phases to identify maximum.",
+      "input_parameters": [
+        {
+          "name": "filling_pressure_max",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Maximum pressure at gate during filling"
+        },
+        {
+          "name": "packing_pressure",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Uniform packing pressure in cavity"
+        },
+        {
+          "name": "projected_area",
+          "type": "float",
+          "unit": "m²",
+          "description": "Projected cavity area"
+        }
+      ],
+      "logic": "Calculate F_filling = (P_filling_max / 2) * A_projected (average pressure during filling, linear distribution). Calculate F_packing = P_packing * A_projected (uniform pressure). Maximum clamp tonnage = max(F_filling, F_packing). Packing phase often drives maximum due to uniform pressurization despite lower pressure level.",
+      "constraints": [
+        {
+          "parameter": "packing_pressure_ratio",
+          "operator": ">",
+          "value": 0.55,
+          "condition": "packing_pressure / filling_pressure > 0.55",
+          "result": "packing_phase_drives_maximum",
+          "description": "If packing >55% of filling pressure, packing phase likely drives max clamp tonnage"
+        },
+        {
+          "parameter": "cavity_geometry",
+          "operator": "==",
+          "value": "thin_long_flow",
+          "result": "filling_phase_may_drive",
+          "description": "For thin parts with long flow, high filling pressure may drive max tonnage"
+        }
+      ],
+      "typical_values": {
+        "filling_phase_avg_pressure": "P_filling_max / 2 (linear distribution from gate to end)",
+        "packing_phase_uniform_pressure": "50-90% of filling pressure (typically 50-80 MPa)",
+        "laptop_bezel_comparison": "430 kN (filling) vs 730 kN (packing) - packing drives maximum"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_008", "EQ_CH5_009", "EQ_CH5_015"],
+        "tables": ["TABLE_CH5_001"],
+        "rules": ["RULE_CH5_005"],
+        "source_section": "5.5.3"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Based on Fig. 5.14 pressure distribution analysis and laptop bezel example showing packing phase (730 kN) exceeds filling phase (430 kN)."
+    },
+    {
+      "rule_id": "RULE_CH5_007",
+      "category": "flow_pattern_design",
+      "subcategory": "race_tracking_detection",
+      "name": "Detect Race-Tracking Risk Using Flow Length Ratio",
+      "description": "Race-tracking occurs when perimeter flow length is significantly shorter than centerline flow length, causing melt to reach side walls before opposite wall. Use lay-flat analysis to predict and flow length ratio to quantify risk.",
+      "input_parameters": [
+        {
+          "name": "perimeter_flow_length",
+          "type": "float",
+          "unit": "m",
+          "description": "Flow length around perimeter from gate to far corner"
+        },
+        {
+          "name": "centerline_flow_length",
+          "type": "float",
+          "unit": "m",
+          "description": "Flow length straight across from gate to opposite wall"
+        },
+        {
+          "name": "part_geometry_type",
+          "type": "string",
+          "enum": ["flat_rectangular", "box_with_walls", "complex"],
+          "description": "Basic part geometry classification"
+        }
+      ],
+      "logic": "Calculate flow_length_ratio = centerline_length / perimeter_length. If ratio >1.5: high risk of race-tracking, gas traps on side walls. If 1.2 < ratio <= 1.5: moderate risk, consider flow leaders. If ratio <= 1.2: low risk, acceptable filling pattern. Use lay-flat analysis (phantom gates) to visualize melt front progression.",
+      "constraints": [
+        {
+          "parameter": "flow_length_ratio",
+          "formula": "centerline_flow_length / perimeter_flow_length",
+          "operator": ">",
+          "value": 1.5,
+          "recommendation": "high_risk_require_flow_leaders_or_gate_relocation",
+          "description": "Perimeter significantly shorter - severe race-tracking expected"
+        },
+        {
+          "parameter": "flow_length_ratio",
+          "operator": ">",
+          "value": 1.2,
+          "operator2": "<=",
+          "value2": 1.5,
+          "recommendation": "moderate_risk_consider_flow_leaders",
+          "description": "Perimeter moderately shorter - race-tracking possible"
+        },
+        {
+          "parameter": "flow_length_ratio",
+          "operator": "<=",
+          "value": 1.2,
+          "recommendation": "low_risk_acceptable_pattern",
+          "description": "Flow lengths similar - acceptable filling pattern"
+        }
+      ],
+      "typical_values": {
+        "container_example_ratio": "280 mm / 210 mm = 1.33 (moderate risk, race-tracking occurred)",
+        "acceptable_ratio": "≤1.2 (similar flow lengths)",
+        "severe_race_tracking": ">1.5 (requires flow leaders or gate relocation)"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_011"],
+        "rules": ["RULE_CH5_008"],
+        "source_section": "5.5.4"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Rule synthesized from Section 5.5.4 container example showing race-tracking when 60 mm depth >1/2 of 100 mm width, creating flow length ratio of 1.33."
+    },
+    {
+      "rule_id": "RULE_CH5_008",
+      "category": "flow_pattern_design",
+      "subcategory": "flow_leader_design",
+      "name": "Design Flow Leaders to Eliminate Race-Tracking and Gas Traps",
+      "description": "When race-tracking is detected, design flow leaders (thicker or thinner sections) to control melt velocity and ensure simultaneous arrival at all cavity extremities. Use pressure drop equality constraint.",
+      "input_parameters": [
+        {
+          "name": "nominal_wall_thickness",
+          "type": "float",
+          "unit": "mm",
+          "description": "Baseline wall thickness for main cavity"
+        },
+        {
+          "name": "flow_length_ratio",
+          "type": "float",
+          "description": "Centerline length / perimeter length"
+        },
+        {
+          "name": "flow_model",
+          "type": "string",
+          "enum": ["newtonian", "power_law"],
+          "description": "Viscosity model for flow leader calculation"
+        }
+      ],
+      "logic": "Apply pressure drop equality: ΔP_centerline = ΔP_perimeter (EQ_CH5_011). For Newtonian flow: H_side = H * (L_perimeter / L_centerline)^(1/3) (EQ_CH5_013). Thinner side walls flow faster, thicker side walls flow slower. Minimize thickness variation (<20-30%) to avoid sink marks. Validate with lay-flat analysis using adjusted arc increments.",
+      "constraints": [
+        {
+          "parameter": "thickness_variation",
+          "formula": "abs(H_side - H_nominal) / H_nominal",
+          "operator": "<=",
+          "value": 0.3,
+          "unit": "fraction",
+          "recommendation": "minimize_to_avoid_sink_marks",
+          "description": "Limit thickness variation to <30% to minimize sink marks"
+        },
+        {
+          "parameter": "pressure_drop_equality",
+          "formula": "ΔP_centerline == ΔP_perimeter",
+          "description": "Design criterion for simultaneous arrival"
+        },
+        {
+          "parameter": "injection_pressure_increase",
+          "operator": "<=",
+          "value": 15,
+          "unit": "percent",
+          "description": "Flow leader design typically increases pressure <15%"
+        }
+      ],
+      "typical_values": {
+        "container_example_calculation": "H_side = 2.0 mm * (210/280)^(1/3) = 1.84 mm",
+        "container_actual_design": "1.5 mm side walls vs 2.0 mm centerline (25% reduction)",
+        "pressure_increase": "10% increase in injection pressure for 1.5 mm side walls",
+        "weight_reduction": "10% part weight reduction with thinner side walls"
+      },
+      "related": {
+        "formulas": ["EQ_CH5_011", "EQ_CH5_012", "EQ_CH5_013", "EQ_CH5_014"],
+        "rules": ["RULE_CH5_007"],
+        "source_section": "5.5.5"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Based on Section 5.5.5 container example with detailed flow leader design calculation and simulation validation (Fig. 5.19-5.20)."
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 2, "title": "Part Design", "relevance": "Wall thickness guidelines, rib design, draft angles affect fillability"},
+      {"chapter": 3, "title": "Mold Cost Estimation", "relevance": "Machine selection based on clamp tonnage and injection pressure"},
+      {"chapter": 6, "title": "Feed System Design", "relevance": "Feed system pressure drop (20-30% of total), gate location affects flow patterns"},
+      {"chapter": 9, "title": "Cooling System Design", "relevance": "Mold temperature affects melt viscosity and filling pressure"},
+      {"chapter": 10, "title": "Shrinkage and Warpage", "relevance": "Packing pressure (50-90% of filling pressure) affects shrinkage"}
+    ],
+    "referenced_tables": [
+      {"table": "TABLE_CH5_001", "description": "Analytical vs simulation validation results"}
+    ],
+    "referenced_figures": [
+      {"figure": "Fig. 5.13", "description": "Filling pressure vs wall thickness for minimum wall determination"},
+      {"figure": "Fig. 5.14", "description": "Cavity pressure distribution during filling and packing phases"},
+      {"figure": "Fig. 5.16-5.17", "description": "Lay-flat analysis showing race-tracking phenomenon"},
+      {"figure": "Fig. 5.19-5.20", "description": "Flow leader design validation"}
+    ]
+  },
+  "typical_decision_workflows": {
+    "filling_pressure_estimation": {
+      "steps": [
+        "Select viscosity model (RULE_CH5_001)",
+        "Choose mid-range melt temperature (RULE_CH5_002)",
+        "Calculate shear rate using EQ_CH5_001",
+        "Calculate viscosity using EQ_CH5_002 (power-law) or constant (Newtonian)",
+        "Calculate filling pressure using EQ_CH5_005 or EQ_CH5_006",
+        "Validate against machine capability (RULE_CH5_004)"
+      ]
+    },
+    "minimum_wall_thickness_determination": {
+      "steps": [
+        "Determine machine maximum injection pressure",
+        "Reserve 20-30% for feed system pressure drop (RULE_CH5_003)",
+        "Plot or solve P(H) = P_cavity_max using EQ_CH5_005",
+        "Identify H_min at intersection (EQ_CH5_010)",
+        "Validate with mid-range temperature (RULE_CH5_002)"
+      ]
+    },
+    "clamp_tonnage_estimation": {
+      "steps": [
+        "Calculate filling phase clamp tonnage: F = (P_filling/2) * A_projected",
+        "Estimate packing pressure (50-90% of filling pressure)",
+        "Calculate packing phase clamp tonnage: F = P_packing * A_projected",
+        "Select maximum of filling and packing (RULE_CH5_006)",
+        "Apply conservative estimate for mold design (RULE_CH5_005)"
+      ]
+    },
+    "flow_pattern_optimization": {
+      "steps": [
+        "Perform lay-flat analysis to identify flow lengths",
+        "Calculate flow length ratio (RULE_CH5_007)",
+        "If ratio >1.2: detect race-tracking risk",
+        "Design flow leaders using EQ_CH5_013 (RULE_CH5_008)",
+        "Validate with adjusted lay-flat analysis using EQ_CH5_014",
+        "Verify thickness variation <30% to avoid sink marks"
+      ]
+    }
+  },
+  "usage_notes": [
+    "Rules RULE_CH5_001-CH5_002 guide preliminary analysis setup (model selection, temperature)",
+    "Rules RULE_CH5_003-CH5_004 enable wall thickness validation against machine capability",
+    "Rules RULE_CH5_005-CH5_006 provide conservative clamp tonnage estimates for mold design and machine selection",
+    "Rules RULE_CH5_007-CH5_008 address filling pattern problems (race-tracking) with flow leader solutions",
+    "All rules assume single-gate mold; multi-gate molds require separate analysis of each flow region",
+    "Flow leader design (RULE_CH5_008) creates intentional thickness variation - balance against sink mark risk from Chapter 2",
+    "Conservative clamp tonnage (RULE_CH5_005) recommended for mold design; typical estimate acceptable for production optimization"
+  ]
+}

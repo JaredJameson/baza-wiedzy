@@ -1,0 +1,170 @@
+{
+  "decision_rules": [
+    {
+      "rule_id": "RULE_CH8_001",
+      "category": "vent_location_selection",
+      "name": "Vent Location Type 1: Parting Plane Vents at End of Flow",
+      "description": "Place vents on parting plane where melt converges at edges or shut-off surfaces",
+      "input_parameters": ["melt_flow_pattern", "part_geometry", "parting_line_location"],
+      "logic": "IF melt_reaches_edge_of_cavity OR end_of_fill_location THEN place_vent_on_parting_plane_at_converging_edge ELSE consider_optional_preventive_vents",
+      "output": "Vent location specification on parting plane",
+      "constraints": [
+        "Vents typically 2-5mm long, 10-50mm wide",
+        "Thickness 0.02-0.05mm to minimize flash",
+        "Located at confirmed gas trap locations from filling simulation"
+      ],
+      "typical_values": {"vent_count_parting_plane": "4-12 locations around periphery"},
+      "source_reference": {"section": "8.2.2, 8.3.1", "page": "Chapter 8", "equation": "N/A"},
+      "confidence": 0.95,
+      "notes": "Most common vent type. Place at end of fill where air exits. Optional vents near gates may not be needed for radial flow patterns."
+    },
+    {
+      "rule_id": "RULE_CH8_002",
+      "category": "vent_location_selection",
+      "name": "Vent Location Type 2: Internal Vents at Weld Lines",
+      "description": "Place vents where two melt fronts converge internally to form weld line gas traps",
+      "input_parameters": ["weld_line_locations", "melt_front_convergence_angles"],
+      "logic": "IF two_concave_melt_fronts_converge_internally THEN place_internal_vent_using_ejector_pin OR ejector_blade ELSE vent_not_required",
+      "output": "Internal vent location specification at weld lines",
+      "constraints": [
+        "Use ejector pin clearance (0.065mm radial) for venting",
+        "Ejector blade provides combined ejection + venting function",
+        "Vent length 3mm typical from cavity surface"
+      ],
+      "typical_values": {"ejector_clearance": "0.13mm diametral (0.065mm per side)"},
+      "source_reference": {"section": "8.2.2, 8.3.2", "page": "Chapter 8", "equation": "N/A"},
+      "confidence": 0.90,
+      "notes": "Common in complex geometries with multiple gates. Ejector pins serve dual purpose: ejection + venting. Usually located on non-aesthetic surfaces."
+    },
+    {
+      "rule_id": "RULE_CH8_003",
+      "category": "vent_location_selection",
+      "name": "Vent Location Type 3: Dead Pocket Vents",
+      "description": "Place vents at dead pockets where air cannot escape: boss ends, rib tops, corner cutouts",
+      "input_parameters": ["part_features", "dead_pocket_locations", "air_trap_simulation_results"],
+      "logic": "IF air_trapped_at_boss_end OR rib_top OR corner_cutout THEN place_vent_using_insert OR ejector_blade OR sintered_vent ELSE vent_not_required",
+      "output": "Dead pocket vent specification with design type",
+      "constraints": [
+        "Sintered vents: 2-12mm diameter, 0.03-0.1mm pore size",
+        "Vented inserts: 0.05mm thickness, 2mm length typical",
+        "Ejector blades preferred over inserts (lower cost, facilitates ejection)"
+      ],
+      "typical_values": {"dead_pocket_count": "10-30 locations typical for complex parts"},
+      "source_reference": {"section": "8.2.2, 8.3.3", "page": "Chapter 8", "equation": "N/A"},
+      "confidence": 0.85,
+      "notes": "Identify using filling simulation. ~3 dozen potential vent locations typical, but only most critical need initial venting. Add vents post-trialing as needed."
+    },
+    {
+      "rule_id": "RULE_CH8_004",
+      "category": "vent_thickness_selection",
+      "name": "Minimum Vent Thickness Selection for Air Flow",
+      "description": "Calculate minimum vent thickness required to release displaced air without excessive pressure buildup",
+      "input_parameters": ["air_flow_rate", "vent_width", "vent_length", "pressure_drop_limit"],
+      "logic": "IF calculated_h_min_from_eq_8_2 < recommended_h_min THEN use_recommended_h_min ELSE use_calculated_h_min AND verify_pressure_drop < 0.1_MPa",
+      "output": "Minimum vent thickness specification",
+      "constraints": [
+        "Pressure drop ΔP < 0.1 MPa (1 atmosphere) to avoid gas compression",
+        "Air viscosity μ_air = 1.8×10^-5 Pa·s (conservative, room temperature)",
+        "Conservative air flow: assume all flow through single vent"
+      ],
+      "typical_values": {
+        "h_min_parting_plane": "0.02-0.05mm",
+        "h_min_ejector_pin": "0.065mm (standard clearance)"
+      },
+      "source_reference": {"section": "8.2.3", "page": "Chapter 8", "equation": "Eq. 8.2"},
+      "confidence": 0.90,
+      "notes": "Newtonian laminar flow analysis is conservative. Actual turbulent flow provides better venting. Thinner vents acceptable if wider or shorter."
+    },
+    {
+      "rule_id": "RULE_CH8_005",
+      "category": "vent_thickness_selection",
+      "name": "Maximum Vent Thickness Selection to Prevent Flash",
+      "description": "Calculate maximum vent thickness to limit flash formation based on allowable flash length",
+      "input_parameters": ["allowable_flash_length", "melt_viscosity", "melt_pressure_ramp_rate", "solidification_time"],
+      "logic": "IF calculated_h_max_from_eq_8_3 > recommended_h_max THEN use_recommended_h_max ELSE use_calculated_h_max AND validate_flash_length < allowable",
+      "output": "Maximum vent thickness specification",
+      "constraints": [
+        "Allowable flash length: 0.2-0.5mm typical",
+        "Melt pressure ramp rate: <100 MPa/s",
+        "Shear-thinned viscosity: ~10 Pa·s for thin vents",
+        "Solidification time: from gate freeze equations (Table 7.4)"
+      ],
+      "typical_values": {
+        "h_max_low_viscosity": "0.015-0.08mm (PP, PA, POM, PE)",
+        "h_max_medium_viscosity": "0.03-0.3mm (PS, ABS, PC, PMMA)"
+      },
+      "source_reference": {"section": "8.2.3", "page": "Chapter 8", "equation": "Eq. 8.3, Eq. 8.4, Table 8.1"},
+      "confidence": 0.85,
+      "notes": "Simplified analysis. Historical recommendations vary: 1965 (0.08-0.2mm) → 2001 (0.015-0.03mm) due to higher injection pressures and lower viscosity resins."
+    },
+    {
+      "rule_id": "RULE_CH8_006",
+      "category": "vent_design_type",
+      "name": "Parting Plane Vent Design Selection",
+      "description": "Select parting plane vent design based on part geometry and aesthetic requirements",
+      "input_parameters": ["part_geometry", "aesthetic_surface_location", "deflection_risk"],
+      "logic": "IF aesthetic_surface_at_parting_line THEN minimize_vent_count AND use_thin_vents_0.02mm ELSE IF cylindrical_center_gated THEN use_peripheral_ring_vent ELSE use_discrete_vents_at_end_of_fill",
+      "output": "Parting plane vent design specification",
+      "constraints": [
+        "Vent thickness: 0.015-0.05mm depending on material",
+        "Vent length: 1-2mm before relief channel",
+        "Relief channel thickness: 2-3mm",
+        "Outlet: 3mm diameter typical"
+      ],
+      "typical_values": {
+        "discrete_vent": "0.05mm × 2mm × 10-50mm wide",
+        "ring_vent_cylindrical": "0.015mm × 1mm × continuous"
+      },
+      "source_reference": {"section": "8.3.1", "page": "Chapter 8", "equation": "N/A"},
+      "confidence": 0.90,
+      "notes": "Use sparingly at 0.02mm thickness. Add vents post-trialing if needed. Susceptible to flash with plate deflection - use internal vents if possible (Section 11.3.4)."
+    },
+    {
+      "rule_id": "RULE_CH8_007",
+      "category": "vent_design_type",
+      "name": "Ejector Pin Vent Design Selection",
+      "description": "Select ejector pin clearance venting based on standard machining practices and sliding requirements",
+      "input_parameters": ["ejector_pin_diameter", "hole_drilling_method", "sliding_friction_requirements"],
+      "logic": "IF standard_ejector_pin THEN use_standard_clearance_0.13mm_diametral ELSE IF custom_venting_blade THEN specify_custom_clearance_for_venting",
+      "output": "Ejector pin vent specification with clearance and channel dimensions",
+      "constraints": [
+        "Standard diametral clearance: 0.13mm (0.005 in) → 0.065mm per side",
+        "Vent channel depth: 3mm from cavity surface",
+        "Taper to nominal bore below vent channel for assembly guidance",
+        "Clearance serves dual purpose: sliding fit + venting"
+      ],
+      "typical_values": {
+        "ejector_clearance": "0.065mm radial (0.13mm diametral)",
+        "vent_channel_depth": "3mm",
+        "vent_channel_to_bore_taper": "Gradual transition"
+      },
+      "source_reference": {"section": "8.3.2", "page": "Chapter 8", "equation": "N/A"},
+      "confidence": 0.95,
+      "notes": "Most common and economical vent design. Thicker than parting plane vents but acceptable because: 1) Reduces friction/buckling, 2) Solid steel resists deflection, 3) Non-aesthetic surface. Actuation clears vent channel."
+    },
+    {
+      "rule_id": "RULE_CH8_008",
+      "category": "maintenance_strategy",
+      "name": "Vent Maintenance and Clogging Prevention",
+      "description": "Plan vent maintenance strategy based on polymer type, mold release usage, and production volume",
+      "input_parameters": ["polymer_type", "off_gassing_tendency", "mold_release_usage", "production_volume"],
+      "logic": "IF high_off_gassing_polymer OR heavy_mold_release_use THEN implement_frequent_vent_cleaning_schedule ELSE IF sintered_vents_used THEN plan_periodic_replacement ELSE implement_standard_preventive_maintenance",
+      "output": "Vent maintenance schedule and cleaning procedures",
+      "constraints": [
+        "Polymers with high off-gassing (PVC, filled materials) require frequent cleaning",
+        "Mold release accelerates vent clogging",
+        "Sintered vents: difficult to clean in-mold, may require replacement",
+        "Parting plane vents: cleanable during regular maintenance",
+        "Ejector pin vents: partially self-clearing through actuation"
+      ],
+      "typical_values": {
+        "cleaning_frequency_high_risk": "Every 10K-50K cycles",
+        "cleaning_frequency_standard": "Every 50K-100K cycles",
+        "sintered_vent_replacement": "50K-200K cycles"
+      },
+      "source_reference": {"section": "8.1.3", "page": "Chapter 8", "equation": "N/A"},
+      "confidence": 0.85,
+      "notes": "Preventive vent cleaning reduces intermittent defects. Design venting systems for easy maintenance access. Sintered vents require replacement - budget accordingly."
+    }
+  ]
+}

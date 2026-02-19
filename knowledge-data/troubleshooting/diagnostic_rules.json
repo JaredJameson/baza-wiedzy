@@ -1,0 +1,198 @@
+{
+  "metadata": {
+    "version": "3.0",
+    "source": "Arburg Troubleshooting Guide + Injection Molding Assistant",
+    "description": "Reguły diagnostyczne specyficzne dla materiałów i typów wad"
+  },
+  
+  "material_categories": {
+    "hygroscopic": {
+      "materials": ["PA6", "PA66", "PA66_GF30", "PA6_GF30", "PC", "PC_ABS", "PBT", "PET", "PMMA", "ABS", "SAN", "CA"],
+      "critical_rule": "90% srebrnych smug = WILGOĆ! Sprawdź suszenie NAJPIERW!",
+      "drying_params": {
+        "PA6": {"temp_c": 80, "time_h": 4, "max_moisture_pct": 0.10},
+        "PA66": {"temp_c": 80, "time_h": 4, "max_moisture_pct": 0.10},
+        "PA66_GF30": {"temp_c": 80, "time_h": 4, "max_moisture_pct": 0.15},
+        "PA6_GF30": {"temp_c": 80, "time_h": 4, "max_moisture_pct": 0.15},
+        "PC": {"temp_c": 120, "time_h": 4, "max_moisture_pct": 0.02},
+        "PC_ABS": {"temp_c": 110, "time_h": 4, "max_moisture_pct": 0.03},
+        "PBT": {"temp_c": 120, "time_h": 4, "max_moisture_pct": 0.04},
+        "PET": {"temp_c": 140, "time_h": 4, "max_moisture_pct": 0.02},
+        "PMMA": {"temp_c": 80, "time_h": 4, "max_moisture_pct": 0.05},
+        "ABS": {"temp_c": 80, "time_h": 3, "max_moisture_pct": 0.10},
+        "SAN": {"temp_c": 80, "time_h": 3, "max_moisture_pct": 0.10}
+      },
+      "priority_defects": ["D003"],
+      "diagnostic_message": "Materiał {material_id} jest HIGROSKOPIJNY. Dla smug srebrnych sprawdź suszenie: {temp}°C / {time}h / max {moisture}%"
+    },
+    
+    "glass_filled": {
+      "materials": ["PA66_GF30", "PA6_GF30", "PBT_GF30", "PP_GF30", "PC_GF20"],
+      "rules": [
+        "Anizotropowy skurcz - różny w kierunku włókien i prostopadłym",
+        "Wyższe temp. formy dla lepszego otulenia włókien",
+        "Linie łączenia szczególnie słabe (włókna nie przechodzą)",
+        "Możliwe smugi włókna szklanego na powierzchni",
+        "Większe zużycie ślimaka i cylindra"
+      ],
+      "priority_defects": ["D006", "D008"],
+      "weld_line_strength_pct": "40-60%",
+      "diagnostic_message": "Materiał {material_id} zawiera włókno szklane. Uwaga na: smugi włókna, słabe linie łączenia ({weld_strength}% wytrzymałości), anizotropowy skurcz."
+    },
+    
+    "amorphous": {
+      "materials": ["PC", "PMMA", "PS", "ABS", "SAN", "PC_ABS"],
+      "rules": [
+        "Redukcja ciśnienia docisku zalecana (niższe naprężenia)",
+        "Większa wrażliwość na pęknięcia naprężeniowe",
+        "Brak krystalizacji - prostsze chłodzenie",
+        "Wyższa przejrzystość optyczna możliwa"
+      ],
+      "priority_defects": ["D012"],
+      "holding_pressure_note": "Dla materiałów amorficznych zalecana REDUKCJA ciśnienia docisku",
+      "diagnostic_message": "Materiał {material_id} jest AMORFICZNY. Zalecana redukcja ciśnienia docisku. Uwaga na naprężenia wewnętrzne i stress cracking."
+    },
+    
+    "semicrystalline": {
+      "materials": ["PA6", "PA66", "POM", "PBT", "PP", "PE", "PET", "PEEK"],
+      "rules": [
+        "Stałe ciśnienie docisku dla pełnej krystalizacji",
+        "Wyższe temp. formy dla pełnej krystalizacji",
+        "Dłuższe czasy chłodzenia",
+        "Większy skurcz niż amorficzne",
+        "Pokrystalizacja możliwa po rozformowaniu"
+      ],
+      "priority_defects": ["D001"],
+      "holding_pressure_note": "Dla materiałów częściowo krystalicznych zalecane STAŁE ciśnienie docisku",
+      "diagnostic_message": "Materiał {material_id} jest CZĘŚCIOWO KRYSTALICZNY. Utrzymuj stałe ciśnienie docisku dla pełnej krystalizacji. Wyższe temp. formy."
+    }
+  },
+  
+  "defect_material_correlations": {
+    "D001_sink_marks": {
+      "high_risk_materials": ["PP", "PE", "PA66", "POM"],
+      "reason": "Wysoki skurcz materiałów częściowo krystalicznych",
+      "special_rules": {
+        "PP": "Skurcz 1.5-2.0% - szczególnie wrażliwy na grube sekcje",
+        "PA66_GF30": "Anizotropowy skurcz - różne zapadnięcia w różnych kierunkach"
+      }
+    },
+    
+    "D002_burnt_streaks": {
+      "high_risk_materials": ["PVC", "POM", "PA"],
+      "reason": "Materiały wrażliwe na degradację termiczną",
+      "special_rules": {
+        "PVC": "Bardzo wrażliwy na temperaturę - wąskie okno przetwórstwa",
+        "POM": "Degradacja z wydzielaniem formaldehydu - unikaj przegrzania"
+      }
+    },
+    
+    "D003_moisture_streaks": {
+      "high_risk_materials": ["PA6", "PA66", "PC", "PET"],
+      "reason": "Wysokie powinowactwo do wody",
+      "special_rules": {
+        "PA66": "Absorpcja ~2.5% - KRYTYCZNE suszenie",
+        "PC": "Max 0.02% wilgoci - bardzo wymagający",
+        "PET": "Max 0.02% - degradacja hydrolityczna"
+      }
+    },
+    
+    "D006_glass_fibre_streaks": {
+      "high_risk_materials": ["PA66_GF30", "PA6_GF30", "PBT_GF30"],
+      "reason": "Orientacja włókien na powierzchni",
+      "special_rules": {
+        "all_gf": "Wysoka temp. formy dla lepszego otulenia włókien stopem"
+      }
+    },
+    
+    "D008_weld_lines": {
+      "high_risk_materials": ["PA66_GF30", "PC", "metallic_pigments"],
+      "reason": "Widoczność i słabość mechaniczna",
+      "special_rules": {
+        "PA66_GF30": "Wytrzymałość linii tylko 40-60%! Włókna nie przechodzą przez linię",
+        "metallic_pigments": "Silna orientacja pigmentów - zmiana koloru przy linii"
+      }
+    },
+    
+    "D012_stress_whitening": {
+      "high_risk_materials": ["PC", "PMMA", "PS", "ABS"],
+      "reason": "Materiały amorficzne wrażliwe na naprężenia",
+      "special_rules": {
+        "PC": "Bardzo wrażliwy na stress cracking przy kontakcie z rozpuszczalnikami",
+        "PMMA": "Crazing przy naprężeniach"
+      }
+    }
+  },
+  
+  "diagnostic_decision_rules": [
+    {
+      "rule_id": "R001",
+      "condition": "defect IN [D002, D003] AND material IN hygroscopic",
+      "action": "PRIORITIZE moisture check",
+      "message": "Dla {material} przy smugach srebrnych: 90% przypadków = wilgoć. Sprawdź suszenie NAJPIERW!",
+      "priority": 1
+    },
+    {
+      "rule_id": "R002", 
+      "condition": "defect = D008 AND material IN glass_filled",
+      "action": "WARN about weld line strength",
+      "message": "⚠️ Dla {material} z włóknem: linia łączenia ma tylko 40-60% wytrzymałości! Projektuj aby uniknąć linii w miejscach obciążonych.",
+      "priority": 1
+    },
+    {
+      "rule_id": "R003",
+      "condition": "defect = D010 AND symptoms CONTAIN 'koniec przepływu'",
+      "action": "CHECK venting immediately",
+      "message": "Przypalenia na końcu przepływu = problem z ODPOWIETRZENIEM. Sprawdź/pogłęb kanały odpowietrzające.",
+      "priority": 1
+    },
+    {
+      "rule_id": "R004",
+      "condition": "defect = D014 AND age_of_mold < 10000",
+      "action": "URGENT mold inspection",
+      "message": "⚠️ Wypływki na nowej formie = NATYCHMIAST sprawdź! Mogą uszkodzić powierzchnie uszczelniające w kilka cykli.",
+      "priority": 1
+    },
+    {
+      "rule_id": "R005",
+      "condition": "defect = D001 AND geometry CONTAINS 'ribs'",
+      "action": "CHECK rib/wall ratio",
+      "message": "Zapadnięcia przy żebrach: sprawdź stosunek żebro/ścianka. Max 2/3 (67%)!",
+      "priority": 2
+    },
+    {
+      "rule_id": "R006",
+      "condition": "defect = D008 AND solution_attempted = 'increase_injection_speed'",
+      "action": "REDIRECT to mold temperature",
+      "message": "Prędkość wtrysku ma MAŁY wpływ na linie łączenia. Zwiększ TEMPERATURĘ FORMY - to jedyne skuteczne rozwiązanie.",
+      "priority": 2
+    }
+  ],
+  
+  "venting_requirements": {
+    "by_material": {
+      "PE": {"depth_mm": [0.02, 0.03], "width_mm": [5, 10]},
+      "PP": {"depth_mm": [0.02, 0.03], "width_mm": [5, 10]},
+      "PS": {"depth_mm": [0.02, 0.03], "width_mm": [5, 10]},
+      "ABS": {"depth_mm": [0.02, 0.03], "width_mm": [5, 10]},
+      "PA": {"depth_mm": [0.01, 0.02], "width_mm": [5, 10], "note": "Niska lepkość - płytsze!"},
+      "PC": {"depth_mm": [0.02, 0.03], "width_mm": [5, 10]},
+      "POM": {"depth_mm": [0.01, 0.02], "width_mm": [5, 10], "note": "Niska lepkość - płytsze!"},
+      "TPE": {"depth_mm": [0.01, 0.02], "width_mm": [5, 10], "note": "Elastyczne - płytsze"}
+    },
+    "warning": "Za głębokie kanały = wypływki!"
+  },
+  
+  "clamping_force_requirements": {
+    "by_material": {
+      "PP": {"force_t_per_cm2": [0.3, 0.5]},
+      "PE": {"force_t_per_cm2": [0.3, 0.5]},
+      "PS": {"force_t_per_cm2": [0.4, 0.6]},
+      "ABS": {"force_t_per_cm2": [0.4, 0.6]},
+      "PA": {"force_t_per_cm2": [0.5, 0.7], "note": "Niska lepkość - więcej"},
+      "PC": {"force_t_per_cm2": [0.5, 0.7]},
+      "POM": {"force_t_per_cm2": [0.5, 0.7], "note": "Niska lepkość - więcej"}
+    },
+    "formula": "F_zwarcia [t] = Pole_rzutowane [cm²] × k [t/cm²] × SF (1.1-1.2)"
+  }
+}

@@ -1,0 +1,851 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": 10,
+    "chapter_title": "Shrinkage and Warpage",
+    "source_document": "Injection Mold Design Engineering - Chapter 10",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "rule_metadata": {
+    "total_rules": 10,
+    "rule_categories": {
+      "shrinkage_rate_selection": 3,
+      "material_selection": 2,
+      "warpage_avoidance": 3,
+      "tolerance_management": 2
+    },
+    "notes": "Decision rules derived from Sections 10.2 (Shrinkage Design Practices) and 10.3 (Warpage). Focus on practical mold design and process optimization strategies."
+  },
+  "rules": [
+    {
+      "rule_id": "RULE_CH10_001",
+      "category": "shrinkage_rate_selection",
+      "subcategory": "steel_safe_design",
+      "name": "Select 'Steel Safe' Shrinkage Rates for Mold Cavity Design",
+      "description": "Design core and cavity inserts with intentionally different shrinkage rates to allow post-build adjustments by machining. Use lower shrinkage rate for cavity (can enlarge) and higher for core (can reduce).",
+      "input_parameters": [
+        {
+          "name": "expected_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Expected shrinkage rate from material supplier or analysis"
+        },
+        {
+          "name": "tolerance_requirement",
+          "type": "string",
+          "enum": ["tight", "medium", "loose"],
+          "description": "Required dimensional tolerance class"
+        },
+        {
+          "name": "material_type",
+          "type": "string",
+          "enum": ["amorphous", "semicrystalline"],
+          "description": "Polymer type affects shrinkage variability"
+        }
+      ],
+      "logic": "If expected_shrinkage = 0.5%, use 0.4% for cavity insert (steel safe - can enlarge) and 0.6% for core insert (can reduce). Provides reserve metal for fine-tuning. Alternative: use mid-range constant (0.5%) and rely on process adjustment.",
+      "constraints": [
+        {
+          "parameter": "cavity_shrinkage_pct",
+          "operator": "=",
+          "value": "expected_shrinkage_pct - 0.1",
+          "description": "Cavity designed 0.1% below expected shrinkage"
+        },
+        {
+          "parameter": "core_shrinkage_pct",
+          "operator": "=",
+          "value": "expected_shrinkage_pct + 0.1",
+          "description": "Core designed 0.1% above expected shrinkage"
+        },
+        {
+          "condition": "tolerance_requirement == 'tight'",
+          "recommendation": "Leave critical features semi-finished until after mold testing",
+          "description": "For tight tolerances, stage deployment of bosses, snap fits, and critical surfaces"
+        }
+      ],
+      "typical_values": {
+        "amorphous_expected": "0.4-0.8% (ABS, PC, PS, PMMA)",
+        "semicrystalline_expected": "1.0-3.0% (PP, PA, POM, PBT)",
+        "steel_safe_offset": "±0.1% from expected shrinkage",
+        "example": "Expected 0.5% → Cavity 0.4%, Core 0.6%"
+      },
+      "design_philosophy": {
+        "steel_safe_approach": "Cavity smaller, core larger than expected - allows enlargement by machining",
+        "mid_range_approach": "Use constant mid-range shrinkage, rely on process adjustment",
+        "staged_deployment": "Leave critical features unfinished until shrinkage characterized"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008"],
+        "source_section": "10.2.1"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Lines 497-507. Steel safe philosophy provides reserve metal for post-build machining to fine-tune dimensions."
+    },
+    {
+      "rule_id": "RULE_CH10_002",
+      "category": "shrinkage_rate_selection",
+      "subcategory": "process_optimization",
+      "name": "Adjust Packing Pressure and Temperature to Control Shrinkage",
+      "description": "Use process conditions to optimize shrinkage rate and distribution. Packing pressure is most significant variable (inversely proportional to shrinkage). Temperature has secondary but notable effect.",
+      "input_parameters": [
+        {
+          "name": "filling_pressure_mpa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Injection pressure during cavity filling"
+        },
+        {
+          "name": "current_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Observed shrinkage rate"
+        },
+        {
+          "name": "target_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Desired shrinkage rate"
+        },
+        {
+          "name": "mold_temp_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "Current mold coolant temperature"
+        },
+        {
+          "name": "barrel_temp_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "Current barrel/melt temperature"
+        }
+      ],
+      "logic": "To reduce shrinkage: increase packing pressure (50-80% of filling pressure → up to 120%), extend packing time, reduce coolant temperature. To increase shrinkage: opposite actions. Packing pressure profiling can control shrinkage distribution across part.",
+      "constraints": [
+        {
+          "parameter": "packing_pressure_mpa",
+          "operator": ">=",
+          "value": "0.5 * filling_pressure_mpa",
+          "description": "Minimum packing pressure 50% of filling pressure"
+        },
+        {
+          "parameter": "packing_pressure_mpa",
+          "operator": "<=",
+          "value": "min(1.2 * filling_pressure_mpa, 100)",
+          "unit": "MPa",
+          "description": "Maximum packing pressure: lesser of 120% filling or 100 MPa"
+        },
+        {
+          "parameter": "packing_time_s",
+          "operator": ">=",
+          "value": "time_to_no_flow_temperature",
+          "description": "Sufficient packing time until melt reaches no-flow temperature"
+        }
+      ],
+      "typical_values": {
+        "packing_pressure_range": "50-80% of filling pressure (standard), up to 120% for low shrinkage",
+        "low_shrinkage_pressure": "100 MPa (maximum practical)",
+        "high_shrinkage_pressure": "30 MPa or 40% of filling pressure (minimum effective)",
+        "coolant_temp_effect": "+10°C mold temp → +0.05-0.15% shrinkage",
+        "barrel_temp_effect": "+20°C barrel temp → +0.10-0.20% shrinkage"
+      },
+      "processing_effects": {
+        "packing_pressure": "Most significant variable - inversely proportional to shrinkage",
+        "packing_time": "Moderate effect - must exceed time to no-flow temperature",
+        "coolant_temperature": "Slightly greater effect than barrel temperature (controls ejection temp)",
+        "barrel_temperature": "Moderate effect - controls melt temperature in cavity",
+        "packing_pressure_profiling": "High initial pressure (far from gate), reduce as gate freezes (avoid overpacking)"
+      },
+      "advanced_techniques": {
+        "pressure_profiling": "Vary packing pressure over time to control shrinkage distribution",
+        "example": "Start high (reduce far-from-gate shrinkage), reduce as gate freezes (avoid overpacking near gate)",
+        "benefit": "Achieve uniform shrinkage without adding gates (cost savings)"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_001", "EQ_CH10_005"],
+        "chapters": ["Chapter 5 - Cavity Filling (injection pressure)", "Chapter 9 - Cooling (mold temperature)"],
+        "source_section": "10.2.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Lines 509-523. Figure 10.15 shows packing pressure as primary variable. Packing pressure profiling demonstrated in Figure 10.16 to match 4-gate performance with 2-gate mold."
+    },
+    {
+      "rule_id": "RULE_CH10_003",
+      "category": "shrinkage_rate_selection",
+      "subcategory": "shrinkage_range_estimation",
+      "name": "Estimate Shrinkage Range with Lower and Upper Bounds",
+      "description": "Calculate minimum (overpacking) and maximum (underpacking) shrinkage to assess process window and risk. Useful for communicating uncertainty and liability with stakeholders.",
+      "input_parameters": [
+        {
+          "name": "filling_pressure_mpa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Estimated injection pressure during filling"
+        },
+        {
+          "name": "no_flow_temp_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "No-flow temperature from Appendix A"
+        },
+        {
+          "name": "melt_temp_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "Melt temperature in barrel"
+        },
+        {
+          "name": "transition_temp_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "Glass transition or crystallization temperature at zero pressure (b5)"
+        }
+      ],
+      "logic": "Lower shrinkage bound: High packing pressure (≥120% filling or 100 MPa), long packing time, low melt temp (no-flow temp). Upper shrinkage bound: Low packing pressure (≤40% filling or 30 MPa), short packing time, high melt temp (midpoint between no-flow and melt temp). Calculate volumetric shrinkage using PVT Tait model for both scenarios.",
+      "constraints": [
+        {
+          "scenario": "minimum_shrinkage",
+          "packing_pressure_mpa": "max(1.2 * filling_pressure_mpa, 100)",
+          "packing_temp_C": "no_flow_temp_C",
+          "description": "Lower bound: maximum practical packing conditions"
+        },
+        {
+          "scenario": "maximum_shrinkage",
+          "packing_pressure_mpa": "min(0.4 * filling_pressure_mpa, 30)",
+          "packing_temp_C": "(no_flow_temp_C + melt_temp_C) / 2",
+          "description": "Upper bound: insufficient packing conditions"
+        },
+        {
+          "parameter": "minimum_shrinkage_pct",
+          "condition": "< 0",
+          "warning": "Negative shrinkage indicates overpacking - material may not release from cavity details (bosses, ribs)",
+          "description": "Overpacking risk: material remains compressed after mold opening"
+        }
+      ],
+      "typical_values": {
+        "abs_example_minimum": "100 MPa, 132°C → -0.2% (overpacked, expansion rather than shrinkage)",
+        "abs_example_maximum": "30 MPa, 185°C → 1.9% (underpacked, excessive shrinkage)",
+        "abs_example_nominal": "66 MPa, 132°C → 0.3% (recommended conditions)",
+        "shrinkage_range_width": "Typically 1.5-2.5% difference between upper and lower bounds"
+      },
+      "risk_assessment": {
+        "overpacking_symptoms": "Zero or negative shrinkage, part sticks to cavity, difficult ejection from bosses/ribs",
+        "underpacking_symptoms": "Excessive shrinkage, dimensions out of tolerance, sinks marks",
+        "process_window": "Difference between upper and lower bounds indicates process control sensitivity",
+        "communication": "Share shrinkage range with molder, material supplier, end-user to manage expectations and liability"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008", "EQ_CH10_001", "EQ_CH10_005"],
+        "source_section": "10.2.5"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Lines 553-569. Example shows ABS bezel with shrinkage range from -0.2% (overpacked) to 1.9% (underpacked) vs nominal 0.3%."
+    },
+    {
+      "rule_id": "RULE_CH10_004",
+      "category": "material_selection",
+      "subcategory": "semicrystalline_plastics",
+      "name": "Account for Higher Shrinkage in Semicrystalline Polymers",
+      "description": "Semicrystalline polymers (PP, PA, POM, PBT) exhibit significantly higher shrinkage rates (1.0-3.0% linear, 3.0-9.0% volumetric) due to transition from loosely packed amorphous melt to closely packed crystalline solid. More sensitive to process conditions and cooling rate.",
+      "input_parameters": [
+        {
+          "name": "material_type",
+          "type": "string",
+          "enum": ["amorphous", "semicrystalline"],
+          "description": "Polymer crystallinity classification"
+        },
+        {
+          "name": "cooling_rate",
+          "type": "string",
+          "enum": ["slow", "fast"],
+          "description": "Mold cooling rate affects crystallinity"
+        },
+        {
+          "name": "colorant_present",
+          "type": "boolean",
+          "description": "Colorants can act as nucleators for semicrystalline polymers"
+        }
+      ],
+      "logic": "If material is semicrystalline: expect 2-6× higher shrinkage than amorphous (e.g., 1.5-3.5% vs 0.4-0.8%). Slower cooling → higher crystallinity → higher shrinkage. Colorants act as nucleators → altered shrinkage behavior (colored vs neat grades differ). Tight tolerance control more difficult due to high process sensitivity.",
+      "constraints": [
+        {
+          "parameter": "expected_linear_shrinkage_pct",
+          "condition": "material_type == 'amorphous'",
+          "range": "0.4-0.8",
+          "unit": "%",
+          "description": "Amorphous polymers (ABS, PC, PS, PMMA)"
+        },
+        {
+          "parameter": "expected_linear_shrinkage_pct",
+          "condition": "material_type == 'semicrystalline'",
+          "range": "1.0-3.0",
+          "unit": "%",
+          "description": "Semicrystalline polymers (PP, PA, POM, PBT)"
+        },
+        {
+          "parameter": "tolerance_capability",
+          "condition": "material_type == 'semicrystalline'",
+          "recommendation": "Use simulation, steel safe design, prototype molding for tight tolerances",
+          "description": "Semicrystalline materials more difficult to control due to high process sensitivity"
+        }
+      ],
+      "typical_values": {
+        "amorphous_volumetric": "1.0-2.5% (ABS example: 1.55%)",
+        "amorphous_linear": "0.4-0.8% (ABS example: 0.52%)",
+        "semicrystalline_volumetric": "3.0-9.0% (Acetal example: 10% relative change → 3.5% linear)",
+        "semicrystalline_linear": "1.0-3.0% (Acetal example: 3.5%)",
+        "acetal_example": "v_pack = 0.77 cm³/g, v_room = 0.69 cm³/g → S_v = 10% → S_L = 3.5%"
+      },
+      "material_specific_considerations": {
+        "crystallization_effect": "Large specific volume change at transition from amorphous melt to semicrystalline solid",
+        "cooling_rate_sensitivity": "Faster cooling → lower crystallinity → lower shrinkage (but less predictable)",
+        "colorant_effect": "Colorants act as nucleators → different shrinkage for colored vs neat grades",
+        "tolerance_difficulty": "High process sensitivity makes tight tolerance control more challenging"
+      },
+      "best_practices": {
+        "simulation": "Use PVT model simulation to predict shrinkage variability",
+        "steel_safe": "Essential for semicrystalline materials due to higher uncertainty",
+        "prototype_molding": "Strongly recommended to quantify actual shrinkage rates",
+        "historical_data": "Examine similar molding applications with same material"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_001", "EQ_CH10_007", "EQ_CH10_008"],
+        "source_section": "10.2.3"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Lines 525-534. Figure 10.17 shows acetal (Delrin 500) with dramatic specific volume change at crystallization transition. 3.5% linear shrinkage calculated."
+    },
+    {
+      "rule_id": "RULE_CH10_005",
+      "category": "material_selection",
+      "subcategory": "fillers",
+      "name": "Use Fillers to Reduce Volumetric Shrinkage",
+      "description": "Addition of fillers (glass bead, glass fiber, mica, carbon black) reduces volumetric shrinkage proportionally to volumetric loading. Fillers have very low CTE (3-10 µm/m°C) vs plastics (100 µm/m°C). Glass fiber causes anisotropic shrinkage (flow direction lower than transverse).",
+      "input_parameters": [
+        {
+          "name": "filler_type",
+          "type": "string",
+          "enum": ["glass_fiber", "glass_bead", "mica", "carbon_black", "rubber"],
+          "description": "Type of filler material"
+        },
+        {
+          "name": "filler_weight_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Filler content by weight"
+        },
+        {
+          "name": "neat_resin_volumetric_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Volumetric shrinkage of unfilled resin"
+        },
+        {
+          "name": "filler_density",
+          "type": "float",
+          "unit": "kg/m³",
+          "description": "Density of filler material"
+        },
+        {
+          "name": "resin_density",
+          "type": "float",
+          "unit": "kg/m³",
+          "description": "Density of neat resin"
+        }
+      ],
+      "logic": "Calculate volumetric loading from weight percent. Filled resin shrinkage ≈ neat resin shrinkage × (1 - volumetric_loading). Example: 15% glass fiber by weight in ABS → 6% by volume → 94% shrinkage reduction → S_v = 0.94 × 1.55% = 1.46%. Glass fiber causes anisotropy: flow direction shrinks ~50% less than transverse.",
+      "constraints": [
+        {
+          "parameter": "volumetric_loading",
+          "formula": "vol_filler / (vol_filler + vol_resin)",
+          "description": "Volume fraction of filler in filled resin"
+        },
+        {
+          "parameter": "filled_shrinkage_pct",
+          "formula": "neat_shrinkage_pct * (1 - volumetric_loading)",
+          "description": "Proportional reduction in shrinkage"
+        },
+        {
+          "parameter": "anisotropy_factor",
+          "condition": "filler_type == 'glass_fiber'",
+          "value": "a = 0.5 (flow direction shrinks half as much as transverse)",
+          "description": "Glass fiber causes significant anisotropic shrinkage"
+        }
+      ],
+      "typical_values": {
+        "glass_fiber_density": "2600 kg/m³, CTE = 3 µm/m°C",
+        "glass_bead_density": "2600 kg/m³, CTE = 3 µm/m°C",
+        "mica_density": "2800 kg/m³, CTE = 10 µm/m°C",
+        "carbon_black_density": "2000 kg/m³, CTE = 0.5 µm/m°C",
+        "rubber_density": "1500 kg/m³, CTE = 80 µm/m°C",
+        "typical_plastic_cte": "100 µm/m°C (20× higher than glass)",
+        "abs_example_15pct_glass": "15% by weight → 6% by volume → shrinkage 0.94× neat resin"
+      },
+      "filler_effects": {
+        "shrinkage_reduction": "Proportional to volumetric loading (30-50% reduction typical)",
+        "anisotropic_behavior": "Glass fiber causes flow direction to shrink less than transverse (a = 0.5)",
+        "dimensional_stability": "Improved due to low CTE of fillers",
+        "strength_increase": "Glass fiber aligned in flow direction increases strength",
+        "part_dimensions": "Filled materials increase molded part dimensions vs neat resin"
+      },
+      "anisotropic_example": {
+        "material": "ABS + 15% glass fiber (Cycolac CRT3370)",
+        "neat_volumetric_shrinkage": "0.99%",
+        "filled_volumetric_shrinkage": "0.94 × 0.99% = 0.93%",
+        "relative_change": "0.9907",
+        "anisotropy_factor": "a = 0.5 (flow shrinks half as much as transverse)",
+        "transverse_shrinkage": "0.35%",
+        "flow_shrinkage": "0.18% (half of transverse)"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_009", "EQ_CH10_010"],
+        "source_section": "10.2.4, 10.1.5"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Lines 537-551 (fillers), 380-402 (anisotropic example). Table 10.2 provides filler properties. Glass fiber example shows 15% by weight → 6% by volume → 94% shrinkage factor, with anisotropy a=0.5."
+    },
+    {
+      "rule_id": "RULE_CH10_006",
+      "category": "warpage_avoidance",
+      "subcategory": "mold_design",
+      "name": "Design for Uniform Melt Temperature and Pressure Distribution",
+      "description": "Warpage is caused by differential shrinkage. Design mold to maximize uniformity of melt pressures and temperatures throughout cavity to minimize warpage. Key strategies: multiple gates, balanced feed system, uniform cooling, uniform part thickness.",
+      "input_parameters": [
+        {
+          "name": "flow_length_to_thickness_ratio",
+          "type": "float",
+          "description": "L/t ratio for farthest flow path"
+        },
+        {
+          "name": "wall_thickness_uniformity",
+          "type": "string",
+          "enum": ["uniform", "moderate_variation", "high_variation"],
+          "description": "Variation in part wall thickness"
+        },
+        {
+          "name": "cooling_line_pitch_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Spacing between cooling channels"
+        },
+        {
+          "name": "temperature_gradient_through_thickness_C",
+          "type": "float",
+          "unit": "°C",
+          "description": "Temperature difference between core and cavity surfaces"
+        },
+        {
+          "name": "pressure_gradient_across_area",
+          "type": "string",
+          "enum": ["low", "moderate", "high"],
+          "description": "Pressure variation from gate to far end"
+        }
+      ],
+      "logic": "Reduce flow length/thickness ratio by adding gates. Use balanced feed system with low resistance. Minimize cooling line pitch for uniform mold surface temperature. Use highly conductive inserts where needed. Require uniform part thickness and generous fillets. Goal: minimize differential shrinkage that causes warpage.",
+      "design_strategies": {
+        "multiple_gates": "Reduce flow length, improve filling/packing pressure uniformity (Example: 2→4 gates reduced max shrinkage 1.3%→0.74%)",
+        "balanced_feed_system": "Maintain uniform cavity pressures with low flow resistance runners",
+        "tight_cooling_pitch": "Maximize mold surface temperature uniformity with closely spaced cooling lines",
+        "conductive_inserts": "Use highly conductive mold materials (aluminum, copper alloys) where needed",
+        "uniform_part_thickness": "Eliminate thick/thin sections that cause differential cooling",
+        "generous_fillets": "Facilitate uniform melt flow and temperature distribution"
+      },
+      "constraints": [
+        {
+          "parameter": "flow_length_to_thickness_ratio",
+          "operator": "<",
+          "value": 150,
+          "recommendation": "Add gates if L/t > 150 for tight tolerance applications",
+          "description": "High L/t ratios cause pressure gradients and nonuniform shrinkage"
+        },
+        {
+          "parameter": "cooling_line_pitch_mm",
+          "operator": "<",
+          "value": "3 * cooling_line_diameter_mm",
+          "recommendation": "Tight pitch maximizes temperature uniformity",
+          "description": "Cooling line spacing affects mold surface temperature variation"
+        },
+        {
+          "parameter": "temperature_gradient_through_thickness_C",
+          "operator": "<",
+          "value": 5,
+          "recommendation": "Minimize core-cavity temperature difference",
+          "description": "5°C gradient common but causes warpage (Example: 2°C → 1.6mm warpage in 240mm part)"
+        }
+      ],
+      "example_benefits": {
+        "laptop_bezel_2_to_4_gates": "Max shrinkage 1.3% → 0.74%, average 0.7% → 0.65%, improved uniformity",
+        "pressure_profiling": "Achieved 4-gate uniformity with 2-gate mold by profiling packing pressure"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008"],
+        "chapters": ["Chapter 4 - Feed System Design", "Chapter 9 - Cooling System Design"],
+        "source_section": "10.3.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Lines 697-702. Multiple gates, balanced feed, tight cooling pitch, and uniform part thickness are key strategies from Section 10.3.2."
+    },
+    {
+      "rule_id": "RULE_CH10_007",
+      "category": "warpage_avoidance",
+      "subcategory": "processing",
+      "name": "Optimize Processing Conditions to Minimize Warpage",
+      "description": "If warpage occurs despite good mold design, adjust processing conditions to reduce differential shrinkage. Key strategies: fast filling, extended packing, high packing pressure, pressure profiling, differential cooling.",
+      "input_parameters": [
+        {
+          "name": "current_warpage_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Observed out-of-plane distortion"
+        },
+        {
+          "name": "filling_time_s",
+          "type": "float",
+          "unit": "s",
+          "description": "Time to fill cavity"
+        },
+        {
+          "name": "packing_time_s",
+          "type": "float",
+          "unit": "s",
+          "description": "Duration of packing stage"
+        },
+        {
+          "name": "packing_pressure_mpa",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Packing pressure magnitude"
+        },
+        {
+          "name": "part_weight_stability",
+          "type": "string",
+          "enum": ["still_increasing", "stable"],
+          "description": "Whether part weight changes with longer packing time"
+        }
+      ],
+      "logic": "Fill fast to reduce solidified skin thickness. Extend packing time until part weight no longer increases. Increase packing pressure to reduce material shrinkage. Use packing pressure profiling to control shrinkage distribution. Apply differential coolant temperatures to intentionally control shrinkage distribution. Try high-flow materials (HIPS) to diagnose pressure vs temperature gradient issues.",
+      "processing_strategies": {
+        "fast_filling": "Fill cavity as fast as possible to minimize cooling in solidified skin layer",
+        "extended_packing": "Increase pack time until part weight stabilizes (no further increase)",
+        "high_packing_pressure": "Reduce overall material shrinkage with higher pack pressure",
+        "pressure_profiling": "Vary packing pressure over time to control shrinkage distribution across part",
+        "differential_cooling": "Use different coolant temperatures on core vs cavity or in different zones",
+        "material_testing": "Try high-flow polystyrene (HIPS) to diagnose if warpage is due to temperature or pressure gradients"
+      },
+      "constraints": [
+        {
+          "parameter": "filling_time_s",
+          "recommendation": "Minimize to reduce solidified skin thickness and temperature gradients",
+          "description": "Fast filling reduces cooling-induced gradients"
+        },
+        {
+          "parameter": "packing_time_s",
+          "recommendation": "Extend until part weight no longer increases",
+          "description": "Ensures complete packing and compensation for volumetric shrinkage"
+        },
+        {
+          "parameter": "packing_pressure_mpa",
+          "recommendation": "Increase to reduce shrinkage magnitude, up to 120% filling pressure or 100 MPa",
+          "description": "Higher pressure reduces volumetric shrinkage"
+        }
+      ],
+      "diagnostic_approach": {
+        "hips_test": "High-flow polystyrene can indicate if warpage is due to temperature or pressure gradients",
+        "pressure_profiling_validation": "Compare shrinkage distribution with/without profiling",
+        "differential_cooling_trials": "Vary coolant temperatures systematically to identify optimal distribution"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008"],
+        "chapters": ["Chapter 5 - Cavity Filling", "Chapter 9 - Cooling System"],
+        "source_section": "10.3.2"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Lines 704-712. Six processing strategies to reduce warpage after mold is built and tested."
+    },
+    {
+      "rule_id": "RULE_CH10_008",
+      "category": "warpage_avoidance",
+      "subcategory": "mold_modification",
+      "name": "Modify Mold Design to Reduce Warpage if Processing Insufficient",
+      "description": "If processing adjustments cannot eliminate warpage, modify mold design. Strategies: add gates for pressure uniformity, add shallow ribs to increase stiffness (prevent buckling), apply Kentucky windage (contour mold surfaces to pre-compensate for warpage).",
+      "input_parameters": [
+        {
+          "name": "warpage_after_process_optimization_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Remaining warpage after processing adjustments"
+        },
+        {
+          "name": "part_stiffness",
+          "type": "string",
+          "enum": ["flexible", "moderate", "stiff"],
+          "description": "Current part structural stiffness"
+        },
+        {
+          "name": "buckling_criterion_met",
+          "type": "boolean",
+          "description": "Whether (s_center - s_edge) × W/h > 0.2 (buckling likely)"
+        },
+        {
+          "name": "warpage_predictability",
+          "type": "string",
+          "enum": ["highly_predictable", "moderately_predictable", "unpredictable"],
+          "description": "Confidence in warpage predictions from simulation or testing"
+        }
+      ],
+      "logic": "Add gates to improve shrinkage uniformity across cavity (most common). Add shallow ribs to increase moment of inertia and prevent buckling (common). Apply Kentucky windage by contouring mold surfaces to pre-compensate for warpage (rare, expensive, risky but increasingly viable with simulation and CNC).",
+      "mold_modification_strategies": {
+        "additional_gates": "Most common approach - improves pressure and shrinkage uniformity",
+        "shallow_ribs": "Increase moment of inertia to prevent buckling and severe warpage",
+        "kentucky_windage": "Contour mold cavity surfaces such that warping flattens part to desired shape"
+      },
+      "constraints": [
+        {
+          "strategy": "additional_gates",
+          "cost": "Moderate to high - may require new manifold, added bores, re-routed cooling lines",
+          "benefit": "Significant improvement in shrinkage uniformity",
+          "risk": "Potential knit-line locations and aesthetic concerns"
+        },
+        {
+          "strategy": "shallow_ribs",
+          "constraint": "Must not interfere with part aesthetics or function",
+          "benefit": "Increases stiffness, prevents buckling",
+          "design_consideration": "Rib depth and spacing critical for effectiveness"
+        },
+        {
+          "strategy": "kentucky_windage",
+          "constraint": "Requires very high predictive capability and fine surface machining",
+          "cost": "Very high - contouring mold surfaces, high risk if predictions wrong",
+          "benefit": "Can flatten warped part to desired shape",
+          "risk": "Dimensional shifts may exceed steel safe limits, expensive errors possible",
+          "trend": "Increasingly common with improved simulation and CNC machining"
+        }
+      ],
+      "buckling_analysis": {
+        "criterion": "(s_center - s_edge) × W / h > 0.2",
+        "description": "If criterion met, part will buckle and severely warp",
+        "variables": {
+          "s_center": "Shrinkage rate at center of part (%)",
+          "s_edge": "Shrinkage rate at edge of part (%)",
+          "W": "Distance from center to edge (mm)",
+          "h": "Wall thickness (mm)"
+        },
+        "mitigation": "Add ribs to increase moment of inertia and raise buckling threshold"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008"],
+        "source_section": "10.3.2"
+      },
+      "confidence": 0.85,
+      "extraction_notes": "Lines 712-714. Three mold modification strategies with increasing cost and risk. Kentucky windage increasingly viable with modern simulation and CNC capabilities."
+    },
+    {
+      "rule_id": "RULE_CH10_009",
+      "category": "tolerance_management",
+      "subcategory": "final_recommendations",
+      "name": "Establish Final Shrinkage Recommendation Using Multiple Data Sources",
+      "description": "Do not rely solely on analysis - combine PVT analysis with material supplier data, prior mold experience, and/or prototype molding. Communicate uncertainty and establish liability agreements. Goals: accurate shrinkage value, processable range, steel safe machining.",
+      "input_parameters": [
+        {
+          "name": "pvt_analysis_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Calculated shrinkage from PVT Tait model"
+        },
+        {
+          "name": "supplier_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Material supplier data from test mold (2-3mm plaque)"
+        },
+        {
+          "name": "prior_mold_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Measured shrinkage from similar previous molding applications"
+        },
+        {
+          "name": "prototype_shrinkage_pct",
+          "type": "float",
+          "unit": "%",
+          "description": "Measured shrinkage from prototype mold (if available)"
+        },
+        {
+          "name": "wall_thickness_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Actual part wall thickness"
+        },
+        {
+          "name": "tolerance_requirement",
+          "type": "string",
+          "enum": ["tight", "medium", "loose"],
+          "description": "Required dimensional tolerance class"
+        }
+      ],
+      "logic": "Perform PVT analysis as baseline. Obtain material supplier data (test mold shrinkage). Review prior mold designs with similar materials/geometry. Consider prototype molding for tight tolerances. Compare all sources - typical discrepancies indicate uncertainty. Weight most reliable source highest. Communicate potential error with stakeholders. Establish liability agreements if uncertainty high.",
+      "data_sources": {
+        "pvt_analysis": {
+          "accuracy": "Reasonable given valid melt temperatures and pressures",
+          "limitation": "Subject to errors in assumed material properties and processing conditions",
+          "use": "Baseline estimate, verification of other sources"
+        },
+        "material_supplier_data": {
+          "accuracy": "Roughly accurate for exact material of interest",
+          "limitation": "Test mold conditions (2-3mm plaque, mid-range T/P) may differ from application",
+          "caution": "May be based on similar materials, not actual material (less reliable)",
+          "use": "Primary reference when test data available"
+        },
+        "prior_mold_experience": {
+          "accuracy": "Best estimates if very similar geometry and material",
+          "process": "Measure moldings, compare with mold steel dimensions, adjust for molder's preferred conditions",
+          "limitation": "Requires similar flow length, wall thickness, cooling system",
+          "use": "Most reliable when available and applicable"
+        },
+        "prototype_molding": {
+          "accuracy": "Very accurate - similar conditions to production mold",
+          "cost": "Expensive but worthwhile for tight tolerance applications",
+          "benefit": "Characterizes actual shrinkage for specific application",
+          "use": "Strongly recommended for tight tolerances or high uncertainty"
+        },
+        "computer_simulation": {
+          "accuracy": "More advanced physics than manual analysis",
+          "limitation": "Still subject to errors in material properties and processing assumptions",
+          "benefit": "Validates manual analysis, provides nonuniform shrinkage estimates",
+          "use": "Validation and detailed shrinkage distribution prediction"
+        }
+      },
+      "recommendation_goals": {
+        "goal_1": "Provide shrinkage value close to actual material behavior",
+        "goal_2": "Provide mold with processable range to bring part dimensions within specification",
+        "goal_3": "Provide steel safe mold that can be readily altered if necessary"
+      },
+      "uncertainty_management": {
+        "communication": "Share potential error with molder, material supplier, end-user",
+        "liability": "Establish responsibility agreements - some contracts place shrinkage risk on customer",
+        "risk_reduction": "Prototype molding may be necessary when no party willing to accept uncertainty",
+        "documentation": "Document all data sources and rationale for final recommendation"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008"],
+        "source_section": "10.2.6"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Lines 571-593. Emphasizes not using analysis in isolation. Four data sources with pros/cons. Three goals for final recommendation. Uncertainty and liability management."
+    },
+    {
+      "rule_id": "RULE_CH10_010",
+      "category": "tolerance_management",
+      "subcategory": "spi_standards",
+      "name": "Apply SPI Tolerance Guidelines for Dimensional Specifications",
+      "description": "Use SPI (Society of the Plastics Industry) tolerance standards to specify achievable dimensional tolerances. Tight tolerances (±0.1%) require controlled processing and potentially prototype molding. Standard tolerances (±0.4%) achievable with good design and mid-range processing.",
+      "input_parameters": [
+        {
+          "name": "part_dimension_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Critical dimension to be toleranced"
+        },
+        {
+          "name": "required_tolerance_type",
+          "type": "string",
+          "enum": ["tight", "standard", "commercial"],
+          "description": "Required tolerance class from SPI standards"
+        },
+        {
+          "name": "material_type",
+          "type": "string",
+          "enum": ["amorphous", "semicrystalline"],
+          "description": "Polymer type affects tolerance capability"
+        },
+        {
+          "name": "process_control_level",
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Available process monitoring and control"
+        }
+      ],
+      "logic": "Tight tolerance (±0.1%): Requires controlled processing (packing pressure monitoring, temperature control), steel safe design, possible prototype molding. Amorphous materials easier than semicrystalline. Standard tolerance (±0.4%): Achievable with good design practices, mid-range processing, no special measures. Commercial tolerance (>±0.4%): Easily achievable with most materials and processes.",
+      "spi_tolerance_classes": {
+        "tight": {
+          "tolerance_pct": "±0.1",
+          "requirements": "Controlled processing, process monitoring, steel safe design, potentially prototype molding",
+          "material_preference": "Amorphous materials preferred (lower shrinkage, more predictable)",
+          "applications": "Precision assemblies, optical components, tight-fit mechanisms"
+        },
+        "standard": {
+          "tolerance_pct": "±0.4",
+          "requirements": "Good design practices, mid-range processing conditions, uniform part thickness",
+          "material_suitability": "Most materials achievable with proper design",
+          "applications": "General assemblies, functional parts, moderate-fit requirements"
+        },
+        "commercial": {
+          "tolerance_pct": ">±0.4",
+          "requirements": "No special measures needed",
+          "material_suitability": "All materials and processes",
+          "applications": "Non-critical dimensions, aesthetic parts, loose-fit assemblies"
+        }
+      },
+      "constraints": [
+        {
+          "parameter": "tolerance_capability",
+          "condition": "material_type == 'semicrystalline' AND required_tolerance_type == 'tight'",
+          "warning": "Very difficult - semicrystalline materials have high process sensitivity",
+          "recommendation": "Use simulation, prototype molding, steel safe design, and controlled processing"
+        },
+        {
+          "parameter": "tolerance_capability",
+          "condition": "material_type == 'amorphous' AND required_tolerance_type == 'tight'",
+          "feasibility": "Feasible with controlled processing and good design",
+          "recommendation": "Monitor packing pressure, use steel safe design, consider prototype molding"
+        },
+        {
+          "parameter": "part_dimension_tolerance_mm",
+          "formula": "part_dimension_mm * tolerance_pct / 100",
+          "description": "Absolute tolerance in mm from percentage and dimension"
+        }
+      ],
+      "typical_values": {
+        "tight_example_100mm": "100mm dimension → ±0.1% → ±0.1mm tolerance",
+        "standard_example_100mm": "100mm dimension → ±0.4% → ±0.4mm tolerance",
+        "abs_achievable": "±0.4% standard, ±0.1% tight (with controlled processing)",
+        "pp_achievable": "±0.4% standard difficult, ±0.1% tight very difficult (high shrinkage, sensitivity)"
+      },
+      "tolerance_achievement_strategies": {
+        "design": "Uniform wall thickness, balanced feed system, tight cooling pitch, generous fillets",
+        "processing": "Controlled packing pressure (monitoring), stable temperatures, extended packing time",
+        "mold": "Steel safe design, prototype molding for validation, simulation for optimization",
+        "material": "Prefer amorphous for tight tolerances, carefully control semicrystalline processing"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008"],
+        "standards": ["SPI Plastics Engineering Handbook"],
+        "source_section": "10.1 Introduction"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Lines 180-189 reference SPI standards with ±0.1% tight and ±0.4% standard tolerances. Chapter emphasizes controlled processing and steel safe design for tight tolerances."
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 2, "title": "Plastic Part Design", "relevance": "Uniform wall thickness, generous fillets for shrinkage control"},
+      {"chapter": 4, "title": "Feed System Design", "relevance": "Balanced feed system, multiple gates for pressure uniformity"},
+      {"chapter": 5, "title": "Cavity Filling Analysis", "relevance": "Filling pressure input for shrinkage calculations"},
+      {"chapter": 9, "title": "Cooling System Design", "relevance": "Mold temperature uniformity affects warpage"},
+      {"chapter": 11, "title": "Ejection System Design", "relevance": "Shrinkage forces affect ejection requirements"}
+    ],
+    "referenced_tables": [
+      {"table": "Table 10.1", "description": "Design of Experiments shrinkage validation (18 runs)"},
+      {"table": "Table 10.2", "description": "Filler properties (density, CTE, anisotropy)"}
+    ],
+    "referenced_standards": [
+      {"standard": "SPI", "description": "Society of the Plastics Industry tolerance guidelines (±0.1% tight, ±0.4% standard)"}
+    ]
+  },
+  "usage_notes": [
+    "These decision rules provide practical guidance for shrinkage compensation and warpage prevention in mold design",
+    "Rules integrate PVT analysis with empirical design practices from industry experience",
+    "Steel safe design philosophy is recurring theme for managing uncertainty in shrinkage predictions",
+    "Multiple data sources (analysis, supplier, experience, prototypes) should be combined for final recommendations"
+  ]
+}

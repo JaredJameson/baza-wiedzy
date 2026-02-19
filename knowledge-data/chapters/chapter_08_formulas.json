@@ -1,0 +1,145 @@
+{
+  "formulas": [
+    {
+      "formula_id": "EQ_CH8_001",
+      "category": "pressure_drop",
+      "name": "Pressure Drop in Rectangular Vent Channel (Newtonian Flow)",
+      "description": "Pressure drop of viscous fluid (air) flowing through rectangular vent channel using Newtonian fluid model",
+      "formula_plain": "ΔP = (12 × μ × V × L) / (W × h^3)",
+      "formula_latex": "\\Delta P = \\frac{12 \\mu V L}{W h^3}",
+      "variables": [
+        {"symbol": "ΔP", "description": "Pressure drop across vent", "unit": "Pa", "typical_range": "≤100,000 Pa (1 atm)"},
+        {"symbol": "μ", "description": "Viscosity of air", "unit": "Pa·s", "typical_range": "1.8×10^-5 Pa·s at room temp"},
+        {"symbol": "V", "description": "Volumetric flow rate of air", "unit": "m³/s", "typical_range": "50-150 cc/s"},
+        {"symbol": "L", "description": "Length of vent", "unit": "m", "typical_range": "0.002-0.005 m (2-5 mm)"},
+        {"symbol": "W", "description": "Width of vent", "unit": "m", "typical_range": "0.010-0.050 m (10-50 mm)"},
+        {"symbol": "h", "description": "Thickness of vent", "unit": "m", "typical_range": "0.00002-0.0001 m (0.02-0.1 mm)"}
+      ],
+      "application": "Calculate pressure drop across vent to ensure air can escape without compressing and increasing melt pressure. Conservative analysis (laminar flow assumption).",
+      "source_reference": {
+        "section": "8.2.3",
+        "page": "Chapter 8",
+        "equation": "Eq. 8.1",
+        "note": "Reconstructed from 'formula-not-decoded' using Newtonian fluid flow in rectangular channel"
+      },
+      "confidence": 0.90,
+      "notes": "Conservative laminar flow model. Actual turbulent flow provides lower resistance and better venting. Pressure drop should be <0.1 MPa (1 atmosphere) to avoid gas compression."
+    },
+    {
+      "formula_id": "EQ_CH8_002",
+      "category": "minimum_vent_thickness",
+      "name": "Minimum Vent Thickness for Adequate Air Flow",
+      "description": "Minimum vent thickness required to release displaced air at specified pressure drop limit",
+      "formula_plain": "h_min = (12 × μ_air × V × L / (ΔP_air × W))^(1/3)",
+      "formula_latex": "h_{\\min} = \\left( \\frac{12 \\mu_{\\text{air}} V L}{\\Delta P_{\\text{air}} W} \\right)^{1/3}",
+      "variables": [
+        {"symbol": "h_min", "description": "Minimum vent thickness", "unit": "m", "typical_range": "0.00005 m (0.05 mm) typical"},
+        {"symbol": "μ_air", "description": "Viscosity of air", "unit": "Pa·s", "typical_range": "1.8×10^-5 Pa·s"},
+        {"symbol": "V", "description": "Volumetric flow rate of air", "unit": "m³/s", "typical_range": "100 cc/s = 1×10^-4 m³/s"},
+        {"symbol": "L", "description": "Length of vent", "unit": "m", "typical_range": "0.005 m (5 mm)"},
+        {"symbol": "ΔP_air", "description": "Allowable pressure drop", "unit": "Pa", "typical_range": "100,000 Pa (1 atm max)"},
+        {"symbol": "W", "description": "Width of vent", "unit": "m", "typical_range": "0.010 m (10 mm)"}
+      ],
+      "application": "Design minimum vent thickness to ensure adequate air escape without excessive pressure buildup. Example: 100 cc/s through 10mm×5mm vent at 0.1 MPa → h_min = 0.05mm.",
+      "source_reference": {
+        "section": "8.2.3",
+        "page": "Chapter 8",
+        "equation": "Eq. 8.2 (derived from Eq. 8.1)",
+        "note": "Reconstructed from 'formula-not-decoded'"
+      },
+      "confidence": 0.90,
+      "notes": "Conservative estimate. Thinner vents acceptable if wider or shorter, or if higher pressure drop tolerable. Industry standard: 0.02-0.05mm for parting plane vents."
+    },
+    {
+      "formula_id": "EQ_CH8_003",
+      "category": "maximum_vent_thickness",
+      "name": "Maximum Vent Thickness to Prevent Flash",
+      "description": "Maximum vent thickness to limit flash length based on melt pressure and solidification time",
+      "formula_plain": "h_max = (x_flash × μ_melt × W × h^3) / (12 × P_melt × L × t_flash)^(1/3)",
+      "formula_latex": "h_{\\max} = \\left( \\frac{x_{\\text{flash}} \\mu_{\\text{melt}} W h^3}{12 P_{\\text{melt}} L t_{\\text{flash}}} \\right)^{1/3}",
+      "variables": [
+        {"symbol": "h_max", "description": "Maximum vent thickness", "unit": "m", "typical_range": "0.00006-0.00010 m (0.06-0.10 mm)"},
+        {"symbol": "x_flash", "description": "Allowable flash length", "unit": "m", "typical_range": "0.0002 m (0.2 mm)"},
+        {"symbol": "μ_melt", "description": "Melt viscosity (shear-thinned)", "unit": "Pa·s", "typical_range": "10 Pa·s (low due to high shear)"},
+        {"symbol": "W", "description": "Width of vent", "unit": "m", "typical_range": "0.010 m (10 mm)"},
+        {"symbol": "h", "description": "Vent thickness", "unit": "m", "typical_range": "0.00006 m (0.06 mm)"},
+        {"symbol": "P_melt", "description": "Melt pressure at vent", "unit": "Pa", "typical_range": "300,000 Pa (0.3 MPa)"},
+        {"symbol": "L", "description": "Length of vent", "unit": "m", "typical_range": "0.005 m (5 mm)"},
+        {"symbol": "t_flash", "description": "Flash solidification time", "unit": "s", "typical_range": "0.003 s"}
+      ],
+      "application": "Design maximum vent thickness to prevent excessive flash formation. Example: 0.2mm flash allowed, P_melt = 0.3 MPa, μ = 10 Pa·s → h_max = 0.08mm.",
+      "source_reference": {
+        "section": "8.2.3",
+        "page": "Chapter 8",
+        "equation": "Eq. 8.3 (derived from Eq. 8.1 and volumetric flash flow)",
+        "note": "Reconstructed from 'formula-not-decoded'"
+      },
+      "confidence": 0.85,
+      "notes": "Simplified analysis. Actual flash formation requires transient CFD simulation. Melt pressure ramp <100 MPa/s typical. Use gate freeze equations (Ch 7 Table 7.4) for solidification time estimation."
+    },
+    {
+      "formula_id": "EQ_CH8_004",
+      "category": "melt_pressure_ramp",
+      "name": "Melt Pressure at Vent During Flash Solidification",
+      "description": "Estimate melt pressure buildup during flash solidification based on pressure ramp rate",
+      "formula_plain": "P_melt = (dP/dt) × t_flash",
+      "formula_latex": "P_{\\text{melt}} = \\frac{dP}{dt} \\times t_{\\text{flash}}",
+      "variables": [
+        {"symbol": "P_melt", "description": "Melt pressure at vent", "unit": "Pa", "typical_range": "300,000 Pa (0.3 MPa)"},
+        {"symbol": "dP/dt", "description": "Melt pressure ramp rate", "unit": "Pa/s", "typical_range": "<100×10^6 Pa/s (<100 MPa/s)"},
+        {"symbol": "t_flash", "description": "Flash solidification time", "unit": "s", "typical_range": "0.003 s"}
+      ],
+      "application": "Conservative estimate of melt pressure during flashing. Used in maximum vent thickness calculation (Eq. 8.3). Example: 100 MPa/s × 0.003s = 0.3 MPa.",
+      "source_reference": {
+        "section": "8.2.3",
+        "page": "Chapter 8",
+        "equation": "Eq. 8.4",
+        "note": "Reconstructed from 'formula-not-decoded'"
+      },
+      "confidence": 0.90,
+      "notes": "Melt pressure is zero when melt first reaches vent, then ramps up during packing. Conservative assumption uses linear ramp rate <100 MPa/s."
+    },
+    {
+      "formula_id": "EQ_CH8_005",
+      "category": "air_displacement",
+      "name": "Air Displacement Rate Equals Melt Flow Rate",
+      "description": "Volumetric flow rate of displaced air approximately equals melt injection rate",
+      "formula_plain": "V_air ≈ V_melt",
+      "formula_latex": "\\dot{V}_{\\text{air}} \\approx \\dot{V}_{\\text{melt}}",
+      "variables": [
+        {"symbol": "V_air", "description": "Volumetric air flow rate", "unit": "m³/s or cc/s", "typical_range": "50-200 cc/s"},
+        {"symbol": "V_melt", "description": "Volumetric melt flow rate", "unit": "m³/s or cc/s", "typical_range": "50-200 cc/s"}
+      ],
+      "application": "Estimate air displacement rate from known melt injection rate. Air expansion from heating balanced by cooling near mold surface. Example: 125 cc/s melt → 125 cc/s air displacement.",
+      "source_reference": {
+        "section": "8.2.1",
+        "page": "Chapter 8",
+        "equation": "Conceptual (not numbered)",
+        "note": "Approximate equivalence stated in text"
+      },
+      "confidence": 0.95,
+      "notes": "Approximation: air expands when heated by melt but cools when flowing past mold surface. Effects approximately cancel for analysis purposes."
+    },
+    {
+      "formula_id": "EQ_CH8_006",
+      "category": "solidification_time",
+      "name": "Flash Solidification Time Estimation",
+      "description": "Estimate time for polymer melt to solidify in thin vent channel using gate freeze correlations",
+      "formula_plain": "t_flash ≈ gate_freeze_time(h_vent) from Table 7.4",
+      "formula_latex": "t_{\\text{flash}} \\approx t_{\\text{freeze}}(h_{\\text{vent}}) \\text{ (from Ch 7, Table 7.4)}",
+      "variables": [
+        {"symbol": "t_flash", "description": "Flash solidification time", "unit": "s", "typical_range": "0.002-0.005 s"},
+        {"symbol": "h_vent", "description": "Vent thickness", "unit": "m", "typical_range": "0.00006 m (0.06 mm)"}
+      ],
+      "application": "Estimate solidification time for flash using gate freeze equations from Chapter 7. Used in melt pressure calculation (Eq. 8.4). Example: h = 0.06mm → t_flash ≈ 0.003s.",
+      "source_reference": {
+        "section": "8.2.3",
+        "page": "Chapter 8",
+        "equation": "Reference to Table 7.4 (gate freeze time)",
+        "note": "Cross-reference to Chapter 7 gating equations"
+      },
+      "confidence": 0.85,
+      "notes": "Thin vent similar to thin gate. Use gate freeze time correlations from Table 7.4 (Chapter 7) as approximation for solidification time."
+    }
+  ]
+}

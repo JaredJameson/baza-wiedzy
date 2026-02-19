@@ -1,0 +1,747 @@
+{
+  "schema_version": "1.0",
+  "chapter": "Chapter 3",
+  "chapter_title": "Mold Cost Estimation",
+  "decision_rules": [
+    {
+      "rule_id": "RULE_CH3_001",
+      "category": "cost_optimization",
+      "subcategory": "feed_system_selection",
+      "name": "Choose Cold Runner vs Hot Runner Based on Production Volume and Material Waste",
+      "description": "Cold runner molds have lower initial cost but higher material waste. Hot runners have higher initial cost but lower material waste and shorter cycle times. Decision depends on production volume breakeven analysis.",
+      "input_parameters": [
+        {
+          "name": "production_quantity",
+          "type": "integer",
+          "unit": "parts",
+          "description": "Total number of parts to be molded over mold lifetime"
+        },
+        {
+          "name": "part_weight",
+          "type": "float",
+          "unit": "g",
+          "description": "Weight of individual molded part"
+        },
+        {
+          "name": "material_cost_per_kg",
+          "type": "float",
+          "unit": "$/kg",
+          "description": "Cost of polymer material per kilogram"
+        },
+        {
+          "name": "hot_runner_additional_cost",
+          "type": "float",
+          "unit": "$",
+          "description": "Additional mold cost for hot runner system"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "recommended_feed_system",
+          "type": "string",
+          "values": ["cold_runner", "cold_runner_with_regrind", "hot_runner"],
+          "description": "Most cost-effective feed system choice"
+        },
+        {
+          "name": "breakeven_quantity",
+          "type": "integer",
+          "unit": "parts",
+          "description": "Production quantity where hot runner breaks even with cold runner"
+        }
+      ],
+      "logic": "Calculate total cost = mold_cost + (material_waste_factor × production_qty × part_weight × material_cost). Cold runner: waste_factor=1.25 (or 1.08 with regrind). Hot runner: waste_factor=1.02-1.05 depending on run length. Hot runner is cost-effective when production_qty > breakeven_quantity.",
+      "constraints": [
+        {
+          "parameter": "production_quantity",
+          "operator": "<",
+          "value": "50000",
+          "recommendation": "cold_runner",
+          "description": "Low production volumes favor cold runner despite material waste"
+        },
+        {
+          "parameter": "production_quantity",
+          "operator": ">",
+          "value": "100000",
+          "recommendation": "hot_runner",
+          "description": "High production volumes favor hot runner through material savings and cycle time reduction"
+        },
+        {
+          "parameter": "part_weight",
+          "operator": ">",
+          "value": "100",
+          "unit": "g",
+          "recommendation": "hot_runner",
+          "description": "Heavy parts generate more material waste, favoring hot runner"
+        }
+      ],
+      "typical_values": {
+        "cold_runner_feed_waste": "1.25× part weight (1.08× with regrind)",
+        "hot_runner_feed_waste_short_runs": "1.05× part weight",
+        "hot_runner_feed_waste_long_runs": "1.02× part weight",
+        "hot_runner_cost_premium": "$15,000 - $75,000 (depends on cavities)",
+        "breakeven_quantity_typical": "50,000 - 200,000 parts"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 3.2.2, Table 3.3, Section 3.4 breakeven analysis"
+    },
+    {
+      "rule_id": "RULE_CH3_002",
+      "category": "cost_optimization",
+      "subcategory": "mold_material_selection",
+      "name": "Select Mold Material Based on Production Volume, Resin Abrasiveness, and Budget",
+      "description": "Mold material affects initial cost, maintenance requirements, and mold longevity. Softer materials (aluminum, P20) are cheaper but require more maintenance. Harder materials (H13, D2) cost more initially but have lower maintenance costs for high-volume production.",
+      "input_parameters": [
+        {
+          "name": "production_quantity",
+          "type": "integer",
+          "unit": "parts"
+        },
+        {
+          "name": "resin_type",
+          "type": "string",
+          "values": ["unfilled_low_viscosity", "high_viscosity_or_particulate", "fiber_filled"],
+          "description": "Resin abrasiveness category"
+        },
+        {
+          "name": "mold_budget",
+          "type": "float",
+          "unit": "$",
+          "description": "Total budget available for mold purchase"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "recommended_mold_base_material",
+          "type": "string",
+          "values": ["Aluminum (Alcoa QC10)", "DME #1 (SAE 1030)", "DME #2 (AISI 4130)", "DME #3 (AISI P20)", "DME #7 (AISI 400)"]
+        },
+        {
+          "name": "recommended_cavity_material",
+          "type": "string",
+          "values": ["Aluminum", "P20 (pre-hardened)", "H13 (hardened tool steel)", "D2 (wear-resistant tool steel)"]
+        },
+        {
+          "name": "estimated_maintenance_factor",
+          "type": "float",
+          "unit": "× per million cycles",
+          "description": "Maintenance cost multiplier"
+        }
+      ],
+      "logic": "For low production (<100k parts) and prototypes, use soft materials (aluminum, P20) for lower initial cost. For high production (>500k parts) with abrasive resins, use hardened tool steels (H13, D2) to minimize maintenance. Maintenance factor from Table 3.2: Aluminum with fiber-filled = 64×/million cycles, H13 with unfilled = 1×/million cycles.",
+      "constraints": [
+        {
+          "parameter": "production_quantity",
+          "operator": "<",
+          "value": "50000",
+          "recommendation": "Aluminum or P20",
+          "description": "Low volume favors lower initial cost materials"
+        },
+        {
+          "parameter": "production_quantity",
+          "operator": ">",
+          "value": "500000",
+          "recommendation": "H13 or D2 tool steel",
+          "description": "High volume requires durable materials to minimize maintenance"
+        },
+        {
+          "parameter": "resin_type",
+          "operator": "=",
+          "value": "fiber_filled",
+          "recommendation": "H13 or D2 minimum",
+          "description": "Fiber-filled resins are extremely abrasive and require hardened steels"
+        }
+      ],
+      "typical_values": {
+        "aluminum_cost": "$10.80/kg (QC10)",
+        "p20_cost": "$8.08/kg (DME #3)",
+        "d2_cost": "$21.40/kg",
+        "h13_cost": "$15-20/kg (estimated)",
+        "maintenance_aluminum_unfilled": "4× per million cycles",
+        "maintenance_aluminum_fiber_filled": "64× per million cycles",
+        "maintenance_h13_unfilled": "1× per million cycles",
+        "maintenance_h13_fiber_filled": "4× per million cycles"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 3.2.1, Table 3.2 (maintenance), Table 3.7 (material costs)"
+    },
+    {
+      "rule_id": "RULE_CH3_003",
+      "category": "cost_optimization",
+      "subcategory": "cavity_count_selection",
+      "name": "Determine Optimal Number of Cavities to Balance Mold Cost and Per-Part Processing Cost",
+      "description": "More cavities reduce per-part processing cost (cycle time amortized across more parts) but increase mold cost. Optimal number depends on production volume, machine capacity, and part complexity. Learning curve discount applies to multi-cavity molds.",
+      "input_parameters": [
+        {
+          "name": "production_quantity",
+          "type": "integer",
+          "unit": "parts"
+        },
+        {
+          "name": "cycle_time_single_cavity",
+          "type": "float",
+          "unit": "seconds"
+        },
+        {
+          "name": "single_cavity_mold_cost",
+          "type": "float",
+          "unit": "$"
+        },
+        {
+          "name": "machine_clamp_capacity",
+          "type": "float",
+          "unit": "metric tons"
+        },
+        {
+          "name": "machine_hourly_rate",
+          "type": "float",
+          "unit": "$/hour"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "optimal_cavity_count",
+          "type": "integer",
+          "values": [1, 2, 4, 8, 16, 32],
+          "description": "Most cost-effective number of cavities"
+        },
+        {
+          "name": "cost_per_part",
+          "type": "float",
+          "unit": "$"
+        }
+      ],
+      "logic": "Multi-cavity molds reduce processing cost per part: C_processing = (machine_rate × cycle_time) / (n_cavities × efficiency). Mold cost increases with cavities but with discount factor (Table 3.10): 1 cav=1.00×, 2=0.95×, 4=0.85×, 8=0.75×, 16+=0.70×. Total cost = C_mold_per_part + C_material + C_processing. Optimal n_cavities minimizes total cost.",
+      "constraints": [
+        {
+          "parameter": "production_quantity",
+          "operator": "<",
+          "value": "10000",
+          "recommendation": "1 cavity",
+          "description": "Low volume doesn't justify multi-cavity mold cost"
+        },
+        {
+          "parameter": "production_quantity",
+          "operator": ">",
+          "value": "100000",
+          "recommendation": "4-8 cavities",
+          "description": "High volume benefits from processing cost reduction"
+        },
+        {
+          "parameter": "production_quantity",
+          "operator": ">",
+          "value": "1000000",
+          "recommendation": "8-32 cavities",
+          "description": "Very high volume justifies maximum cavities within machine capacity"
+        },
+        {
+          "parameter": "part_complexity",
+          "operator": "=",
+          "value": "high",
+          "recommendation": "fewer_cavities",
+          "description": "Complex parts are harder to balance in multi-cavity molds"
+        }
+      ],
+      "typical_values": {
+        "discount_factor_1_cavity": "1.00",
+        "discount_factor_2_cavities": "0.95",
+        "discount_factor_4_cavities": "0.85",
+        "discount_factor_8_cavities": "0.75",
+        "discount_factor_16plus_cavities": "0.70",
+        "processing_cost_reduction": "~50% per doubling of cavities (before discount)"
+      },
+      "confidence": 0.90,
+      "source_reference": "Section 3.3.2, Table 3.10 (discount factors)"
+    },
+    {
+      "rule_id": "RULE_CH3_004",
+      "category": "cost_optimization",
+      "subcategory": "automation_level_selection",
+      "name": "Choose Automation Level Based on Production Volume, Labor Cost, and Cycle Time Sensitivity",
+      "description": "Higher automation reduces cycle time efficiency factor and labor costs but increases machine hourly rate. Fully automatic systems with robots are cost-effective for high-volume production. Manual or semi-automatic systems suit low-volume or complex parts.",
+      "input_parameters": [
+        {
+          "name": "production_quantity",
+          "type": "integer",
+          "unit": "parts"
+        },
+        {
+          "name": "cycle_time_base",
+          "type": "float",
+          "unit": "seconds"
+        },
+        {
+          "name": "labor_hourly_rate",
+          "type": "float",
+          "unit": "$/hour"
+        },
+        {
+          "name": "robot_cost_premium",
+          "type": "float",
+          "unit": "$/hour",
+          "description": "Additional machine rate for robot and conveyor (~$3-5/hr)"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "recommended_automation_level",
+          "type": "string",
+          "values": ["manual", "semiautomatic_with_robot", "fully_automatic"]
+        },
+        {
+          "name": "cycle_efficiency_factor",
+          "type": "float",
+          "description": "Multiplier applied to base cycle time"
+        }
+      ],
+      "logic": "Cycle efficiency factor (Table 3.4): Manual=2.25-2.0×, Semi-auto with robot=1.5-1.25×, Fully automatic=1.25-1.0× (hot runner best). Effective_cycle = base_cycle × efficiency_factor. Total_processing_cost = machine_rate × effective_cycle / n_cavities. Higher automation reduces effective cycle time but increases machine_rate slightly (+$0.05/hr for robot).",
+      "constraints": [
+        {
+          "parameter": "production_quantity",
+          "operator": "<",
+          "value": "50000",
+          "recommendation": "manual or semiautomatic",
+          "description": "Low volume doesn't justify automation investment"
+        },
+        {
+          "parameter": "production_quantity",
+          "operator": ">",
+          "value": "100000",
+          "recommendation": "fully_automatic",
+          "description": "High volume benefits from reduced cycle times with automation"
+        },
+        {
+          "parameter": "part_complexity",
+          "operator": "=",
+          "value": "requires_assembly",
+          "recommendation": "dedicated_operator",
+          "description": "Complex parts may need operator for assembly or inspection (+$0.3/hr machine factor)"
+        }
+      ],
+      "typical_values": {
+        "manual_cold_runner": "2.25× efficiency factor",
+        "manual_hot_runner": "2.0× efficiency factor",
+        "semiauto_robot_cold": "1.5× efficiency factor",
+        "semiauto_robot_hot": "1.25× efficiency factor",
+        "fully_automatic_cold": "1.25× efficiency factor",
+        "fully_automatic_hot": "1.0× efficiency factor",
+        "robot_machine_rate_addition": "+$0.05/hr (Table 3.5)"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 3.2.3, Table 3.4 (cycle efficiency), Table 3.5 (machine capability factors)"
+    },
+    {
+      "rule_id": "RULE_CH3_005",
+      "category": "cost_optimization",
+      "subcategory": "machine_selection",
+      "name": "Select Molding Machine Based on Clamp Tonnage Requirements and Technology Level",
+      "description": "Machine hourly rate increases with clamp tonnage and technology level. Modern electric machines have higher hourly rates (+10%) but provide better precision and energy efficiency. Specialized features (gas assist, multi-shot) add to hourly rate.",
+      "input_parameters": [
+        {
+          "name": "part_projected_area",
+          "type": "float",
+          "unit": "cm²",
+          "description": "Projected area of all cavities plus runner"
+        },
+        {
+          "name": "estimated_cavity_pressure",
+          "type": "float",
+          "unit": "MPa",
+          "default": 80,
+          "description": "Average melt pressure in cavity (conservative estimate)"
+        },
+        {
+          "name": "required_machine_features",
+          "type": "array",
+          "values": ["standard", "hot_runner_control", "gas_assist", "two_shot", "three_shot"],
+          "description": "Special machine capabilities required"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "required_clamp_tonnage",
+          "type": "float",
+          "unit": "metric tons"
+        },
+        {
+          "name": "machine_hourly_rate",
+          "type": "float",
+          "unit": "$/hour"
+        },
+        {
+          "name": "machine_technology_factor",
+          "type": "float",
+          "description": "Composite factor from Table 3.5"
+        }
+      ],
+      "logic": "Clamp_tonnage = (cavity_pressure × projected_area) / 10 MPa/mTon. Conservative: assume 80 MPa cavity pressure. Machine_rate = 16.89 + 8.69 × ln(clamp_tonnage) × machine_factor. Machine_factor: Old hydraulic=0.8, Standard=1.0, Modern electric=1.1, then add: robot=+0.05, hot_runner_control=+0.05, gas_assist=+0.1, two_shot=+0.6, three_shot=+0.9, operator=+0.3, molder_profit=+0.1.",
+      "constraints": [
+        {
+          "parameter": "clamp_tonnage",
+          "operator": "<",
+          "value": "50",
+          "unit": "mTon",
+          "recommendation": "Small machine (20-50 mTon), rate ~$25-35/hr"
+        },
+        {
+          "parameter": "clamp_tonnage",
+          "operator": ">",
+          "value": "500",
+          "unit": "mTon",
+          "recommendation": "Large machine (>500 mTon), rate >$80/hr"
+        },
+        {
+          "parameter": "precision_requirements",
+          "operator": "=",
+          "value": "high",
+          "recommendation": "Modern electric machine (+10% rate)",
+          "description": "Tight tolerances benefit from electric machine precision"
+        }
+      ],
+      "typical_values": {
+        "clamp_tonnage_estimate": "~3 tons per inch² projected area (conservative 80 MPa pressure)",
+        "old_hydraulic_factor": "0.8",
+        "standard_hydraulic_factor": "1.0",
+        "modern_electric_factor": "1.1",
+        "machine_rate_100_mTon_standard": "~$55/hr",
+        "machine_rate_500_mTon_standard": "~$85/hr"
+      },
+      "confidence": 0.90,
+      "source_reference": "Section 3.2.3, Equation 3.6, Table 3.5"
+    },
+    {
+      "rule_id": "RULE_CH3_006",
+      "category": "cost_optimization",
+      "subcategory": "surface_finish_selection",
+      "name": "Choose Surface Finish Level Based on Aesthetic Requirements and Cost Budget",
+      "description": "Higher SPI surface finish levels (A-1 mirror to D-3 sand-blasted) dramatically increase mold cost due to successive finishing methods. Each level requires all lower-level finishing steps plus additional polishing. Balance aesthetic requirements against cost escalation.",
+      "input_parameters": [
+        {
+          "name": "aesthetic_requirements",
+          "type": "string",
+          "values": ["mirror_finish", "high_gloss", "semi_gloss", "matte", "textured"],
+          "description": "Visual appearance requirements"
+        },
+        {
+          "name": "part_surface_area",
+          "type": "float",
+          "unit": "m²",
+          "description": "Total surface area requiring finishing"
+        },
+        {
+          "name": "finishing_labor_rate",
+          "type": "float",
+          "unit": "$/hour",
+          "default": 45,
+          "description": "Hourly rate for polishing labor"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "recommended_spi_finish",
+          "type": "string",
+          "values": ["A-1", "A-3", "B-3", "C-3", "D-2", "D-3"]
+        },
+        {
+          "name": "estimated_finishing_cost",
+          "type": "float",
+          "unit": "$"
+        },
+        {
+          "name": "finishing_time",
+          "type": "float",
+          "unit": "hours"
+        }
+      ],
+      "logic": "Finishing cost = finishing_rate × finishing_time. Finishing_time = surface_area / finishing_rate_per_level (Table 3.11). SPI levels: A-1 (mirror, ~1 µm, 0.1 m²/h), A-3 (~2 µm, 0.3 m²/h), B-3 (~6 µm, 1.0 m²/h), C-3 (~12 µm, 2.0 m²/h), D-2 (~30 µm), D-3 (~160 µm). Each higher level requires ALL previous finishing steps, causing exponential cost increase.",
+      "constraints": [
+        {
+          "parameter": "aesthetic_requirements",
+          "operator": "=",
+          "value": "mirror_finish",
+          "recommendation": "SPI A-1",
+          "description": "Mirror finish for optical applications, highest cost (~0.1 m²/h finishing rate)"
+        },
+        {
+          "parameter": "aesthetic_requirements",
+          "operator": "=",
+          "value": "high_gloss",
+          "recommendation": "SPI A-3 or B-3",
+          "description": "High gloss for consumer electronics, moderate cost"
+        },
+        {
+          "parameter": "aesthetic_requirements",
+          "operator": "=",
+          "value": "textured",
+          "recommendation": "SPI C or D base + chemical/laser texturing",
+          "description": "Textured surfaces hide defects, require base finish before texturing"
+        },
+        {
+          "parameter": "visible_defects_acceptable",
+          "operator": "=",
+          "value": "yes",
+          "recommendation": "SPI C-3 or D-2",
+          "description": "Lower finish acceptable for non-aesthetic surfaces"
+        }
+      ],
+      "typical_values": {
+        "spi_a1_finishing_rate": "0.1 m²/hour (~1 µm microfinish)",
+        "spi_a3_finishing_rate": "0.3 m²/hour (~2 µm)",
+        "spi_b3_finishing_rate": "1.0 m²/hour (~6 µm)",
+        "spi_c3_finishing_rate": "2.0 m²/hour (~12 µm)",
+        "spi_d2_finishing_rate": "~5 m²/hour (~30 µm)",
+        "typical_labor_rate": "$45/hour",
+        "cost_multiplier_a1_vs_c3": "~20× (exponential with finish level)"
+      },
+      "confidence": 0.90,
+      "source_reference": "Section 2.3.5 (Chapter 2), Section 3.3.2.3, Table 3.11"
+    },
+    {
+      "rule_id": "RULE_CH3_007",
+      "category": "cost_optimization",
+      "subcategory": "customization_selection",
+      "name": "Select Mold Customizations Based on Part Requirements and Cost-Benefit Analysis",
+      "description": "Mold customizations (feed system, cooling, ejection, structural complexity) add significant cost but enable specific part features or improve productivity. Each customization has coefficient multiplier for cavity and mold costs. Balance functionality requirements against cost escalation.",
+      "input_parameters": [
+        {
+          "name": "part_requirements",
+          "type": "array",
+          "values": [
+            "complex_cooling",
+            "conformal_cooling",
+            "hot_runner_thermal",
+            "hot_runner_valve",
+            "side_actions",
+            "core_pulls",
+            "lifters",
+            "stripper_plates",
+            "gas_assist",
+            "insert_molding",
+            "two_shot"
+          ],
+          "description": "Required mold features and technologies"
+        },
+        {
+          "name": "base_cavity_cost",
+          "type": "float",
+          "unit": "$"
+        },
+        {
+          "name": "base_mold_cost",
+          "type": "float",
+          "unit": "$"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "total_customization_cost",
+          "type": "float",
+          "unit": "$"
+        },
+        {
+          "name": "customization_breakdown",
+          "type": "object",
+          "description": "Cost contribution by customization type"
+        }
+      ],
+      "logic": "Customization_cost = Σ(cavity_coefficient × cavity_cost + mold_coefficient × mold_cost) for each feature. Tables 3.12-3.16 provide coefficients. Feed system: cold_2plate=0.1×, hot_thermal=0.4-0.6×, hot_valve=0.6-1.0×. Cooling: straight=0.1×, complex=0.3×, conformal=0.5-1.0×. Ejection: pins=0.1×, lifters=0.3×, stripper=0.4×. Structural: planar_parting=0.1×, contoured=0.3-0.5×.",
+      "constraints": [
+        {
+          "parameter": "undercuts_present",
+          "operator": "=",
+          "value": "external",
+          "recommendation": "slides or lifters (+0.2-0.3× cavity cost)",
+          "description": "External undercuts require side actions"
+        },
+        {
+          "parameter": "undercuts_present",
+          "operator": "=",
+          "value": "internal_threads",
+          "recommendation": "unscrewing mechanism or collapsible core (+0.5-1.0× cavity cost)",
+          "description": "Internal threads require complex actuation"
+        },
+        {
+          "parameter": "tight_tolerances",
+          "operator": "=",
+          "value": "yes",
+          "recommendation": "contoured parting surface (+0.3-0.5× structural cost)",
+          "description": "Tight tolerances may require complex parting geometry"
+        },
+        {
+          "parameter": "cooling_time_critical",
+          "operator": "=",
+          "value": "yes",
+          "recommendation": "conformal cooling (+0.5-1.0× cooling cost)",
+          "description": "Uniform cooling reduces warpage and cycle time but adds significant cost"
+        }
+      ],
+      "typical_values": {
+        "feed_cold_runner_2plate": "0.10× cavity + 0.10× mold",
+        "feed_hot_runner_thermal": "0.40× cavity + 0.60× mold",
+        "feed_hot_runner_valve": "0.60× cavity + 1.00× mold",
+        "cooling_straight_lines": "0.10× cavity + 0.10× mold",
+        "cooling_complex": "0.20× cavity + 0.30× mold",
+        "cooling_conformal": "0.50× cavity + 1.00× mold",
+        "ejection_round_pins": "0.05× cavity + 0.10× mold",
+        "ejection_lifters": "0.20× cavity + 0.30× mold",
+        "ejection_stripper_plate": "0.30× cavity + 0.40× mold",
+        "structural_planar_parting": "0.05× cavity + 0.10× mold",
+        "structural_contoured_parting": "0.30× cavity + 0.50× mold"
+      },
+      "confidence": 0.90,
+      "source_reference": "Section 3.3.3, Equation 3.25, Tables 3.12-3.16"
+    },
+    {
+      "rule_id": "RULE_CH3_008",
+      "category": "cost_optimization",
+      "subcategory": "yield_and_quality",
+      "name": "Estimate Yield Factor Based on Quality Requirements and Production Maturity",
+      "description": "Yield (fraction of acceptable parts) affects effective per-part cost. New molds and high-quality requirements have lower yields (90-95%). Mature production with low-quality requirements achieves 99%+ yields. Defect costs scale inversely with yield.",
+      "input_parameters": [
+        {
+          "name": "total_molding_cycles",
+          "type": "integer",
+          "unit": "cycles",
+          "description": "Cumulative cycles run on this mold"
+        },
+        {
+          "name": "quality_requirements",
+          "type": "string",
+          "values": ["low", "medium", "high"],
+          "description": "Stringency of aesthetic, dimensional, and functional specs"
+        },
+        {
+          "name": "part_complexity",
+          "type": "string",
+          "values": ["simple", "moderate", "complex"],
+          "description": "Geometric complexity and feature count"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "estimated_yield",
+          "type": "float",
+          "unit": "fraction",
+          "description": "Expected fraction of acceptable parts"
+        },
+        {
+          "name": "effective_cost_multiplier",
+          "type": "float",
+          "description": "1/yield factor to apply to per-part costs"
+        }
+      ],
+      "logic": "Yield estimates from Table 3.6: At ~10k cycles: low_quality=95%, high_quality=90%. At ~100k cycles: low_quality=98%, high_quality=95%. At ~1M cycles: low_quality=99%, high_quality=98%. Effective_cost = nominal_cost / yield. Complex parts and tight tolerances reduce yield by 2-5%.",
+      "constraints": [
+        {
+          "parameter": "total_molding_cycles",
+          "operator": "<",
+          "value": "10000",
+          "yield_estimate": "0.90-0.95",
+          "description": "New molds have higher defect rates during qualification"
+        },
+        {
+          "parameter": "total_molding_cycles",
+          "operator": ">",
+          "value": "1000000",
+          "yield_estimate": "0.98-0.99",
+          "description": "Mature production achieves high yields with process optimization"
+        },
+        {
+          "parameter": "quality_requirements",
+          "operator": "=",
+          "value": "high",
+          "yield_reduction": "-3 to -5%",
+          "description": "Tight specs increase reject rate"
+        },
+        {
+          "parameter": "part_complexity",
+          "operator": "=",
+          "value": "complex",
+          "yield_reduction": "-2 to -3%",
+          "description": "Complex geometry increases defect probability"
+        }
+      ],
+      "typical_values": {
+        "startup_low_quality": "0.95 (95% yield)",
+        "startup_high_quality": "0.90 (90% yield)",
+        "mature_low_quality": "0.99 (99% yield)",
+        "mature_high_quality": "0.98 (98% yield)",
+        "cost_multiplier_90pct_yield": "1.11× (10% defects)",
+        "cost_multiplier_95pct_yield": "1.05× (5% defects)",
+        "cost_multiplier_99pct_yield": "1.01× (1% defects)"
+      },
+      "confidence": 0.85,
+      "source_reference": "Section 3.2.4, Table 3.6"
+    }
+  ],
+  "cross_references": {
+    "chapter_2": "Part design guidelines affect mold complexity and cost",
+    "chapter_4": "Mold layout design determines cavity arrangement and structural requirements",
+    "chapter_6": "Feed system design details for cold vs hot runner",
+    "chapter_9": "Cooling system design affects cycle time and customization costs",
+    "chapter_11": "Ejection system design impacts customization costs",
+    "chapter_12": "Structural system design for complex parting surfaces",
+    "appendix_a": "Material properties (density, cost) for material cost estimation",
+    "appendix_b": "Mold steel properties and costs for mold material selection",
+    "appendix_d": "Labor rates for machining, finishing, and assembly"
+  },
+  "economic_principles": {
+    "economies_of_scale": "Higher production volumes amortize fixed mold costs across more parts, reducing per-part cost",
+    "learning_curve_effect": "Multi-cavity molds benefit from manufacturing learning curve (Table 3.10 discount factors)",
+    "breakeven_analysis": "Hot runner vs cold runner decision based on production quantity where total costs are equal",
+    "opportunity_cost": "Capital invested in higher-cost mold (hot runner, hardened steel) vs alternative investments",
+    "total_cost_of_ownership": "Initial mold cost + lifetime maintenance + material waste + processing costs",
+    "pareto_principle": "80% of mold cost comes from 20% of components (cavity inserts, hot runner, complex features)"
+  },
+  "case_study": {
+    "name": "Laptop Bezel Example",
+    "description": "Complete cost estimation walkthrough",
+    "part_specs": {
+      "material": "ABS",
+      "dimensions": "240×160×10 mm",
+      "wall_thickness": "1.5 mm",
+      "surface_area": "45,700 mm²",
+      "volume": "27,500 mm³",
+      "weight": "28.7 g"
+    },
+    "design_options": {
+      "option_1_hot_runner_1_cavity": {
+        "mold_cost": "$75,850",
+        "part_cost_material": "$0.021",
+        "part_cost_processing": "$0.069",
+        "part_cost_total": "$0.382/part (1M qty)",
+        "breakeven_analysis": "Favored for production >125k parts"
+      },
+      "option_2_cold_runner_2_cavity": {
+        "mold_cost": "$58,600",
+        "part_cost_material": "$0.536",
+        "part_cost_processing": "$0.370",
+        "part_cost_total": "$0.965/part (1M qty)",
+        "trade_offs": "Lower initial cost, higher per-part costs"
+      }
+    },
+    "key_findings": {
+      "mold_cost_dominance_low_volume": "At 10k parts, mold cost = $7.59/part vs $0.90 material+processing",
+      "material_savings_hot_runner": "Material cost reduced from $0.536 to $0.021 (96% reduction)",
+      "processing_savings_hot_runner": "Processing cost reduced from $0.370 to $0.069 (81% reduction)",
+      "breakeven_quantity": "~125,000 parts where hot runner total cost equals cold runner total cost"
+    }
+  },
+  "extraction_metadata": {
+    "extraction_date": "2025-12-03",
+    "source_chunk": "chunk_002",
+    "source_lines": "217-1072",
+    "total_decision_rules": 8,
+    "rule_categories": {
+      "feed_system_selection": 1,
+      "mold_material_selection": 1,
+      "cavity_count_selection": 1,
+      "automation_level_selection": 1,
+      "machine_selection": 1,
+      "surface_finish_selection": 1,
+      "customization_selection": 1,
+      "yield_and_quality": 1
+    },
+    "confidence_average": 0.915,
+    "notes": "All rules are strategic economic decision-making guidelines based on cost-benefit analysis. Many rules interact (e.g., hot runner + automation + multi-cavity for high-volume production)."
+  }
+}

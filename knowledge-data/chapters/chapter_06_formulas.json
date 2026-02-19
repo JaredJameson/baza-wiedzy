@@ -1,0 +1,760 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 6",
+  "chapter_title": "Feed System Design",
+  "extraction_date": "2025-12-02",
+  "formulas": [
+    {
+      "formula_id": "EQ_CH6_001",
+      "equation_ref": "Eq. 6.1",
+      "category": "deprecated_design_guideline",
+      "name": "Constant Velocity Runner Sizing (NOT RECOMMENDED)",
+      "description": "Historical guideline to maintain constant linear velocity through branched runner system - DEPRECATED due to inferior performance",
+
+      "formula_latex": "D_{downstream} = \\frac{D_{upstream}}{\\sqrt{n_{downstream}}}",
+
+      "variables": [
+        {"symbol": "D_downstream", "description": "Diameter of downstream runner segment", "unit": "mm"},
+        {"symbol": "D_upstream", "description": "Diameter of upstream runner segment", "unit": "mm"},
+        {"symbol": "n_downstream", "description": "Number of downstream branches", "unit": "dimensionless"}
+      ],
+
+      "derivation": "Based on preserving linear melt velocity: V = Q/A. For constant V and branching flow, Q_downstream = Q_upstream / n → A_downstream = A_upstream / n → D_downstream² = D_upstream² / n",
+
+      "example": {
+        "description": "Sprue base diameter 6mm branching into 2 primary runners",
+        "inputs": {
+          "D_upstream_mm": 6,
+          "n_downstream": 2
+        },
+        "calculation": "D_downstream = 6 / √2 = 4.24 mm",
+        "notes": "Simple but INFERIOR design - results in excessive pressure drop and material consumption"
+      },
+
+      "source": {
+        "page": "~185",
+        "section": "6.4",
+        "equation_ref": "Eq. 6.1",
+        "lines": "chunk_004: 378-382"
+      },
+
+      "notes": [
+        "DEPRECATED - DO NOT USE for actual feed system design",
+        "Historical guideline based on intuitive but incorrect assumption",
+        "Results in inferior designs compared to constraint-based optimization (Eq. 6.8-6.9)",
+        "Excessive pressure drop and material consumption",
+        "Included for historical context and to warn against use"
+      ],
+
+      "confidence": "high",
+      "tags": ["deprecated", "historical", "not_recommended"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_002",
+      "equation_ref": "Eq. 6.2",
+      "category": "flow_regime_verification",
+      "name": "Reynolds Number",
+      "description": "Verification that feed system flow is laminar (Re < 2300) to justify use of laminar flow equations",
+
+      "formula_latex": "Re = \\frac{\\rho \\cdot Q}{\\pi \\cdot \\mu_{melt} \\cdot D}",
+
+      "variables": [
+        {"symbol": "Re", "description": "Reynolds number", "unit": "dimensionless"},
+        {"symbol": "ρ", "description": "Melt density", "unit": "kg/m³", "typical_value": "1000"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s", "typical_value": "50×10⁻⁶"},
+        {"symbol": "μ_melt", "description": "Apparent viscosity of melt", "unit": "Pa·s", "typical_value": "100-1000"},
+        {"symbol": "D", "description": "Runner diameter", "unit": "m", "typical_value": "0.01"}
+      ],
+
+      "derivation": "Standard definition of Reynolds number for pipe flow: Re = ρVD/μ where V = Q/A = Q/(πD²/4) = 4Q/(πD²). Substituting: Re = ρ×4Q/(πD²)×D/μ = 4ρQ/(πμD)",
+
+      "example": {
+        "description": "Typical injection molding conditions",
+        "inputs": {
+          "rho_kg_m3": 1000,
+          "Q_m3_s": "50×10⁻⁶",
+          "mu_Pa_s": 500,
+          "D_m": 0.01
+        },
+        "calculation": "Re = (1000 × 50×10⁻⁶) / (π × 500 × 0.01) = 0.05 / 15.7 ≈ 0.003",
+        "interpretation": "Re << 2300, flow is definitely laminar"
+      },
+
+      "source": {
+        "page": "~195",
+        "section": "6.4.3",
+        "equation_ref": "Eq. 6.2",
+        "lines": "chunk_004: 480-484"
+      },
+
+      "notes": [
+        "Typical Re values in injection molding: 0.1 to 10 (well below turbulent threshold)",
+        "Laminar flow assumption valid for virtually all injection molding applications",
+        "Justifies use of Hagen-Poiseuille equation (Eq. 6.3) and power law model (Eq. 6.5)",
+        "If Re > 2300, must use turbulent flow equations (extremely rare)",
+        "Inertial effects negligible in laminar regime"
+      ],
+
+      "confidence": "high",
+      "tags": ["flow_regime", "verification", "reynolds_number", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_003",
+      "equation_ref": "Eq. 6.3",
+      "category": "pressure_drop_newtonian",
+      "name": "Hagen-Poiseuille Equation (Newtonian Fluid)",
+      "description": "Pressure drop for Newtonian fluid in circular pipe - requires evaluation of apparent viscosity at actual shear rate",
+
+      "formula_latex": "\\Delta P = \\frac{8 \\mu_{melt} L Q}{\\pi R^4}",
+
+      "variables": [
+        {"symbol": "ΔP", "description": "Pressure drop", "unit": "Pa"},
+        {"symbol": "μ_melt", "description": "Apparent viscosity at operating shear rate", "unit": "Pa·s"},
+        {"symbol": "L", "description": "Length of runner segment", "unit": "m"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "R", "description": "Radius of runner", "unit": "m"}
+      ],
+
+      "derivation": "From Navier-Stokes equations for laminar flow in circular pipe: parabolic velocity profile integrates to give Hagen-Poiseuille equation",
+
+      "example": {
+        "description": "Primary runner in family mold",
+        "inputs": {
+          "mu_melt_Pa_s": 300,
+          "L_m": 0.038,
+          "Q_m3_s": "44×10⁻⁶",
+          "R_m": 0.0021
+        },
+        "calculation": "ΔP = (8 × 300 × 0.038 × 44×10⁻⁶) / (π × 0.0021⁴) = 0.004 / (π × 1.94×10⁻¹¹) = 65.5 MPa",
+        "notes": "Must evaluate μ_melt at γ = 4Q/(πR³) = 9550 s⁻¹ from material viscosity curve"
+      },
+
+      "source": {
+        "page": "~195",
+        "section": "6.4.3",
+        "equation_ref": "Eq. 6.3",
+        "lines": "chunk_004: 484-488"
+      },
+
+      "notes": [
+        "Requires iterative calculation: estimate γ → evaluate μ_melt → recalculate ΔP",
+        "Power law model (Eq. 6.5) avoids iteration - preferred for design",
+        "Accurate for Newtonian fluids (rare in injection molding)",
+        "Polymer melts are non-Newtonian - apparent viscosity varies with shear rate",
+        "Use shear rate formula (Eq. 6.4) to evaluate μ_melt from viscosity curve"
+      ],
+
+      "confidence": "high",
+      "tags": ["pressure_drop", "newtonian", "hagen_poiseuille", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_004",
+      "equation_ref": "Eq. 6.4",
+      "category": "shear_rate_calculation",
+      "name": "Shear Rate in Circular Pipe",
+      "description": "Wall shear rate for evaluating apparent viscosity in Newtonian model",
+
+      "formula_latex": "\\dot{\\gamma} = \\frac{4Q}{\\pi R^3}",
+
+      "variables": [
+        {"symbol": "γ̇", "description": "Wall shear rate", "unit": "s⁻¹"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "R", "description": "Radius of runner", "unit": "m"}
+      ],
+
+      "derivation": "From parabolic velocity profile: v(r) = 2V_avg×(1 - r²/R²). Shear rate γ̇ = dv/dr evaluated at wall (r=R)",
+
+      "example": {
+        "description": "Calculate shear rate for viscosity evaluation",
+        "inputs": {
+          "Q_m3_s": "50×10⁻⁶",
+          "R_m": 0.003
+        },
+        "calculation": "γ̇ = (4 × 50×10⁻⁶) / (π × 0.003³) = 2×10⁻⁴ / (8.48×10⁻⁸) = 2358 s⁻¹",
+        "notes": "Use this shear rate to look up apparent viscosity from material data"
+      },
+
+      "source": {
+        "page": "~195",
+        "section": "6.4.3",
+        "equation_ref": "Eq. 6.4",
+        "lines": "chunk_004: 489-491"
+      },
+
+      "notes": [
+        "Used with Eq. 6.3 to evaluate apparent viscosity for Newtonian model",
+        "Power law model (Eq. 6.5) eliminates need for this calculation",
+        "Typical shear rates in runners: 100 to 10,000 s⁻¹",
+        "Wall shear rate is maximum in parabolic profile"
+      ],
+
+      "confidence": "high",
+      "tags": ["shear_rate", "viscosity", "newtonian_model"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_005",
+      "equation_ref": "Eq. 6.5",
+      "category": "pressure_drop_power_law",
+      "name": "Power Law Pressure Drop",
+      "description": "Pressure drop for power law fluid in circular pipe - PREFERRED for feed system design as it avoids iterative shear rate calculation",
+
+      "formula_latex": "\\Delta P = \\frac{8k(n+3)}{\\pi n} \\left(\\frac{L Q^n}{R^{3n+1}}\\right)",
+
+      "variables": [
+        {"symbol": "ΔP", "description": "Pressure drop", "unit": "Pa"},
+        {"symbol": "k", "description": "Reference viscosity (consistency index)", "unit": "Pa·s^n"},
+        {"symbol": "n", "description": "Power law index", "unit": "dimensionless", "typical_range": "0.3-0.6"},
+        {"symbol": "L", "description": "Length of runner segment", "unit": "m"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "R", "description": "Radius of runner", "unit": "m"}
+      ],
+
+      "derivation": "From power law constitutive model: τ = k×γ̇^n. Integration of momentum equation for circular pipe yields this expression",
+
+      "example": {
+        "description": "Laptop bezel hot sprue bushing - ABS with k=17,000 Pa·s^n, n=0.35",
+        "inputs": {
+          "k_Pa_s_n": 17000,
+          "n": 0.35,
+          "L_m": 0.090,
+          "Q_m3_s": "125×10⁻⁶",
+          "R_m": 0.006
+        },
+        "calculation": "ΔP = [8×17000×(0.35+3)/(π×0.35)] × [(0.09×(125×10⁻⁶)^0.35) / 0.006^(3×0.35+1)] = [386,920] × [0.09×0.0306 / 0.006^2.05] = [386,920] × [0.00275 / 8.25×10⁻⁵] = 12.9 MPa",
+        "notes": "Direct calculation without shear rate iteration"
+      },
+
+      "source": {
+        "page": "~195",
+        "section": "6.4.3",
+        "equation_ref": "Eq. 6.5",
+        "lines": "chunk_004: 492-496"
+      },
+
+      "notes": [
+        "PREFERRED method for feed system pressure drop calculation",
+        "Avoids iterative shear rate calculation required by Newtonian model (Eq. 6.3-6.4)",
+        "Most polymer melts follow power law behavior: μ_apparent = k×γ̇^(n-1)",
+        "Power law index n typically 0.3-0.6 for thermoplastics (n<1 = shear thinning)",
+        "Reference viscosity k and index n obtained from material supplier or rheometer testing",
+        "For Newtonian fluids, n=1 and this reduces to Hagen-Poiseuille equation",
+        "Accuracy adequate for design purposes (±10-20%)"
+      ],
+
+      "confidence": "high",
+      "tags": ["pressure_drop", "power_law", "non_newtonian", "preferred_method", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_006",
+      "equation_ref": "Eq. 6.6",
+      "category": "volume_calculation",
+      "name": "Total Feed System Volume",
+      "description": "Sum of volumes for all runner segments in feed system",
+
+      "formula_latex": "V_{total} = \\sum_{j=1}^{m} N_j \\pi R_j^2 L_j",
+
+      "variables": [
+        {"symbol": "V_total", "description": "Total feed system volume", "unit": "m³"},
+        {"symbol": "m", "description": "Number of different segment types", "unit": "dimensionless"},
+        {"symbol": "N_j", "description": "Number of occurrences of segment type j", "unit": "dimensionless"},
+        {"symbol": "R_j", "description": "Radius of segment type j", "unit": "m"},
+        {"symbol": "L_j", "description": "Length of segment type j", "unit": "m"}
+      ],
+
+      "derivation": "Volume of cylinder: V = πR²L. Sum over all segments, accounting for multiple occurrences of each type",
+
+      "example": {
+        "description": "Hot runner system: 1 sprue (R=6mm, L=90mm), 2 manifold runners (R=5mm, L=118mm), 2 nozzles (R=3.5mm, L=108mm)",
+        "inputs": {
+          "sprue": {"N": 1, "R_mm": 6, "L_mm": 90},
+          "manifold": {"N": 2, "R_mm": 5, "L_mm": 118},
+          "nozzle": {"N": 2, "R_mm": 3.5, "L_mm": 108}
+        },
+        "calculation": "V = π×[1×6²×90 + 2×5²×118 + 2×3.5²×108] = π×[3240 + 5900 + 2646] = 37,000 mm³ = 37 cc",
+        "comparison_to_cavity": "37 cc feed system vs 27.5 cc cavity = 1.35× cavity volume (acceptable for hot runner)"
+      },
+
+      "source": {
+        "page": "~200",
+        "section": "6.4.4",
+        "equation_ref": "Eq. 6.6",
+        "lines": "chunk_004: 534-541"
+      },
+
+      "notes": [
+        "Cold runner design target: V_total ≤ 0.30 × V_cavities (30% regrind limit)",
+        "Hot runner design target: V_total = 0.5-2.0 × V_cavities (turnover every 1-4 cycles)",
+        "Minimize volume to reduce material waste (cold runner) or residence time (hot runner)",
+        "Must balance volume minimization with pressure drop constraints",
+        "For tapered sections (e.g., sprue, nozzle), use average radius or integrate over length"
+      ],
+
+      "confidence": "high",
+      "tags": ["volume_calculation", "material_utilization", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_007",
+      "equation_ref": "Eq. 6.7",
+      "category": "constraint_based_design_newtonian",
+      "name": "Runner Radius from Pressure Drop Constraint (Newtonian)",
+      "description": "Direct calculation of minimum runner radius for Newtonian fluid given pressure drop constraint - NOT PREFERRED (use Eq. 6.8 instead)",
+
+      "formula_latex": "R = \\left(\\frac{8 \\mu_{melt} L Q}{\\pi \\Delta P_{max}}\\right)^{1/4}",
+
+      "variables": [
+        {"symbol": "R", "description": "Minimum runner radius", "unit": "m"},
+        {"symbol": "μ_melt", "description": "Apparent viscosity", "unit": "Pa·s"},
+        {"symbol": "L", "description": "Length of runner segment", "unit": "m"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "ΔP_max", "description": "Maximum allowable pressure drop", "unit": "Pa"}
+      ],
+
+      "derivation": "Rearrange Hagen-Poiseuille equation (Eq. 6.3) to solve for R: ΔP = 8μLQ/(πR⁴) → R⁴ = 8μLQ/(πΔP) → R = (8μLQ/(πΔP))^(1/4)",
+
+      "source": {
+        "page": "~202",
+        "section": "6.4.5",
+        "equation_ref": "Eq. 6.7",
+        "lines": "chunk_004: 562-566"
+      },
+
+      "notes": [
+        "NOT PREFERRED - requires iterative calculation of μ_melt at unknown shear rate",
+        "Apparent viscosity μ_melt depends on shear rate γ̇ which depends on unknown radius R",
+        "Power law model (Eq. 6.8) avoids this circular dependency",
+        "Included for completeness and theoretical understanding",
+        "Use Eq. 6.8 for practical feed system design"
+      ],
+
+      "confidence": "high",
+      "tags": ["constraint_based", "newtonian", "not_preferred"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_008",
+      "equation_ref": "Eq. 6.8",
+      "category": "constraint_based_design_power_law",
+      "name": "Runner Diameter from Pressure Drop Constraint (Power Law)",
+      "description": "PREFERRED method - direct calculation of minimum runner diameter for power law fluid given pressure drop constraint. Single-step solution, no iteration",
+
+      "formula_latex": "D = 2 \\left[\\frac{8(n+3)}{\\pi n} \\cdot \\frac{k L Q^n}{\\Delta P_{max}}\\right]^{1/(n+3)}",
+
+      "variables": [
+        {"symbol": "D", "description": "Minimum runner diameter", "unit": "m"},
+        {"symbol": "n", "description": "Power law index", "unit": "dimensionless"},
+        {"symbol": "k", "description": "Reference viscosity", "unit": "Pa·s^n"},
+        {"symbol": "L", "description": "Length of runner segment", "unit": "m"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "ΔP_max", "description": "Maximum allowable pressure drop", "unit": "Pa"}
+      ],
+
+      "derivation": "Rearrange power law pressure drop equation (Eq. 6.5) to solve for R, then D=2R: ΔP = [8k(n+3)/(πn)] × [LQ^n/R^(3n+1)] → R^(3n+1) = [8k(n+3)/(πn)] × [LQ^n/ΔP] → R = {[8k(n+3)/(πn)] × [LQ^n/ΔP]}^[1/(3n+1)]",
+
+      "example": {
+        "description": "Hot runner system with ABS (k=17,000 Pa·s^0.35, n=0.35), 30 MPa total pressure drop. Sprue: L=90mm, Q=125 cc/s",
+        "inputs": {
+          "k_Pa_s_n": 17000,
+          "n": 0.35,
+          "L_m": 0.090,
+          "Q_m3_s": "125×10⁻⁶",
+          "delta_P_max_Pa": "8.47×10⁶"
+        },
+        "calculation": "D = 2 × [(8×3.35/(π×0.35)) × (17000×0.09×(125×10⁻⁶)^0.35) / 8.47×10⁶]^(1/3.35) = 2 × [24.39 × 4.68×10⁻² / 8.47×10⁶]^0.299 = 2 × [1.35×10⁻⁷]^0.299 = 2 × 0.00474 = 9.5 mm",
+        "notes": "Single calculation, no iteration required"
+      },
+
+      "source": {
+        "page": "~202",
+        "section": "6.4.5",
+        "equation_ref": "Eq. 6.8",
+        "lines": "chunk_004: 566-569"
+      },
+
+      "notes": [
+        "PREFERRED METHOD for runner diameter optimization",
+        "Single-step calculation - no iterative shear rate evaluation",
+        "Works directly with power law parameters k and n from material data",
+        "Use with pressure drop allocation formula (Eq. 6.9) for complete feed system design",
+        "After calculation, round to standard sizes (steel safe: round down)",
+        "For naturally balanced systems, all branches with same Q and ΔP/L will have same D",
+        "Example: manifold and nozzle with same Q and ΔP/L → same D = 7.8mm → uniform shear stresses → lower degradation risk"
+      ],
+
+      "confidence": "high",
+      "tags": ["constraint_based", "power_law", "preferred_method", "optimization", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_009",
+      "equation_ref": "Eq. 6.9",
+      "category": "pressure_drop_allocation",
+      "name": "Length-Proportional Pressure Drop Allocation",
+      "description": "Optimal allocation of maximum pressure drop across runner segments in proportion to their lengths",
+
+      "formula_latex": "\\Delta P_i = \\Delta P_{max} \\cdot \\frac{L_i}{\\sum_{j=1}^{m} L_j}",
+
+      "variables": [
+        {"symbol": "ΔP_i", "description": "Maximum pressure drop allocated to segment i", "unit": "Pa"},
+        {"symbol": "ΔP_max", "description": "Total maximum pressure drop for entire feed system", "unit": "Pa"},
+        {"symbol": "L_i", "description": "Length of segment i", "unit": "m"},
+        {"symbol": "L_j", "description": "Length of segment j in flow path", "unit": "m"},
+        {"symbol": "m", "description": "Total number of segments in flow path", "unit": "dimensionless"}
+      ],
+
+      "derivation": "Optimal allocation minimizes total feed system volume for given pressure drop constraint. Proportional to length avoids suboptimal designs (too small diameter for short runners, too large for long runners)",
+
+      "example": {
+        "description": "Hot runner with 50 MPa total budget: sprue L=90mm, manifold L=118mm, nozzle L=108mm. Total=316mm",
+        "inputs": {
+          "delta_P_max_MPa": 50,
+          "L_sprue_mm": 90,
+          "L_manifold_mm": 118,
+          "L_nozzle_mm": 108,
+          "L_total_mm": 316
+        },
+        "calculation": {
+          "sprue": "ΔP_sprue = 50 × (90/316) = 14.2 MPa",
+          "manifold": "ΔP_manifold = 50 × (118/316) = 18.7 MPa",
+          "nozzle": "ΔP_nozzle = 50 × (108/316) = 17.1 MPa"
+        },
+        "notes": "Longer segments allocated proportionally more pressure drop"
+      },
+
+      "source": {
+        "page": "~203",
+        "section": "6.4.5",
+        "equation_ref": "Eq. 6.9",
+        "lines": "chunk_004: 574-578"
+      },
+
+      "notes": [
+        "Use with Eq. 6.8 for complete feed system optimization",
+        "Prevents suboptimal designs: equal allocation per segment ignores length differences",
+        "Alternative (suboptimal): equal pressure drop per segment regardless of length",
+        "Workflow: 1) Calculate L_total, 2) Allocate ΔP_i per segment, 3) Calculate D_i from Eq. 6.8",
+        "For branches, each leg optimized independently from junction to cavity",
+        "Naturally balanced systems: symmetric legs have equal ΔP allocation"
+      ],
+
+      "confidence": "high",
+      "tags": ["optimization", "pressure_drop_allocation", "constraint_based", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_010",
+      "equation_ref": "Eq. 6.10",
+      "category": "hot_runner_performance",
+      "name": "Number of Turns (Hot Runner Turnover)",
+      "description": "Number of molding cycles required to turn over polymer melt volume in hot runner system",
+
+      "formula_latex": "N_{turns} = \\frac{V_{hot\\_runner}}{V_{cavities}}",
+
+      "variables": [
+        {"symbol": "N_turns", "description": "Number of cycles for complete turnover", "unit": "cycles"},
+        {"symbol": "V_hot_runner", "description": "Total volume of hot runner system", "unit": "m³"},
+        {"symbol": "V_cavities", "description": "Total volume of all mold cavities", "unit": "m³"}
+      ],
+
+      "derivation": "Each cycle injects V_cavities of new material into hot runner. After N_turns cycles, total volume = N_turns × V_cavities has passed through",
+
+      "example": {
+        "description": "Laptop bezel: 21.3 cc hot runner, 27.5 cc cavity",
+        "inputs": {
+          "V_hot_runner_cc": 21.3,
+          "V_cavities_cc": 27.5
+        },
+        "calculation": "N_turns = 21.3 / 27.5 = 0.77",
+        "interpretation": "New material flows through hot runner in less than 1 cycle - excellent turnover"
+      },
+
+      "source": {
+        "page": "~212",
+        "section": "6.4.8",
+        "equation_ref": "Eq. 6.10",
+        "lines": "chunk_004: 715-718"
+      },
+
+      "notes": [
+        "Low N_turns (≈1) ideal for rapid color changes and minimal degradation",
+        "High N_turns (>10) problematic: hundreds of cycles needed for purging, material degradation risk",
+        "Not exact purge cycle count - represents minimum cycles for substantial new resin delivery",
+        "Modern hot runners increasingly designed for N_turns ≈ 1 (complete turnover per cycle)",
+        "If N_turns >> 1, consider: 1) Smaller runner diameters, 2) Higher pressure drop acceptance, 3) Low-viscosity resin degradation risk",
+        "Material near walls and dead spots has longer residence time than N_turns predicts"
+      ],
+
+      "confidence": "high",
+      "tags": ["hot_runner", "turnover", "color_change", "degradation", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_011",
+      "equation_ref": "Eq. 6.11",
+      "category": "hot_runner_performance",
+      "name": "Hot Runner Residence Time",
+      "description": "Approximate time polymer melt spends in hot runner system before entering cavity",
+
+      "formula_latex": "t_{residence} = N_{turns} \\cdot t_{cycle}",
+
+      "variables": [
+        {"symbol": "t_residence", "description": "Residence time in hot runner", "unit": "s"},
+        {"symbol": "N_turns", "description": "Number of turns from Eq. 6.10", "unit": "cycles"},
+        {"symbol": "t_cycle", "description": "Molding cycle time", "unit": "s"}
+      ],
+
+      "derivation": "Average residence time = (number of cycles for turnover) × (time per cycle)",
+
+      "example": {
+        "description": "Laptop bezel: N_turns=0.77, t_cycle=13.5s",
+        "inputs": {
+          "N_turns": 0.77,
+          "t_cycle_s": 13.5
+        },
+        "calculation": "t_residence = 0.77 × 13.5 = 10.4 s",
+        "comparison": "10.4s << 15 min typical polymer thermal stability limit (54× safety margin)"
+      },
+
+      "source": {
+        "page": "~212",
+        "section": "6.4.8",
+        "equation_ref": "Eq. 6.11",
+        "lines": "chunk_004: 722-726"
+      },
+
+      "notes": [
+        "Approximate - material near walls and in dead spots has longer residence time",
+        "Add barrel residence time to get total thermal history",
+        "Typical allowable residence time: 15 minutes for most polymers",
+        "Bioplastics may have much shorter thermal stability (<5 min)",
+        "Low residence time reduces: 1) Material degradation, 2) Color change difficulty, 3) Black speck formation",
+        "If t_residence approaches allowable limit, redesign with smaller diameters or higher pressure drop"
+      ],
+
+      "confidence": "high",
+      "tags": ["hot_runner", "residence_time", "degradation", "thermal_stability", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_012",
+      "equation_ref": "Eq. 6.12",
+      "category": "noncircular_runners",
+      "name": "Hydraulic Diameter",
+      "description": "Equivalent diameter for noncircular runner cross-sections (trapezoid, half-round, etc.) to use in circular pipe equations",
+
+      "formula_latex": "D_h = \\frac{4 A_{section}}{p_{section}}",
+
+      "variables": [
+        {"symbol": "D_h", "description": "Hydraulic diameter", "unit": "m"},
+        {"symbol": "A_section", "description": "Cross-sectional area of runner", "unit": "m²"},
+        {"symbol": "p_section", "description": "Wetted perimeter of cross-section", "unit": "m"}
+      ],
+
+      "derivation": "Standard definition from fluid mechanics - characteristic length scale for noncircular ducts. For circular pipe: D_h = 4×(πD²/4)/(πD) = D",
+
+      "example": {
+        "description": "Trapezoidal runner: W=6mm, H=8mm, 5° taper",
+        "inputs": {
+          "W_mm": 6,
+          "H_mm": 8,
+          "taper_deg": 5
+        },
+        "calculation": "Approximate formula from Table 6.3: If W/H ≈ 0.75, then D_h ≈ 0.9×H = 0.9×8 = 7.2 mm",
+        "notes": "Use D_h in Eq. 6.3 or 6.5 to calculate pressure drop"
+      },
+
+      "source": {
+        "page": "~218",
+        "section": "6.5.1",
+        "equation_ref": "Eq. 6.12",
+        "lines": "chunk_004: 760-764"
+      },
+
+      "notes": [
+        "Enables use of circular pipe equations for noncircular sections",
+        "Table 6.3 provides specific equations for trapezoidal, round-bottom trapezoid, half-round sections",
+        "All Table 6.3 formulas assume 5° draft angle for ejection",
+        "Accuracy adequate for design purposes (±10-15%)",
+        "Full round (D_h = D) most efficient; noncircular sections require larger D_h for same ΔP"
+      ],
+
+      "confidence": "high",
+      "tags": ["hydraulic_diameter", "noncircular_runners", "P0"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_013",
+      "equation_ref": "Eq. 6.13",
+      "category": "runner_efficiency",
+      "name": "Runner Cross-Section Efficiency",
+      "description": "Relative efficiency of noncircular runner sections compared to full round (100%)",
+
+      "formula_latex": "\\eta = \\left(\\frac{D_{full\\_round}}{D_{section}}\\right)^4",
+
+      "variables": [
+        {"symbol": "η", "description": "Efficiency relative to full round", "unit": "dimensionless (0-1)"},
+        {"symbol": "D_full_round", "description": "Diameter of full round runner for same pressure drop", "unit": "m"},
+        {"symbol": "D_section", "description": "Characteristic dimension of noncircular section", "unit": "m"}
+      ],
+
+      "derivation": "From Hagen-Poiseuille: ΔP ∝ 1/R⁴ → for same ΔP, volume ∝ R² → efficiency η = (R_full/R_section)² × (R_full/R_section)² = (D_full/D_section)⁴",
+
+      "example": {
+        "description": "Table 6.3 efficiencies with 5° draft",
+        "data": {
+          "full_round": "100%",
+          "round_bottom_trapezoid": "87.9%",
+          "trapezoid": "78.5%",
+          "half_round": "61.2%"
+        },
+        "interpretation": "Half-round requires 1.637× larger diameter than full round for same ΔP → 2.68× more material"
+      },
+
+      "source": {
+        "page": "~219",
+        "section": "6.5.1",
+        "equation_ref": "Eq. 6.13",
+        "lines": "chunk_004: 775-778"
+      },
+
+      "notes": [
+        "Efficiency metric for comparing runner cross-sections",
+        "Lower efficiency = larger diameter needed = more material waste (cold runner) or longer residence time (hot runner)",
+        "Round-bottom trapezoid (87.9%) good compromise: single-side machining with reasonable efficiency",
+        "Half-round (61.2%) very inefficient - avoid when possible",
+        "Trade-off: machining simplicity vs material/thermal efficiency"
+      ],
+
+      "confidence": "high",
+      "tags": ["efficiency", "runner_comparison", "material_utilization"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_014",
+      "equation_ref": "Eq. 6.14",
+      "category": "annular_pressure_drop_newtonian",
+      "name": "Annular Pressure Drop (Newtonian)",
+      "description": "Pressure drop through annular section (valve-gated hot runner) for Newtonian fluid",
+
+      "formula_latex": "\\Delta P = \\frac{12 \\mu L Q}{\\pi (D_{bore}^2 - D_{pin}^2) \\left(\\frac{D_{bore} - D_{pin}}{2}\\right)^2}",
+
+      "variables": [
+        {"symbol": "ΔP", "description": "Pressure drop through annulus", "unit": "Pa"},
+        {"symbol": "μ", "description": "Viscosity", "unit": "Pa·s"},
+        {"symbol": "L", "description": "Length of annular section", "unit": "m"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "D_bore", "description": "Inner diameter of nozzle bore", "unit": "m"},
+        {"symbol": "D_pin", "description": "Outer diameter of valve pin", "unit": "m"}
+      ],
+
+      "derivation": "Approximate annulus as strip flow: width = π×D_mean, thickness = (D_bore - D_pin)/2. Use strip flow equation (Eq. 5.17 modified)",
+
+      "example": {
+        "description": "Valve-gated nozzle: L=150mm, D_bore=10mm, D_pin=5mm, μ=100 Pa·s, Q=50 cc/s",
+        "inputs": {
+          "mu_Pa_s": 100,
+          "L_m": 0.150,
+          "Q_m3_s": "50×10⁻⁶",
+          "D_bore_m": 0.010,
+          "D_pin_m": 0.005
+        },
+        "calculation": "ΔP = [12×100×0.15×50×10⁻⁶] / [π×(0.01²-0.005²)×(0.0025)²] = 9×10⁻³ / [π×7.5×10⁻⁵×6.25×10⁻⁶] = 61.1 MPa",
+        "notes": "Significant pressure drop through narrow annular gap"
+      },
+
+      "source": {
+        "page": "~5 (chunk_005)",
+        "section": "6.5.1",
+        "equation_ref": "Eq. 6.14",
+        "lines": "chunk_005: 12-18"
+      },
+
+      "notes": [
+        "Used for valve-gated hot runner nozzles",
+        "Valve pin opens/closes gate by axial motion",
+        "Melt flows through annulus between pin and bore",
+        "Power law version (Eq. 6.15) preferred for polymer melts",
+        "Gap (D_bore - D_pin) typically 2-5mm"
+      ],
+
+      "confidence": "high",
+      "tags": ["annular_flow", "valve_gate", "hot_runner"]
+    },
+
+    {
+      "formula_id": "EQ_CH6_015",
+      "equation_ref": "Eq. 6.15",
+      "category": "annular_pressure_drop_power_law",
+      "name": "Annular Pressure Drop (Power Law)",
+      "description": "Pressure drop through annular section (valve-gated hot runner) for power law fluid - PREFERRED for polymer melts",
+
+      "formula_latex": "\\Delta P = \\frac{k L Q^n}{\\pi^n (D_{bore}^2 - D_{pin}^2)^n \\left(\\frac{D_{bore} - D_{pin}}{2}\\right)^{2n+1}} \\cdot \\frac{2(2n+1)}{n}",
+
+      "variables": [
+        {"symbol": "ΔP", "description": "Pressure drop through annulus", "unit": "Pa"},
+        {"symbol": "k", "description": "Reference viscosity", "unit": "Pa·s^n"},
+        {"symbol": "n", "description": "Power law index", "unit": "dimensionless"},
+        {"symbol": "L", "description": "Length of annular section", "unit": "m"},
+        {"symbol": "Q", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "D_bore", "description": "Inner diameter of nozzle bore", "unit": "m"},
+        {"symbol": "D_pin", "description": "Outer diameter of valve pin", "unit": "m"}
+      ],
+
+      "derivation": "Power law constitutive model applied to strip flow approximation of annulus",
+
+      "source": {
+        "page": "~5 (chunk_005)",
+        "section": "6.5.1",
+        "equation_ref": "Eq. 6.15",
+        "lines": "chunk_005: 16-18"
+      },
+
+      "notes": [
+        "PREFERRED method for valve-gated hot runner pressure drop",
+        "Avoids iterative viscosity calculation",
+        "Used in design of valve-gated nozzles for hot runner systems",
+        "Annular gap design critical - too small = excessive pressure drop, too large = dead spots/degradation",
+        "Valve pin actuated pneumatically or hydraulically for gate open/close"
+      ],
+
+      "confidence": "high",
+      "tags": ["annular_flow", "valve_gate", "hot_runner", "power_law", "preferred_method"]
+    }
+  ],
+
+  "summary": {
+    "total_formulas_extracted": 15,
+    "formula_categories": {
+      "deprecated": 1,
+      "flow_regime_verification": 1,
+      "pressure_drop_newtonian": 2,
+      "pressure_drop_power_law": 3,
+      "volume_calculation": 1,
+      "constraint_based_design": 3,
+      "hot_runner_performance": 2,
+      "noncircular_runners": 2,
+      "runner_efficiency": 1
+    },
+    "preferred_methods": {
+      "pressure_drop": "Eq. 6.5 (Power law)",
+      "diameter_optimization": "Eq. 6.8 (Power law constraint-based)",
+      "pressure_allocation": "Eq. 6.9 (Length-proportional)"
+    }
+  },
+
+  "notes": [
+    "Power law formulas (Eq. 6.5, 6.8, 6.15) PREFERRED over Newtonian formulas (Eq. 6.3, 6.7, 6.14) for polymer melts",
+    "Constraint-based optimization (Eq. 6.8-6.9) PREFERRED over historical constant velocity method (Eq. 6.1)",
+    "Eq. 6.1 included for historical context but DEPRECATED - DO NOT USE for design",
+    "Complete design workflow: 1) Allocate ΔP with Eq. 6.9, 2) Calculate D with Eq. 6.8, 3) Verify volume with Eq. 6.6",
+    "Hot runner performance: N_turns ≈ 1 ideal (Eq. 6.10), t_residence << 15 min (Eq. 6.11)",
+    "Hydraulic diameter (Eq. 6.12) enables use of circular pipe equations for noncircular sections",
+    "Annular flow equations (Eq. 6.14-6.15) specific to valve-gated hot runner nozzles"
+  ]
+}

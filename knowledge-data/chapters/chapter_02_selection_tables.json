@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 2",
+  "chapter_title": "Plastic Part Design - Surface Finish and Draft",
+  "extraction_date": "2025-12-02",
+  "tables": [
+    {
+      "table_id": "TABLE_CH2_001",
+      "table_ref": "Table 2.1",
+      "category": "surface_finish",
+      "subcategory": "SPI_standards",
+      "name": "SPI Surface Finishes and Roughness",
+      "description": "Society of Plastics Industry (SPI) standard surface finish classifications with finishing methods and measured roughness",
+
+      "input_parameters": [
+        {"name": "finish_level", "type": "string", "description": "SPI finish classification (A1-D3)"}
+      ],
+
+      "output_parameters": [
+        {"name": "finishing_method", "type": "string", "description": "Machining/polishing method used"},
+        {"name": "microfinish", "type": "float", "unit": "µm", "description": "Surface microfinish measurement"},
+        {"name": "surface_roughness", "type": "float", "unit": "µm", "description": "Surface roughness measurement"}
+      ],
+
+      "data": [
+        {
+          "SPI_finish": "A1",
+          "finishing_method": "#3 diamond polish",
+          "microfinish_µm": 1.0,
+          "surface_roughness_µm": 0.01,
+          "appearance": "Mirror finish",
+          "cost_level": "Very High"
+        },
+        {
+          "SPI_finish": "A3",
+          "finishing_method": "#15 diamond polish",
+          "microfinish_µm": 2.0,
+          "surface_roughness_µm": 0.04,
+          "appearance": "High polish",
+          "cost_level": "High"
+        },
+        {
+          "SPI_finish": "B3",
+          "finishing_method": "#320 grit cloth",
+          "microfinish_µm": 6.0,
+          "surface_roughness_µm": 0.12,
+          "appearance": "Fine finish",
+          "cost_level": "Medium-High"
+        },
+        {
+          "SPI_finish": "C3",
+          "finishing_method": "#320 stone",
+          "microfinish_µm": 12.0,
+          "surface_roughness_µm": 0.3,
+          "appearance": "Medium finish",
+          "cost_level": "Medium"
+        },
+        {
+          "SPI_finish": "D2",
+          "finishing_method": "#240 oxide blast",
+          "microfinish_µm": 30.0,
+          "surface_roughness_µm": 0.8,
+          "appearance": "Coarse finish",
+          "cost_level": "Low-Medium"
+        },
+        {
+          "SPI_finish": "D3",
+          "finishing_method": "#24 oxide blast",
+          "microfinish_µm": 160.0,
+          "surface_roughness_µm": 4.0,
+          "appearance": "Sand-blasted finish",
+          "cost_level": "Low"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~118",
+        "section": "2.3.5",
+        "table_ref": "Table 2.1",
+        "lines": "chunk_002: 104-115"
+      },
+
+      "notes": [
+        "Higher finish levels require successive application of all lower-level methods",
+        "Cost increases dramatically with higher finish levels",
+        "High finish levels make defects highly visible",
+        "A1 mirror finish most expensive, D3 sand-blasted least expensive",
+        "SPI standards from Society of the Plastics Industry (http://www.plasticsindustry.org)"
+      ],
+
+      "confidence": "high",
+      "tags": ["surface_finish", "SPI_standards", "cost", "polishing", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH2_002",
+      "table_ref": "Table 2.2",
+      "category": "surface_finish",
+      "subcategory": "textures",
+      "name": "Texture Examples",
+      "description": "Common mold texture types with depth specifications and required SPI finish level before texturing",
+
+      "input_parameters": [
+        {"name": "texture_type", "type": "string", "description": "Type of texture pattern"}
+      ],
+
+      "output_parameters": [
+        {"name": "texture_depth", "type": "float", "unit": "µm", "description": "Depth of texture pattern"},
+        {"name": "SPI_finish_required", "type": "string", "description": "Minimum SPI finish level required before texturing"}
+      ],
+
+      "data": [
+        {
+          "texture_type": "Sand",
+          "texture_depth_µm": 50,
+          "SPI_finish_required": "B",
+          "application": "General purpose, hides minor defects",
+          "notes": "Shallow texture for fine appearance"
+        },
+        {
+          "texture_type": "Leather",
+          "texture_depth_µm": 125,
+          "SPI_finish_required": "C",
+          "application": "Automotive interiors, upholstery appearance",
+          "notes": "Medium depth texture"
+        },
+        {
+          "texture_type": "Netting",
+          "texture_depth_µm": 150,
+          "SPI_finish_required": "C",
+          "application": "Grip surfaces, sporty appearance",
+          "notes": "Medium-rough texture"
+        },
+        {
+          "texture_type": "Wood grain",
+          "texture_depth_µm": 250,
+          "SPI_finish_required": "D",
+          "application": "Furniture, decorative panels",
+          "notes": "Deep texture for natural wood appearance"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~121",
+        "section": "2.3.5",
+        "table_ref": "Table 2.2",
+        "lines": "chunk_002: 125-135"
+      },
+
+      "notes": [
+        "Textures impart appearance of wood, leather, or other materials",
+        "Uneven depth hides defects like knit-lines and blemishes",
+        "Improves function: easier to grip, hides scratches during end-use",
+        "Texturing adds significant mold cost",
+        "Requires chemical etching or laser machining processes",
+        "Surface must be finished to required SPI level before texturing",
+        "Underlying poor finish may be visible after texture if not properly prepared"
+      ],
+
+      "confidence": "high",
+      "tags": ["texture", "surface_finish", "aesthetics", "cost", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH2_003",
+      "table_ref": "Table 2.3",
+      "category": "draft",
+      "subcategory": "material_and_finish_dependent",
+      "name": "Draft Examples",
+      "description": "Recommended draft angles based on surface finish and material properties",
+
+      "input_parameters": [
+        {"name": "surface_finish", "type": "string", "description": "Surface finish level or texture type"},
+        {"name": "resin", "type": "string", "description": "Plastic resin material"}
+      ],
+
+      "output_parameters": [
+        {"name": "roughness", "type": "float", "unit": "µm", "description": "Surface roughness"},
+        {"name": "draft_angle", "type": "string", "description": "Recommended draft angle"}
+      ],
+
+      "data": [
+        {
+          "surface_finish": "Class A1",
+          "resin": "Acrylic",
+          "roughness_µm": 0.01,
+          "draft_angle": "0.5°",
+          "notes": "Mirror finish, minimal roughness"
+        },
+        {
+          "surface_finish": "Class B3",
+          "resin": "ABS",
+          "roughness_µm": 12.0,
+          "draft_angle": "1.5°",
+          "notes": "Fine finish, standard unfilled resin"
+        },
+        {
+          "surface_finish": "Sand texture",
+          "resin": "20% GF PC",
+          "roughness_µm": 12.0,
+          "draft_angle": "2°",
+          "notes": "Texture + glass-filled material increases draft requirement"
+        },
+        {
+          "surface_finish": "Leather texture",
+          "resin": "Soft PVC",
+          "roughness_µm": 125.0,
+          "draft_angle": "4°",
+          "notes": "Deep texture with flexible material"
+        },
+        {
+          "surface_finish": "Leather texture",
+          "resin": "ABS",
+          "roughness_µm": 125.0,
+          "draft_angle": "7.5°",
+          "notes": "Deep texture with rigid material requires more draft"
+        }
+      ],
+
+      "interpolation": {
+        "method": "formula",
+        "formula": "additional_draft_per_20µm_roughness = 1°",
+        "extrapolation": true,
+        "notes": "Add 1° draft per 20 µm of surface roughness or texture depth"
+      },
+
+      "source": {
+        "page": "~142",
+        "section": "2.3.6",
+        "table_ref": "Table 2.3",
+        "lines": "chunk_002: 142-152"
+      },
+
+      "notes": [
+        "Minimum draft angle typically 0.5°, commonly 1-2° per material supplier recommendations",
+        "Rough and textured surfaces require additional draft: +1° per 20 µm roughness/texture depth",
+        "Glass-filled and/or low shrinkage materials require increased draft",
+        "Highly flexible materials (soft PVC) can use decreased draft",
+        "Draft angle is complex function of material behavior, processing conditions, and surface finish"
+      ],
+
+      "confidence": "high",
+      "tags": ["draft", "ejection", "surface_finish", "material_properties", "P0"]
+    }
+  ],
+
+  "summary": {
+    "total_tables_extracted": 3,
+    "total_data_entries": 15,
+    "completion_percentage": 100
+  },
+
+  "notes": [
+    "All 3 tables from Chapter 2 extracted successfully",
+    "Tables provide quantitative guidelines for surface finish selection and draft angle specification",
+    "SPI standards are industry-standard classifications used globally",
+    "Draft recommendations account for material properties and surface characteristics",
+    "Texture depth directly impacts required SPI finish level and draft angle requirements"
+  ]
+}

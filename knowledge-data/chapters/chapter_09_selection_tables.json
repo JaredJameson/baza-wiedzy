@@ -1,0 +1,662 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": 9,
+  "chapter_title": "Cooling System Design",
+  "tables": [
+    {
+      "table_id": "TABLE_CH09_001",
+      "name": "Mold Temperature Controller Specifications",
+      "description": "Typical specifications for water and oil mold temperature controllers",
+      "table_type": "equipment_specifications",
+      "columns": [
+        {
+          "name": "parameter",
+          "type": "string",
+          "description": "Specification parameter"
+        },
+        {
+          "name": "water_controller",
+          "type": "string",
+          "description": "VacTherm water controller specs"
+        },
+        {
+          "name": "oil_controller",
+          "type": "string",
+          "description": "VacTherm oil controller specs"
+        }
+      ],
+      "data": [
+        {
+          "parameter": "Max temperature",
+          "water_controller": "160°C",
+          "oil_controller": "350°C"
+        },
+        {
+          "parameter": "Heating power",
+          "water_controller": "6 kW",
+          "oil_controller": "9 kW"
+        },
+        {
+          "parameter": "Cooling power (at 90°C)",
+          "water_controller": "40 kW",
+          "oil_controller": "30 kW"
+        },
+        {
+          "parameter": "Pump capacity",
+          "water_controller": "52 L/min",
+          "oil_controller": "65 L/min"
+        },
+        {
+          "parameter": "Max supply pressure",
+          "water_controller": "200 kPa",
+          "oil_controller": "200 kPa"
+        },
+        {
+          "parameter": "Temperature stability",
+          "water_controller": "±0.5°C",
+          "oil_controller": "±1.0°C"
+        }
+      ],
+      "source_reference": "Section 9.2.3, Table 9.1, Example p.404",
+      "related_rules": ["RULE_CH09_006"],
+      "usage_notes": "Water controllers preferred for most applications. Oil used for high-temperature applications (>160°C) or when water corrosion is concern"
+    },
+    {
+      "table_id": "TABLE_CH09_002",
+      "name": "Standard Cooling Plug Specifications",
+      "description": "Commercial cooling plug sizes with corresponding pipe threads and cooling line diameters",
+      "table_type": "component_standards",
+      "columns": [
+        {
+          "name": "dme_plug_number",
+          "type": "string",
+          "description": "DME cooling plug part number"
+        },
+        {
+          "name": "pipe_thread",
+          "type": "string",
+          "description": "Normal pipe thread size (NPT)"
+        },
+        {
+          "name": "cooling_line_diameter_mm",
+          "type": "float",
+          "description": "Recommended cooling line diameter in mm"
+        },
+        {
+          "name": "cooling_line_diameter_inch",
+          "type": "string",
+          "description": "Cooling line diameter in fractional inches"
+        }
+      ],
+      "data": [
+        {
+          "dme_plug_number": "JP-250",
+          "pipe_thread": "1/16",
+          "cooling_line_diameter_mm": 4.76,
+          "cooling_line_diameter_inch": "3/16\""
+        },
+        {
+          "dme_plug_number": "JP-251",
+          "pipe_thread": "1/8",
+          "cooling_line_diameter_mm": 6.35,
+          "cooling_line_diameter_inch": "1/4\""
+        },
+        {
+          "dme_plug_number": "JP-352",
+          "pipe_thread": "1/4",
+          "cooling_line_diameter_mm": 9.53,
+          "cooling_line_diameter_inch": "3/8\""
+        },
+        {
+          "dme_plug_number": "JP-553",
+          "pipe_thread": "3/8",
+          "cooling_line_diameter_mm": 11.1,
+          "cooling_line_diameter_inch": "7/16\""
+        },
+        {
+          "dme_plug_number": "JP-554",
+          "pipe_thread": "1/2",
+          "cooling_line_diameter_mm": 15.9,
+          "cooling_line_diameter_inch": "5/8\""
+        }
+      ],
+      "source_reference": "Section 9.2.4, Table 9.2, p.452",
+      "related_rules": ["RULE_CH09_015"],
+      "usage_notes": "Select standard sizes that match molder's existing hoses and fittings. Most common: 6.35mm (1/4\") and 9.53mm (3/8\")"
+    },
+    {
+      "table_id": "TABLE_CH09_003",
+      "name": "Mold Material Thermal Properties",
+      "description": "Thermal conductivity and fatigue properties for common mold materials",
+      "table_type": "material_properties",
+      "columns": [
+        {
+          "name": "material",
+          "type": "string",
+          "description": "Mold material designation"
+        },
+        {
+          "name": "thermal_conductivity",
+          "type": "float",
+          "unit": "W/m°C",
+          "description": "Material thermal conductivity"
+        },
+        {
+          "name": "thermal_diffusivity",
+          "type": "float",
+          "unit": "m²/s",
+          "description": "α = k/(ρ*Cp)"
+        },
+        {
+          "name": "fatigue_limit",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Endurance stress for infinite life"
+        },
+        {
+          "name": "relative_cost",
+          "type": "string",
+          "description": "Cost relative to P20 steel"
+        }
+      ],
+      "data": [
+        {
+          "material": "Copper",
+          "thermal_conductivity": 400,
+          "thermal_diffusivity": "1.2e-4",
+          "fatigue_limit": 100,
+          "relative_cost": "5x"
+        },
+        {
+          "material": "Aluminum",
+          "thermal_conductivity": 200,
+          "thermal_diffusivity": "8.5e-5",
+          "fatigue_limit": 166,
+          "relative_cost": "2x"
+        },
+        {
+          "material": "P20 Steel",
+          "thermal_conductivity": 32,
+          "thermal_diffusivity": "8.0e-6",
+          "fatigue_limit": 456,
+          "relative_cost": "1x (baseline)"
+        },
+        {
+          "material": "H13 Steel",
+          "thermal_conductivity": 28,
+          "thermal_diffusivity": "7.2e-6",
+          "fatigue_limit": 620,
+          "relative_cost": "1.5x"
+        },
+        {
+          "material": "420 Stainless",
+          "thermal_conductivity": 25,
+          "thermal_diffusivity": "6.5e-6",
+          "fatigue_limit": 380,
+          "relative_cost": "1.8x"
+        }
+      ],
+      "source_reference": "Section 9.1.1, 9.1.3, 9.2.5, Figure 4.26",
+      "related_rules": ["RULE_CH09_001", "RULE_CH09_003", "RULE_CH09_004", "RULE_CH09_007"],
+      "usage_notes": "Copper/aluminum provide faster cooling but lower structural strength. P20 is most common balance. H13 for high-temp/high-pressure applications"
+    },
+    {
+      "table_id": "TABLE_CH09_004",
+      "name": "Coolant Properties Comparison",
+      "description": "Thermal and flow properties of common mold coolants",
+      "table_type": "material_properties",
+      "columns": [
+        {
+          "name": "coolant_type",
+          "type": "string",
+          "description": "Coolant fluid"
+        },
+        {
+          "name": "density",
+          "type": "float",
+          "unit": "kg/m³",
+          "description": "Fluid density at 20°C"
+        },
+        {
+          "name": "specific_heat",
+          "type": "float",
+          "unit": "J/kg°C",
+          "description": "Heat capacity"
+        },
+        {
+          "name": "viscosity",
+          "type": "float",
+          "unit": "Pa·s",
+          "description": "Dynamic viscosity at 20°C"
+        },
+        {
+          "name": "thermal_conductivity",
+          "type": "float",
+          "unit": "W/m°C",
+          "description": "Thermal conductivity"
+        },
+        {
+          "name": "max_temp",
+          "type": "string",
+          "description": "Practical maximum temperature"
+        }
+      ],
+      "data": [
+        {
+          "coolant_type": "Water",
+          "density": 1000,
+          "specific_heat": 4180,
+          "viscosity": 0.001,
+          "thermal_conductivity": 0.6,
+          "max_temp": "100°C (160°C pressurized)"
+        },
+        {
+          "coolant_type": "Ethylene Glycol (50%)",
+          "density": 1070,
+          "specific_heat": 3350,
+          "viscosity": 0.004,
+          "thermal_conductivity": 0.4,
+          "max_temp": "120°C"
+        },
+        {
+          "coolant_type": "Oil (mineral)",
+          "density": 850,
+          "specific_heat": 2000,
+          "viscosity": 0.05,
+          "thermal_conductivity": 0.15,
+          "max_temp": "350°C"
+        }
+      ],
+      "source_reference": "Section 9.2.3, 9.2.4, Appendix C",
+      "related_rules": ["RULE_CH09_005", "RULE_CH09_006"],
+      "usage_notes": "Water preferred for most applications (best heat transfer, low cost). Oil for high-temp (>160°C). Glycol for below-freezing environments"
+    },
+    {
+      "table_id": "TABLE_CH09_005",
+      "name": "Cooling Line Depth Recommendations",
+      "description": "Recommended cooling line depth based on diameter and structural/thermal constraints",
+      "table_type": "design_guidelines",
+      "columns": [
+        {
+          "name": "cooling_line_diameter_mm",
+          "type": "float",
+          "description": "Cooling line diameter"
+        },
+        {
+          "name": "min_depth_structural",
+          "type": "float",
+          "unit": "mm",
+          "description": "Minimum depth (4D for stress concentration)"
+        },
+        {
+          "name": "max_depth_thermal",
+          "type": "float",
+          "unit": "mm",
+          "description": "Maximum depth for P20 steel (thermal limit)"
+        },
+        {
+          "name": "recommended_range",
+          "type": "string",
+          "description": "Practical design range"
+        }
+      ],
+      "data": [
+        {
+          "cooling_line_diameter_mm": 4.76,
+          "min_depth_structural": 19.0,
+          "max_depth_thermal": 32,
+          "recommended_range": "19-30 mm"
+        },
+        {
+          "cooling_line_diameter_mm": 6.35,
+          "min_depth_structural": 25.4,
+          "max_depth_thermal": 32,
+          "recommended_range": "25-32 mm"
+        },
+        {
+          "cooling_line_diameter_mm": 9.53,
+          "min_depth_structural": 38.1,
+          "max_depth_thermal": 45,
+          "recommended_range": "38-45 mm"
+        },
+        {
+          "cooling_line_diameter_mm": 11.1,
+          "min_depth_structural": 44.4,
+          "max_depth_thermal": 50,
+          "recommended_range": "44-50 mm"
+        },
+        {
+          "cooling_line_diameter_mm": 15.9,
+          "min_depth_structural": 63.6,
+          "max_depth_thermal": 70,
+          "recommended_range": "64-70 mm"
+        }
+      ],
+      "source_reference": "Section 9.2.5, Equation 9.19-9.21, Example p.534",
+      "related_rules": ["RULE_CH09_004", "RULE_CH09_007"],
+      "usage_notes": "Minimum depth = 4D to limit stress concentration. Maximum depth limited by thermal resistance. Adjust for different materials (aluminum: reduce max, H13: can increase)"
+    },
+    {
+      "table_id": "TABLE_CH09_006",
+      "name": "Cooling Line Pitch Guidelines",
+      "description": "Recommended cooling line spacing for temperature uniformity",
+      "table_type": "design_guidelines",
+      "columns": [
+        {
+          "name": "cooling_line_diameter_mm",
+          "type": "float",
+          "description": "Cooling line diameter"
+        },
+        {
+          "name": "min_pitch",
+          "type": "float",
+          "unit": "mm",
+          "description": "Minimum spacing (2D, tight pitch)"
+        },
+        {
+          "name": "typical_pitch",
+          "type": "float",
+          "unit": "mm",
+          "description": "Typical spacing (3D, balanced)"
+        },
+        {
+          "name": "max_pitch",
+          "type": "float",
+          "unit": "mm",
+          "description": "Maximum spacing (4D, wide pitch)"
+        },
+        {
+          "name": "application_note",
+          "type": "string",
+          "description": "When to use each pitch"
+        }
+      ],
+      "data": [
+        {
+          "cooling_line_diameter_mm": 4.76,
+          "min_pitch": 9.5,
+          "typical_pitch": 14.3,
+          "max_pitch": 19.0,
+          "application_note": "Tight pitch for thin walls, complex geometry"
+        },
+        {
+          "cooling_line_diameter_mm": 6.35,
+          "min_pitch": 12.7,
+          "typical_pitch": 19.0,
+          "max_pitch": 25.4,
+          "application_note": "Most common size, balanced performance"
+        },
+        {
+          "cooling_line_diameter_mm": 9.53,
+          "min_pitch": 19.0,
+          "typical_pitch": 28.6,
+          "max_pitch": 38.1,
+          "application_note": "Thicker walls, less critical uniformity"
+        },
+        {
+          "cooling_line_diameter_mm": 11.1,
+          "min_pitch": 22.2,
+          "typical_pitch": 33.3,
+          "max_pitch": 44.4,
+          "application_note": "Large parts, non-critical dimensions"
+        },
+        {
+          "cooling_line_diameter_mm": 15.9,
+          "min_pitch": 31.8,
+          "typical_pitch": 47.7,
+          "max_pitch": 63.6,
+          "application_note": "Very large molds, structural moldings"
+        }
+      ],
+      "source_reference": "Section 9.2.6, p.546-549",
+      "related_rules": ["RULE_CH09_002", "RULE_CH09_008"],
+      "usage_notes": "Tighter pitch improves uniformity but increases cost and component interference. Wide pitch for non-critical parts. Consider part geometry and warpage sensitivity"
+    },
+    {
+      "table_id": "TABLE_CH09_007",
+      "name": "Typical Plastic Thermal Properties for Cooling Calculations",
+      "description": "Key thermal properties for common thermoplastics used in cooling time estimation",
+      "table_type": "material_properties",
+      "columns": [
+        {
+          "name": "material",
+          "type": "string",
+          "description": "Thermoplastic material"
+        },
+        {
+          "name": "thermal_diffusivity",
+          "type": "float",
+          "unit": "m²/s",
+          "description": "α = k/(ρ*Cp)"
+        },
+        {
+          "name": "typical_melt_temp",
+          "type": "string",
+          "description": "Typical melt temperature range"
+        },
+        {
+          "name": "typical_eject_temp",
+          "type": "string",
+          "description": "Typical ejection temperature (DTUL/HDT)"
+        },
+        {
+          "name": "density",
+          "type": "float",
+          "unit": "kg/m³",
+          "description": "Density at room temperature"
+        }
+      ],
+      "data": [
+        {
+          "material": "ABS",
+          "thermal_diffusivity": "9.0e-8",
+          "typical_melt_temp": "220-260°C",
+          "typical_eject_temp": "95-110°C",
+          "density": 1050
+        },
+        {
+          "material": "Polycarbonate (PC)",
+          "thermal_diffusivity": "1.4e-7",
+          "typical_melt_temp": "280-320°C",
+          "typical_eject_temp": "125-135°C",
+          "density": 1200
+        },
+        {
+          "material": "Polypropylene (PP)",
+          "thermal_diffusivity": "8.5e-8",
+          "typical_melt_temp": "200-240°C",
+          "typical_eject_temp": "80-100°C",
+          "density": 905
+        },
+        {
+          "material": "Polyethylene (PE-HD)",
+          "thermal_diffusivity": "1.2e-7",
+          "typical_melt_temp": "180-220°C",
+          "typical_eject_temp": "70-90°C",
+          "density": 960
+        },
+        {
+          "material": "Nylon 6 (PA6)",
+          "thermal_diffusivity": "1.0e-7",
+          "typical_melt_temp": "240-280°C",
+          "typical_eject_temp": "100-120°C",
+          "density": 1140
+        },
+        {
+          "material": "TPE (Thermoplastic Elastomer)",
+          "thermal_diffusivity": "1.15e-7",
+          "typical_melt_temp": "180-220°C",
+          "typical_eject_temp": "80-100°C",
+          "density": 1100
+        }
+      ],
+      "source_reference": "Section 9.2.1, Appendix A, Examples throughout Chapter 9",
+      "related_rules": ["RULE_CH09_009", "RULE_CH09_010"],
+      "usage_notes": "Thermal diffusivity typically 8-15e-8 m²/s for most thermoplastics. Use actual material data sheet when available. Ejection temp should be DTUL or HDT from ASTM D648"
+    },
+    {
+      "table_id": "TABLE_CH09_008",
+      "name": "Stress Concentration Factors for Cooling Lines",
+      "description": "Stress concentration factors as function of cooling line depth-to-diameter ratio",
+      "table_type": "design_analysis",
+      "columns": [
+        {
+          "name": "depth_to_diameter_ratio",
+          "type": "float",
+          "description": "H_line / D_line"
+        },
+        {
+          "name": "stress_concentration_factor",
+          "type": "float",
+          "description": "Peak stress / nominal stress"
+        },
+        {
+          "name": "allowable_pressure_P20",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Max melt pressure for P20 (456 MPa fatigue)"
+        },
+        {
+          "name": "allowable_pressure_aluminum",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Max melt pressure for aluminum (166 MPa fatigue)"
+        }
+      ],
+      "data": [
+        {
+          "depth_to_diameter_ratio": 1.0,
+          "stress_concentration_factor": 3.3,
+          "allowable_pressure_P20": 138,
+          "allowable_pressure_aluminum": 50
+        },
+        {
+          "depth_to_diameter_ratio": 2.0,
+          "stress_concentration_factor": 2.9,
+          "allowable_pressure_P20": 157,
+          "allowable_pressure_aluminum": 57
+        },
+        {
+          "depth_to_diameter_ratio": 3.0,
+          "stress_concentration_factor": 2.7,
+          "allowable_pressure_P20": 169,
+          "allowable_pressure_aluminum": 61
+        },
+        {
+          "depth_to_diameter_ratio": 4.0,
+          "stress_concentration_factor": 2.6,
+          "allowable_pressure_P20": 175,
+          "allowable_pressure_aluminum": 64
+        },
+        {
+          "depth_to_diameter_ratio": 5.0,
+          "stress_concentration_factor": 2.5,
+          "allowable_pressure_P20": 182,
+          "allowable_pressure_aluminum": 66
+        }
+      ],
+      "source_reference": "Section 9.2.5, Figure 9.4, p.504-515",
+      "related_rules": ["RULE_CH09_004"],
+      "usage_notes": "Minimum depth/diameter ratio of 4 recommended for most applications. Higher ratios reduce stress but increase thermal resistance. Consider melt pressure: typical injection machines provide 100-200 MPa max"
+    },
+    {
+      "table_id": "TABLE_CH09_009",
+      "name": "Advanced Cooling Technique Comparison",
+      "description": "Comparison of advanced mold wall temperature control methods",
+      "table_type": "technology_comparison",
+      "columns": [
+        {
+          "name": "technique",
+          "type": "string",
+          "description": "Cooling/heating technique"
+        },
+        {
+          "name": "temperature_control",
+          "type": "string",
+          "description": "Level of temperature control"
+        },
+        {
+          "name": "heating_rate",
+          "type": "string",
+          "description": "Surface heating capability"
+        },
+        {
+          "name": "complexity",
+          "type": "string",
+          "description": "Implementation complexity"
+        },
+        {
+          "name": "cost_relative",
+          "type": "string",
+          "description": "Cost vs conventional"
+        },
+        {
+          "name": "typical_application",
+          "type": "string",
+          "description": "Best use cases"
+        }
+      ],
+      "data": [
+        {
+          "technique": "Conventional (continuous cooling)",
+          "temperature_control": "Static, 5-10°C variation",
+          "heating_rate": "None",
+          "complexity": "Low",
+          "cost_relative": "1x (baseline)",
+          "typical_application": "Standard molding, most applications"
+        },
+        {
+          "technique": "Pulsed cooling",
+          "temperature_control": "Dynamic, 50-100°C swing",
+          "heating_rate": "200°C in 6s (thin inserts)",
+          "complexity": "Very High",
+          "cost_relative": "3-5x",
+          "typical_application": "Tight tolerances, sensitive materials"
+        },
+        {
+          "technique": "Conduction heating",
+          "temperature_control": "Dynamic, 100-200°C rise",
+          "heating_rate": "High power density (250+ W/cm²)",
+          "complexity": "High",
+          "cost_relative": "2-3x",
+          "typical_application": "Foamed plastics, surface finish"
+        },
+        {
+          "technique": "Induction heating",
+          "temperature_control": "Dynamic, 50°C rise typical",
+          "heating_rate": "1000 W/cm² for 10s → 50°C",
+          "complexity": "Moderate-High",
+          "cost_relative": "2-3x",
+          "typical_application": "Fiber composites, gloss improvement, micromolding"
+        },
+        {
+          "technique": "Managed heat transfer (passive)",
+          "temperature_control": "Semi-dynamic, insulating layer",
+          "heating_rate": "Natural from melt contact",
+          "complexity": "Low-Moderate",
+          "cost_relative": "1.2-1.5x",
+          "typical_application": "Optical media, precise replication"
+        },
+        {
+          "technique": "Conformal cooling",
+          "temperature_control": "Improved uniformity",
+          "heating_rate": "Not applicable",
+          "complexity": "Moderate (AM/EDM required)",
+          "cost_relative": "2-4x",
+          "typical_application": "Complex 3D geometries, uniform cooling"
+        }
+      ],
+      "source_reference": "Sections 9.3, 9.4",
+      "related_rules": ["RULE_CH09_012", "RULE_CH09_013", "RULE_CH09_014"],
+      "usage_notes": "Conventional adequate for 90%+ applications. Advanced techniques justified for demanding quality requirements, complex geometries, or high-value parts"
+    }
+  ],
+  "extraction_metadata": {
+    "total_tables_extracted": 9,
+    "extraction_date": "2025-12-03",
+    "extraction_method": "Manual extraction from Chapter 9 tables and specifications",
+    "quality_confidence": 0.95,
+    "notes": "Tables include controller specs, standard plugs, material properties, coolant properties, design guidelines, and advanced technique comparisons"
+  }
+}

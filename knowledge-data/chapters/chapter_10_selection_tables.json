@@ -1,0 +1,460 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": 10,
+    "chapter_title": "Shrinkage and Warpage",
+    "source_document": "Injection Mold Design Engineering - Chapter 10",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "table_metadata": {
+    "total_tables": 3,
+    "table_types": {
+      "shrinkage_rates_by_material": 1,
+      "tolerance_guidelines": 1,
+      "filler_properties": 1
+    },
+    "notes": "Selection tables for material shrinkage rates, SPI tolerance standards, and filler properties. PVT coefficients mentioned but detailed data is in Appendix A."
+  },
+  "tables": [
+    {
+      "table_id": "TABLE_CH10_001",
+      "name": "Material Shrinkage Rates by Polymer Type",
+      "description": "Typical volumetric and linear shrinkage ranges for common amorphous and semicrystalline polymers. Data from Chapter 10 examples and Section 10.2.",
+      "table_type": "material_selection",
+      "columns": [
+        {
+          "name": "material",
+          "type": "string",
+          "description": "Polymer material name or abbreviation"
+        },
+        {
+          "name": "material_type",
+          "type": "string",
+          "enum": ["amorphous", "semicrystalline"],
+          "description": "Crystallinity classification"
+        },
+        {
+          "name": "volumetric_shrinkage_pct_min",
+          "type": "float",
+          "unit": "%",
+          "description": "Minimum expected volumetric shrinkage"
+        },
+        {
+          "name": "volumetric_shrinkage_pct_max",
+          "type": "float",
+          "unit": "%",
+          "description": "Maximum expected volumetric shrinkage"
+        },
+        {
+          "name": "linear_shrinkage_pct_min",
+          "type": "float",
+          "unit": "%",
+          "description": "Minimum expected linear shrinkage (isotropic)"
+        },
+        {
+          "name": "linear_shrinkage_pct_max",
+          "type": "float",
+          "unit": "%",
+          "description": "Maximum expected linear shrinkage (isotropic)"
+        },
+        {
+          "name": "anisotropic_ratio",
+          "type": "string",
+          "description": "Typical flow/transverse shrinkage ratio for filled grades"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "description": "Additional material-specific considerations"
+        }
+      ],
+      "data": [
+        {
+          "material": "ABS (Acrylonitrile Butadiene Styrene)",
+          "material_type": "amorphous",
+          "volumetric_shrinkage_pct_min": 1.0,
+          "volumetric_shrinkage_pct_max": 2.5,
+          "linear_shrinkage_pct_min": 0.3,
+          "linear_shrinkage_pct_max": 0.8,
+          "anisotropic_ratio": "1.0-1.2 (low orientation)",
+          "notes": "Example: Cycolac MG47 at 66 MPa, 132°C → S_v=1.55%, S_L=0.52%. With 15% glass fiber: S_L_flow=0.18%, S_L_trans=0.35%"
+        },
+        {
+          "material": "PC (Polycarbonate)",
+          "material_type": "amorphous",
+          "volumetric_shrinkage_pct_min": 1.5,
+          "volumetric_shrinkage_pct_max": 2.5,
+          "linear_shrinkage_pct_min": 0.5,
+          "linear_shrinkage_pct_max": 0.7,
+          "anisotropic_ratio": "1.0-1.1 (low orientation)",
+          "notes": "High strength, good dimensional stability"
+        },
+        {
+          "material": "PS (Polystyrene)",
+          "material_type": "amorphous",
+          "volumetric_shrinkage_pct_min": 0.9,
+          "volumetric_shrinkage_pct_max": 1.8,
+          "linear_shrinkage_pct_min": 0.3,
+          "linear_shrinkage_pct_max": 0.6,
+          "anisotropic_ratio": "1.0 (minimal orientation)",
+          "notes": "Low shrinkage, good dimensional stability. HIPS used as diagnostic material for warpage testing."
+        },
+        {
+          "material": "PMMA (Acrylic)",
+          "material_type": "amorphous",
+          "volumetric_shrinkage_pct_min": 1.2,
+          "volumetric_shrinkage_pct_max": 2.4,
+          "linear_shrinkage_pct_min": 0.4,
+          "linear_shrinkage_pct_max": 0.8,
+          "anisotropic_ratio": "1.0-1.1 (low orientation)",
+          "notes": "Optical clarity, moderate shrinkage"
+        },
+        {
+          "material": "PP (Polypropylene)",
+          "material_type": "semicrystalline",
+          "volumetric_shrinkage_pct_min": 3.0,
+          "volumetric_shrinkage_pct_max": 7.5,
+          "linear_shrinkage_pct_min": 1.0,
+          "linear_shrinkage_pct_max": 2.5,
+          "anisotropic_ratio": "1.5-2.0 (high orientation possible)",
+          "notes": "High shrinkage, cooling rate sensitive, colorants act as nucleators. Table 10.1 validation study used PP."
+        },
+        {
+          "material": "PA6 (Nylon 6)",
+          "material_type": "semicrystalline",
+          "volumetric_shrinkage_pct_min": 2.4,
+          "volumetric_shrinkage_pct_max": 6.0,
+          "linear_shrinkage_pct_min": 0.8,
+          "linear_shrinkage_pct_max": 2.0,
+          "anisotropic_ratio": "1.3-1.8 (moderate to high orientation)",
+          "notes": "Hygroscopic, shrinkage affected by moisture content"
+        },
+        {
+          "material": "PA66 (Nylon 66)",
+          "material_type": "semicrystalline",
+          "volumetric_shrinkage_pct_min": 4.5,
+          "volumetric_shrinkage_pct_max": 6.0,
+          "linear_shrinkage_pct_min": 1.5,
+          "linear_shrinkage_pct_max": 2.0,
+          "anisotropic_ratio": "1.3-1.8 (moderate to high orientation)",
+          "notes": "Higher shrinkage than PA6, hygroscopic"
+        },
+        {
+          "material": "POM (Acetal / Delrin)",
+          "material_type": "semicrystalline",
+          "volumetric_shrinkage_pct_min": 9.0,
+          "volumetric_shrinkage_pct_max": 10.0,
+          "linear_shrinkage_pct_min": 3.0,
+          "linear_shrinkage_pct_max": 3.5,
+          "anisotropic_ratio": "1.5-2.0 (high orientation possible)",
+          "notes": "Example: Delrin 500 shows 10% relative volumetric change → 3.5% linear shrinkage. Very high shrinkage."
+        },
+        {
+          "material": "PBT (Polybutylene Terephthalate)",
+          "material_type": "semicrystalline",
+          "volumetric_shrinkage_pct_min": 3.0,
+          "volumetric_shrinkage_pct_max": 6.0,
+          "linear_shrinkage_pct_min": 1.0,
+          "linear_shrinkage_pct_max": 2.0,
+          "anisotropic_ratio": "1.3-1.7 (moderate to high orientation)",
+          "notes": "Engineering plastic, moderate to high shrinkage"
+        },
+        {
+          "material": "PE (Polyethylene)",
+          "material_type": "semicrystalline",
+          "volumetric_shrinkage_pct_min": 4.5,
+          "volumetric_shrinkage_pct_max": 15.0,
+          "linear_shrinkage_pct_min": 1.5,
+          "linear_shrinkage_pct_max": 5.0,
+          "anisotropic_ratio": "1.5-2.0 (high orientation possible)",
+          "notes": "Very high shrinkage, especially HDPE. Wide range due to density variations (LDPE, HDPE)."
+        }
+      ],
+      "usage_guidelines": {
+        "amorphous_materials": "Lower shrinkage (0.4-0.8% linear), more predictable, easier to achieve tight tolerances. Prefer for ±0.1% tolerance applications.",
+        "semicrystalline_materials": "Higher shrinkage (1.0-3.0% linear), more process-sensitive, tight tolerances require careful control and prototype molding.",
+        "filled_materials": "30-50% shrinkage reduction with glass/mineral fillers. Glass fiber causes anisotropic shrinkage (flow direction lower).",
+        "tolerance_selection": "Use mid-range shrinkage for specification. Add ±0.1% for steel safe design (cavity low, core high)."
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008", "EQ_CH10_009", "EQ_CH10_010"],
+        "rules": ["RULE_CH10_004", "RULE_CH10_005"],
+        "source_section": "10.1.4, 10.1.5, 10.2.3"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Data compiled from Chapter 10 examples (ABS, acetal), typical ranges from Section 10.2, and anisotropic example (15% glass-filled ABS)."
+    },
+    {
+      "table_id": "TABLE_CH10_002",
+      "name": "SPI Tolerance Guidelines for Injection Molded Parts",
+      "description": "Society of the Plastics Industry (SPI) dimensional tolerance standards for injection molded plastic parts. Tight tolerances require controlled processing and potentially prototype molding.",
+      "table_type": "design_specification",
+      "columns": [
+        {
+          "name": "tolerance_class",
+          "type": "string",
+          "description": "SPI tolerance classification"
+        },
+        {
+          "name": "tolerance_percentage",
+          "type": "string",
+          "unit": "%",
+          "description": "Tolerance as percentage of dimension"
+        },
+        {
+          "name": "example_100mm_dimension_mm",
+          "type": "float",
+          "unit": "mm",
+          "description": "Tolerance for 100mm dimension example"
+        },
+        {
+          "name": "achievability",
+          "type": "string",
+          "description": "Difficulty and requirements to achieve"
+        },
+        {
+          "name": "material_preference",
+          "type": "string",
+          "description": "Preferred material types"
+        },
+        {
+          "name": "process_requirements",
+          "type": "string",
+          "description": "Process control and monitoring needs"
+        },
+        {
+          "name": "design_requirements",
+          "type": "string",
+          "description": "Design considerations and best practices"
+        },
+        {
+          "name": "typical_applications",
+          "type": "string",
+          "description": "Common use cases for this tolerance class"
+        }
+      ],
+      "data": [
+        {
+          "tolerance_class": "Tight (Fine)",
+          "tolerance_percentage": "±0.1%",
+          "example_100mm_dimension_mm": 0.1,
+          "achievability": "Difficult - requires controlled processing, monitoring, steel safe design, often prototype molding",
+          "material_preference": "Amorphous polymers preferred (ABS, PC, PS, PMMA). Semicrystalline very difficult (PP, PA, POM).",
+          "process_requirements": "Packing pressure monitoring, stable temperatures (±2°C), extended packing time, process validation",
+          "design_requirements": "Steel safe design, uniform wall thickness, balanced feed system, tight cooling line pitch, simulation validation",
+          "typical_applications": "Precision assemblies, optical components, tight-fit mechanisms, medical devices, consumer electronics housings"
+        },
+        {
+          "tolerance_class": "Standard (Commercial)",
+          "tolerance_percentage": "±0.4%",
+          "example_100mm_dimension_mm": 0.4,
+          "achievability": "Achievable with good design practices and mid-range processing. Most common industrial tolerance.",
+          "material_preference": "Most materials achievable with proper design. Both amorphous and semicrystalline acceptable.",
+          "process_requirements": "Mid-range processing conditions (50-80% packing pressure), stable operation, no special monitoring needed",
+          "design_requirements": "Good design practices: uniform thickness, balanced gates, adequate cooling, generous fillets",
+          "typical_applications": "General assemblies, functional parts, moderate-fit requirements, automotive components, appliance parts"
+        },
+        {
+          "tolerance_class": "Commercial (Loose)",
+          "tolerance_percentage": ">±0.4%",
+          "example_100mm_dimension_mm": 0.5,
+          "achievability": "Easily achievable with all materials and standard processing. No special measures needed.",
+          "material_preference": "All materials suitable, including high-shrinkage semicrystalline polymers",
+          "process_requirements": "Standard processing conditions, no special control needed",
+          "design_requirements": "Standard design practices sufficient, no special considerations",
+          "typical_applications": "Non-critical dimensions, aesthetic parts, loose-fit assemblies, protective covers, packaging"
+        }
+      ],
+      "tolerance_achievement_strategies": {
+        "tight_tolerance_design": [
+          "Use steel safe mold design (cavity -0.1%, core +0.1% from expected shrinkage)",
+          "Implement prototype molding to validate shrinkage before production mold",
+          "Use computer simulation to predict shrinkage distribution",
+          "Leave critical features (bosses, snap fits) semi-finished until after testing",
+          "Maximize uniformity: wall thickness, cooling, feed system, part thickness"
+        ],
+        "tight_tolerance_processing": [
+          "Monitor and control packing pressure (data acquisition recommended)",
+          "Maintain stable melt and mold temperatures (±2°C)",
+          "Extend packing time until part weight stabilizes",
+          "Use packing pressure profiling to control shrinkage distribution",
+          "Validate process with gauge R&R studies (±3µm typical for dimensional measurements)"
+        ],
+        "standard_tolerance_design": [
+          "Use mid-range shrinkage estimates from material supplier",
+          "Ensure uniform wall thickness and generous fillets",
+          "Design balanced feed system with adequate cooling",
+          "Standard steel safe practices acceptable"
+        ],
+        "standard_tolerance_processing": [
+          "Mid-range processing conditions (melt temp, mold temp, packing pressure)",
+          "Packing pressure 50-80% of filling pressure",
+          "Standard cycle time and cooling time",
+          "No special monitoring required"
+        ]
+      },
+      "shrinkage_process_window": {
+        "tight_tolerance_window": "Very narrow - typically ±0.05% shrinkage variation allowed",
+        "standard_tolerance_window": "Moderate - typically ±0.2% shrinkage variation acceptable",
+        "commercial_tolerance_window": "Wide - typically ±0.5% or more shrinkage variation acceptable"
+      },
+      "cost_implications": {
+        "tight_tolerance_premium": "20-50% higher mold cost (simulation, prototype, monitoring), 10-30% higher piece price (slower cycle, monitoring)",
+        "standard_tolerance_baseline": "Baseline cost - most economical for high-volume production",
+        "commercial_tolerance_savings": "5-15% lower mold cost (simpler design), standard piece price"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_008"],
+        "rules": ["RULE_CH10_001", "RULE_CH10_009", "RULE_CH10_010"],
+        "standards": ["SPI Plastics Engineering Handbook", "ASTM D955 (Shrinkage Test Method)"],
+        "source_section": "10.1 Introduction, 10.2.1, 10.2.6"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "SPI standards referenced in lines 180-189. Tight tolerance (±0.1%) and standard tolerance (±0.4%) explicitly mentioned. Achievement strategies synthesized from Sections 10.2.1 and 10.2.6."
+    },
+    {
+      "table_id": "TABLE_CH10_003",
+      "name": "Filler Properties for Shrinkage Control",
+      "description": "Physical properties of common fillers used to reduce plastic shrinkage. Extracted from Table 10.2 in Section 10.2.4. Fillers have very low coefficient of thermal expansion compared to plastics.",
+      "table_type": "material_selection",
+      "columns": [
+        {
+          "name": "filler",
+          "type": "string",
+          "description": "Filler material name"
+        },
+        {
+          "name": "density_kg_per_m3",
+          "type": "integer",
+          "unit": "kg/m³",
+          "description": "Material density"
+        },
+        {
+          "name": "cte_um_per_m_per_C",
+          "type": "float",
+          "unit": "µm/m°C",
+          "description": "Coefficient of thermal expansion"
+        },
+        {
+          "name": "significant_anisotropy",
+          "type": "string",
+          "enum": ["Yes", "No"],
+          "description": "Whether filler causes anisotropic shrinkage behavior"
+        },
+        {
+          "name": "shrinkage_reduction_typical_pct",
+          "type": "string",
+          "description": "Typical shrinkage reduction range"
+        },
+        {
+          "name": "applications",
+          "type": "string",
+          "description": "Common uses and benefits"
+        },
+        {
+          "name": "considerations",
+          "type": "string",
+          "description": "Design and processing considerations"
+        }
+      ],
+      "data": [
+        {
+          "filler": "Glass Fiber",
+          "density_kg_per_m3": 2600,
+          "cte_um_per_m_per_C": 3.0,
+          "significant_anisotropy": "Yes",
+          "shrinkage_reduction_typical_pct": "30-50% (proportional to volumetric loading)",
+          "applications": "Dimensional stability, strength increase in flow direction, tight tolerance applications",
+          "considerations": "Causes anisotropic shrinkage (flow direction 0.5-0.7× transverse). Abrasive to mold surfaces. Visible fibers on surface."
+        },
+        {
+          "filler": "Glass Bead",
+          "density_kg_per_m3": 2600,
+          "cte_um_per_m_per_C": 3.0,
+          "significant_anisotropy": "No",
+          "shrinkage_reduction_typical_pct": "30-50% (proportional to volumetric loading)",
+          "applications": "Isotropic dimensional stability, improved surface finish vs glass fiber",
+          "considerations": "Maintains isotropic shrinkage (no orientation effect). Less abrasive than fiber. Better surface finish."
+        },
+        {
+          "filler": "Mica Powder",
+          "density_kg_per_m3": 2800,
+          "cte_um_per_m_per_C": 10.0,
+          "significant_anisotropy": "No",
+          "shrinkage_reduction_typical_pct": "25-40% (proportional to volumetric loading)",
+          "applications": "Dimensional stability, electrical insulation, improved stiffness",
+          "considerations": "Higher CTE than glass (but still 10× lower than plastics). Good surface finish. Electrically insulating."
+        },
+        {
+          "filler": "Carbon Black",
+          "density_kg_per_m3": 2000,
+          "cte_um_per_m_per_C": 0.5,
+          "significant_anisotropy": "No",
+          "shrinkage_reduction_typical_pct": "10-25% (lower loading typical)",
+          "applications": "UV resistance, electrical conductivity, color (black), shrinkage reduction",
+          "considerations": "Lowest CTE of all fillers. Provides UV protection. Electrically conductive. Black color limits applications."
+        },
+        {
+          "filler": "Rubber Particles",
+          "density_kg_per_m3": 1500,
+          "cte_um_per_m_per_C": 80.0,
+          "significant_anisotropy": "No",
+          "shrinkage_reduction_typical_pct": "Minimal or increases shrinkage",
+          "applications": "Impact modification, flexibility, toughness (not shrinkage control)",
+          "considerations": "High CTE (similar to plastics) - not effective for shrinkage reduction. Used as impact modifier (e.g., HIPS, ABS)."
+        }
+      ],
+      "plastic_comparison": {
+        "typical_plastic_cte": "100 µm/m°C (e.g., ABS, PP, PA)",
+        "cte_reduction_factor": "Glass/carbon fillers 10-200× lower CTE than neat plastics",
+        "volumetric_loading_calculation": "vol_filler = (weight_pct / filler_density) / ((weight_pct / filler_density) + ((100 - weight_pct) / resin_density))"
+      },
+      "design_example": {
+        "material": "ABS + 15% glass fiber by weight",
+        "calculation": "15% wt glass (ρ=2600) in ABS (ρ=1040) → 6% volume glass → 94% shrinkage factor",
+        "neat_shrinkage": "S_v = 1.55%",
+        "filled_shrinkage": "S_v = 0.94 × 1.55% = 1.46%",
+        "reduction_achieved": "0.09% absolute, 6% relative reduction",
+        "anisotropic_behavior": "Flow: 0.18%, Transverse: 0.35% (factor a=0.5)"
+      },
+      "filler_selection_guidelines": {
+        "dimensional_stability_priority": "Glass bead or glass fiber (isotropic vs anisotropic trade-off)",
+        "strength_priority": "Glass fiber (aligned in flow direction)",
+        "surface_finish_priority": "Glass bead or mica (avoid glass fiber)",
+        "electrical_properties": "Mica (insulation) or carbon black (conductivity)",
+        "uv_resistance": "Carbon black",
+        "impact_resistance": "Rubber particles (not for shrinkage control)",
+        "cost_sensitivity": "Carbon black or mica (glass fiber most expensive)"
+      },
+      "typical_loading_ranges": {
+        "glass_fiber": "10-40% by weight (3-15% by volume typical)",
+        "glass_bead": "15-40% by weight (5-15% by volume typical)",
+        "mica": "10-30% by weight (3-10% by volume typical)",
+        "carbon_black": "1-3% by weight (0.5-2% by volume typical)",
+        "rubber": "5-20% by weight (impact modification)"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_009", "EQ_CH10_010"],
+        "rules": ["RULE_CH10_005"],
+        "source_section": "10.2.4, Table 10.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Table 10.2 (lines 541-549) provides exact filler properties. Example calculation for 15% glass-filled ABS from lines 380-402. Shrinkage reduction proportional to volumetric loading."
+    }
+  ],
+  "usage_notes": [
+    "These selection tables provide quick-reference data for material selection, tolerance specification, and filler selection decisions",
+    "Material shrinkage ranges are typical values - actual shrinkage depends on processing conditions (pressure, temperature, cooling rate)",
+    "SPI tolerance guidelines represent industry standards - tighter tolerances possible with specialized processes but at higher cost",
+    "Filler selection involves trade-offs between shrinkage reduction, anisotropy, surface finish, strength, and cost",
+    "Always validate shrinkage predictions with material supplier data, prototype molding, or prior mold experience for critical applications"
+  ],
+  "cross_references": {
+    "related_tables_in_other_chapters": [
+      {"chapter": "Appendix A", "table": "Material Properties", "relevance": "PVT coefficients (b1-b6) for 15+ polymers, no-flow temperatures"},
+      {"chapter": 3, "table": "Cost Factors", "relevance": "Mold cost increases for tight tolerances"},
+      {"chapter": 9, "table": "Cooling Parameters", "relevance": "Mold temperature affects shrinkage rate"}
+    ]
+  }
+}

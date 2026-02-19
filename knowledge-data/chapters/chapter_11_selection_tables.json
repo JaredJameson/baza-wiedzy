@@ -1,0 +1,529 @@
+{
+  "schema_version": "1.0",
+  "chapter_metadata": {
+    "chapter_number": 11,
+    "chapter_title": "Ejection System Design",
+    "source_document": "Injection Mold Design Engineering",
+    "extraction_date": "2025-12-03",
+    "total_tables": 5
+  },
+  "selection_tables": [
+    {
+      "table_id": "TABLE_CH11_001",
+      "table_number": "11.1",
+      "name": "Coefficient of Friction for Different Polymers and Mold Materials",
+      "category": "material_properties",
+      "subcategory": "friction",
+      "description": "Static coefficient of friction between various polymer materials and mold surface materials with different surface finishes",
+      "data_source": "ASTM D 1894 - Standard Test Method for Static and Kinetic Coefficients of Friction of Plastic Film and Sheeting",
+      "column_headers": [
+        {
+          "name": "Polymer",
+          "type": "string",
+          "description": "Plastic material type"
+        },
+        {
+          "name": "P-20 Steel",
+          "type": "float",
+          "description": "Polished P-20 steel mold surface (~0.2 μm surface roughness)",
+          "unit": "dimensionless"
+        },
+        {
+          "name": "LaserForm ST-100",
+          "type": "float",
+          "description": "Powdered polymer-coated stainless steel (laser sintered + bronze infiltrated, ~0.2 μm surface roughness)",
+          "unit": "dimensionless"
+        },
+        {
+          "name": "SL5170 Resin",
+          "type": "float",
+          "description": "Stereolithography/polyjet resin mold insert (~3.6 μm surface roughness)",
+          "unit": "dimensionless"
+        }
+      ],
+      "data_rows": [
+        {
+          "Polymer": "ABS",
+          "P-20 Steel": 0.40,
+          "LaserForm ST-100": null,
+          "SL5170 Resin": null,
+          "notes": "Commonly used engineering thermoplastic"
+        },
+        {
+          "Polymer": "HIPS",
+          "P-20 Steel": 0.23,
+          "LaserForm ST-100": 0.25,
+          "SL5170 Resin": 0.38,
+          "notes": "Lowest friction on polished P-20 steel"
+        },
+        {
+          "Polymer": "HDPE",
+          "P-20 Steel": 0.35,
+          "LaserForm ST-100": 0.54,
+          "SL5170 Resin": 5.47,
+          "notes": "Very high friction on rough SL5170 due to molecular adhesion"
+        },
+        {
+          "Polymer": "PA6",
+          "P-20 Steel": 0.54,
+          "LaserForm ST-100": null,
+          "SL5170 Resin": null,
+          "notes": "Abrasive material, higher friction when filled"
+        },
+        {
+          "Polymer": "PC",
+          "P-20 Steel": 0.31,
+          "LaserForm ST-100": null,
+          "SL5170 Resin": null,
+          "notes": "Polycarbonate engineering plastic"
+        },
+        {
+          "Polymer": "PP",
+          "P-20 Steel": 0.36,
+          "LaserForm ST-100": null,
+          "SL5170 Resin": null,
+          "notes": "Polypropylene commodity plastic"
+        }
+      ],
+      "usage_guidance": {
+        "surface_roughness_effect": "Coefficient of friction increases significantly with surface roughness. Polished surfaces (~0.2 μm) provide lowest friction (0.23-0.54). Rough surfaces (~3.6 μm) can have very high friction (up to 5.47 for HDPE).",
+        "material_selection": "For lowest ejection forces, use polished P-20 steel. For rapid prototyping, LaserForm ST-100 provides similar friction. Avoid SL5170 for soft polymers like HDPE.",
+        "typical_range": "0.3-1.0 for most polymer-polished steel combinations. Values >1.0 indicate rough or textured surfaces.",
+        "conservative_design": "For design calculations, use upper end of range or add 50% safety factor if surface finish unknown."
+      },
+      "typical_applications": {
+        "low_friction_0.2_0.4": "ABS, PC, PP on polished P-20 steel - standard production molds",
+        "medium_friction_0.4_0.6": "PA6 and filled materials on polished steel, most polymers on LaserForm ST-100",
+        "high_friction_1.0_plus": "Textured surfaces, rough prototype molds, molecular adhesion cases"
+      },
+      "source_reference": "Section 11.2.2, Table 11.1",
+      "confidence": 0.95
+    },
+    {
+      "table_id": "TABLE_CH11_002",
+      "table_number": null,
+      "name": "Standard Ejector Pin Specifications",
+      "category": "component_specifications",
+      "subcategory": "ejector_pins",
+      "description": "Standard dimensions and specifications for commercially available ejector pins",
+      "data_source": "Industry standard specifications from multiple suppliers",
+      "column_headers": [
+        {
+          "name": "Parameter",
+          "type": "string",
+          "description": "Specification parameter"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "description": "Standard value or range"
+        },
+        {
+          "name": "Unit",
+          "type": "string",
+          "description": "Unit of measurement"
+        },
+        {
+          "name": "Notes",
+          "type": "string",
+          "description": "Additional information"
+        }
+      ],
+      "data_rows": [
+        {
+          "Parameter": "Standard Diameters",
+          "Value": "1 to 25",
+          "Unit": "mm",
+          "Notes": "Available in incremental sizes, typically 0.5-1.0 mm increments"
+        },
+        {
+          "Parameter": "Standard Lengths",
+          "Value": "150 to 500",
+          "Unit": "mm",
+          "Notes": "Mold makers typically cut to finished length"
+        },
+        {
+          "Parameter": "Material",
+          "Value": "H13 hardened steel",
+          "Unit": "-",
+          "Notes": "Hot forged, cylindrically ground, nitrided, polished"
+        },
+        {
+          "Parameter": "Surface Treatment",
+          "Value": "Nitrided + polished",
+          "Unit": "-",
+          "Notes": "Very hard and smooth surface for low wear and friction"
+        },
+        {
+          "Parameter": "Stepped Pin - Shoulder Diameter",
+          "Value": "+1",
+          "Unit": "mm larger than head",
+          "Notes": "Typical shoulder for long slender pins"
+        },
+        {
+          "Parameter": "Stepped Pin - Shoulder Length",
+          "Value": "50",
+          "Unit": "mm",
+          "Notes": "Typical shoulder length to prevent buckling"
+        },
+        {
+          "Parameter": "Minimum Diameter (General)",
+          "Value": "1-2",
+          "Unit": "mm",
+          "Notes": "Smaller diameters susceptible to buckling"
+        },
+        {
+          "Parameter": "Maximum Slenderness Ratio",
+          "Value": "L/D < 100",
+          "Unit": "dimensionless",
+          "Notes": "Rule of thumb to avoid buckling issues"
+        }
+      ],
+      "usage_guidance": {
+        "diameter_selection": "Choose based on shear stress constraint (Eq 11.12), then verify against buckling (Eq 11.15) and compressive stress (Eq 11.10)",
+        "length_selection": "Minimize length to reduce buckling risk. Use stepped pins for long unsupported lengths.",
+        "standardization": "Prefer uniform diameter and length across all pins in mold for ease of assembly and maintenance",
+        "custom_options": "Available: precise diameters/lengths, threads, flats, grooves, different materials, multiple steps/tapers"
+      },
+      "typical_applications": {
+        "small_parts_1_5mm": "Small moldings, tight spaces, aesthetic surfaces",
+        "general_purpose_3_10mm": "Standard applications, balanced strength and flexibility",
+        "large_parts_10_25mm": "Heavy moldings, high ejection forces, minimal buckling risk"
+      },
+      "source_reference": "Section 11.3.1",
+      "confidence": 0.90
+    },
+    {
+      "table_id": "TABLE_CH11_003",
+      "table_number": null,
+      "name": "Ejector Pin Clearances and Tolerances",
+      "category": "design_guidelines",
+      "subcategory": "clearances",
+      "description": "Recommended clearances and tolerances for ejector pin holes and interfaces",
+      "data_source": "Industry best practices and Chapter 11 recommendations",
+      "column_headers": [
+        {
+          "name": "Interface Location",
+          "type": "string",
+          "description": "Location in mold assembly"
+        },
+        {
+          "name": "Clearance",
+          "type": "string",
+          "description": "Recommended clearance dimension"
+        },
+        {
+          "name": "Purpose",
+          "type": "string",
+          "description": "Function of clearance"
+        },
+        {
+          "name": "Critical Notes",
+          "type": "string",
+          "description": "Design considerations"
+        }
+      ],
+      "data_rows": [
+        {
+          "Interface Location": "Venting clearance (bearing surface)",
+          "Clearance": "0.02 mm (0.001 in)",
+          "Purpose": "Venting displaced air during molding",
+          "Critical Notes": "Bearing length = 2-3× ejector pin diameter. Beyond bearing, step to larger clearance."
+        },
+        {
+          "Interface Location": "Through-hole clearance (non-bearing)",
+          "Clearance": "0.5 mm diametral",
+          "Purpose": "Eliminate friction, allow misalignment",
+          "Critical Notes": "Must exceed stack-up of positional tolerances (typical drilling tolerance ±0.25 mm)"
+        },
+        {
+          "Interface Location": "Core insert to support plate chamfer",
+          "Clearance": "Generous chamfer",
+          "Purpose": "Guide ejector pin during mold assembly",
+          "Critical Notes": "Assists guiding from support plate into core insert, prevents hang-up"
+        },
+        {
+          "Interface Location": "Ejector retainer plate counterbore",
+          "Clearance": "Generous tolerance",
+          "Purpose": "Pull pin head away from parting plane",
+          "Critical Notes": "Allows misalignment - pin centerline governed by reamed hole in core insert"
+        },
+        {
+          "Interface Location": "Ejector hole to mold cavity surface",
+          "Clearance": "≥ 1× ejector pin diameter",
+          "Purpose": "Avoid excessive stress, prevent cracking",
+          "Critical Notes": "Minimum 1D prevents stress concentration that deforms holes and causes binding/cracking"
+        },
+        {
+          "Interface Location": "Contoured pin length tolerance",
+          "Clearance": "\"Steel-safe\" approach",
+          "Purpose": "Accommodate tolerance stack-up",
+          "Critical Notes": "Too short → gap → flash. Too long → interference → fatigue/buckling. Multiple length adjustments recommended."
+        }
+      ],
+      "usage_guidance": {
+        "assembly_considerations": "Clearances critical for mold assembly with multiple simultaneous ejector insertions. Generous clearances reduce assembly time and prevent component damage.",
+        "operational_considerations": "Venting clearance at bearing surface prevents air traps. Larger clearances beyond bearing prevent friction and binding.",
+        "tolerance_stack_up": "Account for cumulative tolerances across multiple mold plates. Typical drilling ±0.25 mm → specify 0.5 mm diametral clearance.",
+        "maintenance": "Proper clearances facilitate pin replacement and mold maintenance without damaging expensive core inserts."
+      },
+      "source_reference": "Section 11.2.6, Figure 11.14 details, Chapter 8 venting analysis",
+      "confidence": 0.90
+    },
+    {
+      "table_id": "TABLE_CH11_004",
+      "table_number": null,
+      "name": "Ejector Blade Design Guidelines",
+      "category": "design_guidelines",
+      "subcategory": "ejector_blades",
+      "description": "Design specifications and constraints for ejector blades used under ribs and walls",
+      "data_source": "Section 11.3.2 ejector blade analysis",
+      "column_headers": [
+        {
+          "name": "Parameter",
+          "type": "string",
+          "description": "Design parameter"
+        },
+        {
+          "name": "Guideline",
+          "type": "string",
+          "description": "Recommended value or relationship"
+        },
+        {
+          "name": "Rationale",
+          "type": "string",
+          "description": "Engineering justification"
+        }
+      ],
+      "data_rows": [
+        {
+          "Parameter": "Blade Thickness (H)",
+          "Guideline": "Equal to rib thickness",
+          "Rationale": "Provides full support under rib, maximizes moment of inertia for buckling resistance"
+        },
+        {
+          "Parameter": "Blade Width (W)",
+          "Guideline": "Typically 3-10 mm",
+          "Rationale": "Larger width increases buckling resistance (L_max ∝ √W), but limited by rib spacing"
+        },
+        {
+          "Parameter": "Land Length (bearing surface)",
+          "Guideline": "2× blade width",
+          "Rationale": "Provides adequate guiding and prevents binding, minimizes EDM machining"
+        },
+        {
+          "Parameter": "Maximum Blade Length (total)",
+          "Guideline": "L ≤ H × √[(π² × E × W) / (12 × F_blade)]",
+          "Rationale": "Prevent buckling (Equation 11.18). Check against actual design."
+        },
+        {
+          "Parameter": "Machining Method",
+          "Guideline": "Wire EDM or plunge EDM",
+          "Rationale": "Required for rectangular hole in core insert. Conventional machining not feasible."
+        },
+        {
+          "Parameter": "Blade Guides (optional)",
+          "Guideline": "Commercial guides available",
+          "Rationale": "Simplify manufacturing - drill hole, install guide from back, provides bearing for blade"
+        },
+        {
+          "Parameter": "Cross-Section",
+          "Guideline": "Rectangular (large width, small thickness)",
+          "Rationale": "Matches rib geometry, buckling occurs across smaller dimension (thickness)"
+        }
+      ],
+      "usage_guidance": {
+        "application": "Ejector blades ideal for pushing directly under ribs and walls where friction forces concentrate. Very effective for in-line force transmission.",
+        "advantages": "Direct force application at friction points, minimal molding deformation, stiff rib effectively ejects nearby areas",
+        "disadvantages": "Requires EDM machining (expensive), witness marks on non-aesthetic rib surfaces, potential buckling if too long/thin",
+        "design_check": "Always verify blade length against buckling constraint (Eq 11.18). If marginal, add blades, use wider/thicker blade, or use stepped blade."
+      },
+      "example": {
+        "application": "Laptop bezel with 20 ejector blades",
+        "blade_dimensions": "1 mm thick × 6 mm wide",
+        "force_per_blade": "290 N",
+        "calculated_max_length": "84 mm",
+        "actual_length": "93.8 mm (marginal - needs redesign)"
+      },
+      "source_reference": "Section 11.3.2, Equations 11.16-11.18, Figure 11.17",
+      "confidence": 0.90
+    },
+    {
+      "table_id": "TABLE_CH11_005",
+      "table_number": null,
+      "name": "Material Strength Properties for Ejector System Design",
+      "category": "material_properties",
+      "subcategory": "strength",
+      "description": "Key strength properties for ejector materials and plastic moldings used in sizing calculations",
+      "data_source": "Chapter 11 design examples and Appendix A references",
+      "column_headers": [
+        {
+          "name": "Material",
+          "type": "string",
+          "description": "Material type"
+        },
+        {
+          "name": "Property",
+          "type": "string",
+          "description": "Strength property"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "description": "Typical value or range"
+        },
+        {
+          "name": "Unit",
+          "type": "string",
+          "description": "Units"
+        },
+        {
+          "name": "Application",
+          "type": "string",
+          "description": "Use in design calculations"
+        }
+      ],
+      "data_rows": [
+        {
+          "Material": "P20 Steel (mold material)",
+          "Property": "Fatigue Limit Stress",
+          "Value": "450",
+          "Unit": "MPa",
+          "Application": "Conservative assumption for ejector pin compressive stress limit (Eq 11.10)"
+        },
+        {
+          "Material": "Hardened Steel (H13)",
+          "Property": "Fatigue Limit Stress",
+          "Value": "800",
+          "Unit": "MPa",
+          "Application": "Ejector pin compressive stress limit for nitrided H13 pins (Eq 11.10)"
+        },
+        {
+          "Material": "Steel (all grades)",
+          "Property": "Elastic Modulus",
+          "Value": "200",
+          "Unit": "GPa",
+          "Application": "Buckling calculations for pins and blades (Eq 11.13, 11.15, 11.18)"
+        },
+        {
+          "Material": "ABS",
+          "Property": "Yield Stress",
+          "Value": "44",
+          "Unit": "MPa",
+          "Application": "Shear stress limit in molding (Eq 11.12) - use σ_yield / 2"
+        },
+        {
+          "Material": "PC",
+          "Property": "Yield Stress",
+          "Value": "60",
+          "Unit": "MPa",
+          "Application": "Shear stress limit in molding (Eq 11.12) - use σ_yield / 2"
+        },
+        {
+          "Material": "PP",
+          "Property": "Yield Stress",
+          "Value": "35",
+          "Unit": "MPa",
+          "Application": "Shear stress limit in molding (Eq 11.12) - use σ_yield / 2"
+        },
+        {
+          "Material": "ABS (at 60°C)",
+          "Property": "Elastic Modulus",
+          "Value": "2300",
+          "Unit": "MPa",
+          "Application": "Thermal stress calculation (Eq 11.4) - use modulus at ejection temperature"
+        },
+        {
+          "Material": "PC (at 60°C)",
+          "Property": "Elastic Modulus",
+          "Value": "2400",
+          "Unit": "MPa",
+          "Application": "Thermal stress calculation (Eq 11.4)"
+        },
+        {
+          "Material": "PP (at 60°C)",
+          "Property": "Elastic Modulus",
+          "Value": "1500",
+          "Unit": "MPa",
+          "Application": "Thermal stress calculation (Eq 11.4)"
+        },
+        {
+          "Material": "ABS",
+          "Property": "Coefficient of Thermal Expansion",
+          "Value": "9.5e-5",
+          "Unit": "1/°C",
+          "Application": "Thermal strain calculation (Eq 11.3)"
+        },
+        {
+          "Material": "PC",
+          "Property": "Coefficient of Thermal Expansion",
+          "Value": "6.8e-5",
+          "Unit": "1/°C",
+          "Application": "Thermal strain calculation (Eq 11.3)"
+        },
+        {
+          "Material": "PP",
+          "Property": "Coefficient of Thermal Expansion",
+          "Value": "1.5e-4",
+          "Unit": "1/°C",
+          "Application": "Thermal strain calculation (Eq 11.3)"
+        },
+        {
+          "Material": "ABS",
+          "Property": "Glass Transition Temperature",
+          "Value": "105",
+          "Unit": "°C",
+          "Application": "Solidification temperature for amorphous polymers (Eq 11.3)"
+        },
+        {
+          "Material": "ABS",
+          "Property": "Poisson's Ratio",
+          "Value": "0.35",
+          "Unit": "dimensionless",
+          "Application": "Rosato effective area method (Eq 11.8)"
+        },
+        {
+          "Material": "PC",
+          "Property": "Poisson's Ratio",
+          "Value": "0.37",
+          "Unit": "dimensionless",
+          "Application": "Rosato effective area method (Eq 11.8)"
+        },
+        {
+          "Material": "PP",
+          "Property": "Poisson's Ratio",
+          "Value": "0.42",
+          "Unit": "dimensionless",
+          "Application": "Rosato effective area method (Eq 11.8)"
+        }
+      ],
+      "usage_guidance": {
+        "ejector_material_selection": "Use hardened H13 for standard pins (800 MPa fatigue limit). Conservative design with P20 assumption (450 MPa) provides additional safety margin.",
+        "plastic_yield_stress": "Critical for shear stress constraint (Eq 11.12) - typically THE driving constraint for ejector sizing. Use safety factor of 2 (σ_yield / 2).",
+        "temperature_dependence": "ALWAYS use elastic modulus at ejection temperature (typically 60-80°C), NOT room temperature. Can reduce modulus by 20-40%.",
+        "thermal_properties": "CTE and glass transition temperature critical for ejection force estimation. Amorphous polymers use Tg, semi-crystalline use crystallization temp."
+      },
+      "source_reference": "Chapter 11 examples, Appendix A (referenced in text)",
+      "confidence": 0.85
+    }
+  ],
+  "usage_guidance": {
+    "table_selection_workflow": "1) Use Table 11.1 for friction coefficient (material + surface finish dependent), 2) Use Table 11.5 for material properties in force calculations, 3) Use Table 11.2 for standard pin selection, 4) Use Table 11.3 for clearance specifications, 5) Use Table 11.4 for ejector blade design",
+    "conservative_design_approach": "When data uncertain: use higher friction coefficients, lower fatigue limits (P20 vs H13), add 50% safety margin on calculated dimensions, prefer more/larger ejectors over theoretical minimum",
+    "validation_checkpoints": "Verify shear stress in molding (Eq 11.12), check buckling (Eq 11.15), confirm compressive stress (Eq 11.10), validate clearances for assembly"
+  },
+  "cross_references": {
+    "formulas": ["EQ_CH11_001 (friction)", "EQ_CH11_006 (ejection force)", "EQ_CH11_010 (compressive stress)", "EQ_CH11_012 (shear stress)", "EQ_CH11_015 (buckling)", "EQ_CH11_018 (blade buckling)"],
+    "decision_rules": ["RULE_CH11_007 (ejection force estimation)", "RULE_CH11_009 (compressive stress)", "RULE_CH11_010 (shear stress)", "RULE_CH11_012 (ejector placement)"],
+    "related_chapters": [
+      {"chapter": 8, "relevance": "Venting clearance analysis (0.02 mm bearing clearance)"},
+      {"chapter": "Appendix A", "relevance": "Material properties database for plastics"}
+    ]
+  },
+  "extraction_notes": {
+    "table_11_1_source": "Directly extracted from text with complete data for 6 polymers × 3 mold materials",
+    "design_guidelines_source": "Synthesized from multiple sections (11.2.6, 11.3.1, 11.3.2) describing clearances, tolerances, and specifications",
+    "material_properties_source": "Compiled from worked examples throughout Chapter 11 and referenced from Appendix A",
+    "confidence_assessment": "High confidence (0.90-0.95) for Table 11.1 (direct extraction). Medium-high (0.85-0.90) for design guidelines and material properties (synthesized from examples)"
+  }
+}

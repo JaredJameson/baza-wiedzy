@@ -1,0 +1,234 @@
+{
+  "metadata": {
+    "version": "3.0",
+    "description": "Matryca szybkiej diagnostyki wad wtryskowych - symptom → wada → pierwsze działanie"
+  },
+  
+  "quick_diagnosis": [
+    {
+      "symptom": "Wgłębienia przy żebrach lub grubych sekcjach",
+      "symptom_en": "Depressions near ribs or thick sections",
+      "keywords": ["zapadnięcia", "sink", "wgłębienia", "żebra", "ribs", "grube"],
+      "probable_defect": {
+        "id": "D001",
+        "name": "Sink Marks",
+        "name_pl": "Zapadnięcia",
+        "confidence": 0.95
+      },
+      "first_check": "Ciśnienie docisku, czas docisku, poduszka stopu",
+      "flow_chart": "FC01",
+      "quick_solution": "↑ Ciśnienie docisku"
+    },
+    {
+      "symptom": "Srebrne lub brązowe smugi na powierzchni",
+      "symptom_en": "Silver or brown streaks on surface",
+      "keywords": ["srebrne", "silver", "brązowe", "brown", "smugi", "streaks"],
+      "probable_defect": {
+        "id": "D003",
+        "name": "Moisture Streaks",
+        "name_pl": "Smugi wilgoci",
+        "confidence": 0.85,
+        "alternative": {
+          "id": "D002",
+          "name": "Burnt Streaks",
+          "name_pl": "Smugi przypalenia",
+          "confidence": 0.60
+        }
+      },
+      "first_check": "SUSZENIE! (90% przypadków dla PA/PC/ABS)",
+      "material_specific": true,
+      "flow_chart": "FC03",
+      "quick_solution": "Sprawdź wilgotność materiału i parametry suszenia"
+    },
+    {
+      "symptom": "Linia widoczna gdzie łączą się strumienie stopu",
+      "symptom_en": "Visible line where melt streams meet",
+      "keywords": ["linia", "łączenia", "weld", "line", "zgrzew", "strumienie"],
+      "probable_defect": {
+        "id": "D008",
+        "name": "Weld Lines",
+        "name_pl": "Linie łączenia",
+        "confidence": 0.95
+      },
+      "first_check": "Temperatura formy (NAJWIĘKSZY wpływ!)",
+      "flow_chart": "FC09",
+      "quick_solution": "↑ Temperatura formy (inne parametry mają mały wpływ)",
+      "note": "Zwiększenie temp formy = ~2% dłuższy cykl na °C"
+    },
+    {
+      "symptom": "Przypalenia na końcach przepływu lub przy żebrach",
+      "symptom_en": "Burns at flow ends or near ribs",
+      "keywords": ["przypalenia", "burn", "diesel", "końce", "żebra", "czarne"],
+      "probable_defect": {
+        "id": "D010",
+        "name": "Diesel Effect",
+        "name_pl": "Efekt diesla",
+        "confidence": 0.95
+      },
+      "first_check": "ODPOWIETRZENIE! Kanały, siła zwarcia",
+      "flow_chart": "FC11",
+      "quick_solution": "Sprawdź/pogłęb kanały odpowietrzające, obniż siłę zwarcia do SF 1.2"
+    },
+    {
+      "symptom": "Niepełny detal, brakujące fragmenty",
+      "symptom_en": "Incomplete part, missing sections",
+      "keywords": ["niepełny", "short", "shot", "niedolew", "brakuje", "incomplete"],
+      "probable_defect": {
+        "id": "D013",
+        "name": "Short Shots",
+        "name_pl": "Niedolewy",
+        "confidence": 0.95
+      },
+      "first_check": "Dozowanie, ciśnienie wtrysku, odpowietrzenie",
+      "flow_chart": "FC14",
+      "quick_solution": "↑ Dozowanie, ↑ ciśnienie wtrysku"
+    },
+    {
+      "symptom": "Cienka błonka plastiku na linii podziału",
+      "symptom_en": "Thin plastic film at parting line",
+      "keywords": ["wypływki", "flash", "błonka", "linia podziału", "parting"],
+      "probable_defect": {
+        "id": "D014",
+        "name": "Flash",
+        "name_pl": "Wypływki",
+        "confidence": 0.95
+      },
+      "first_check": "Siła zwarcia, stan formy, ciśnienie",
+      "flow_chart": "FC15",
+      "quick_solution": "↑ Siła zwarcia, SPRAWDŹ stan formy (może uszkodzić w kilka cykli!)",
+      "urgent": true
+    },
+    {
+      "symptom": "Wężyk, fałdy, smugi strumienia na powierzchni",
+      "symptom_en": "Snake-like folds, stream marks on surface",
+      "keywords": ["wężyk", "jetting", "fałdy", "strumień", "snake"],
+      "probable_defect": {
+        "id": "D009",
+        "name": "Jetting",
+        "name_pl": "Jetting",
+        "confidence": 0.90
+      },
+      "first_check": "Profil prędkości, konstrukcja wlewu",
+      "flow_chart": "FC10",
+      "quick_solution": "Profil wolno-szybko (wolny start przez wlew)"
+    },
+    {
+      "symptom": "Koncentryczne pierścienie, efekt płyty gramofonowej",
+      "symptom_en": "Concentric rings, record grooves effect",
+      "keywords": ["pierścienie", "grooves", "record", "płyta", "koncentryczne"],
+      "probable_defect": {
+        "id": "D011",
+        "name": "Record Grooves",
+        "name_pl": "Efekt płyty gramofonowej",
+        "confidence": 0.90
+      },
+      "first_check": "Prędkość wtrysku, temperatura stopu",
+      "flow_chart": "FC12",
+      "quick_solution": "↑ Prędkość wtrysku, ↑ temperatura stopu"
+    },
+    {
+      "symptom": "Białe plamy, pęknięcia, stress marks",
+      "symptom_en": "White spots, cracks, stress marks",
+      "keywords": ["białe", "white", "pęknięcia", "cracks", "stress", "naprężenia"],
+      "probable_defect": {
+        "id": "D012",
+        "name": "Stress Whitening",
+        "name_pl": "Bielenie naprężeniowe",
+        "confidence": 0.85
+      },
+      "first_check": "Rozformowanie bez ciśnienia resztkowego",
+      "flow_chart": "FC13",
+      "quick_solution": "↑ Czas chłodzenia (rozformowanie bez ciśnienia)"
+    },
+    {
+      "symptom": "Różnice połysku, matowe strefy",
+      "symptom_en": "Gloss differences, matte zones",
+      "keywords": ["połysk", "gloss", "matowe", "matte", "różnice"],
+      "probable_defect": {
+        "id": "D007",
+        "name": "Gloss Differences",
+        "name_pl": "Różnice połysku",
+        "confidence": 0.85
+      },
+      "first_check": "Temperatura formy, jednorodność chłodzenia",
+      "flow_chart": "FC07",
+      "quick_solution": "↑ Temperatura formy, sprawdź chłodzenie"
+    },
+    {
+      "symptom": "Łuszczenie, odpadanie warstwy powierzchniowej",
+      "symptom_en": "Flaking, peeling of surface layer",
+      "keywords": ["łuszczenie", "flaking", "odpadanie", "peeling", "warstwa"],
+      "probable_defect": {
+        "id": "D017",
+        "name": "Flaking",
+        "name_pl": "Łuszczenie",
+        "confidence": 0.90
+      },
+      "first_check": "Kontaminacja, kompatybilność masterbatcha",
+      "flow_chart": "FC18",
+      "quick_solution": "Sprawdź czystość materiału, kompatybilność barwnika"
+    },
+    {
+      "symptom": "Widoczne ślady wypychaczy, wgłębienia przy wypychaczach",
+      "symptom_en": "Visible ejector marks, depressions at ejectors",
+      "keywords": ["wypychacze", "ejector", "ślady", "marks"],
+      "probable_defect": {
+        "id": "D015",
+        "name": "Ejector Marks",
+        "name_pl": "Ślady wypychaczy",
+        "confidence": 0.95
+      },
+      "first_check": "Temperatura wypychaczy, pasowanie, siła rozformowania",
+      "flow_chart": "FC16",
+      "quick_solution": "Sprawdź temp. i pasowanie wypychaczy"
+    }
+  ],
+  
+  "symptom_to_defect_map": {
+    "zapadnięcia": ["D001"],
+    "sink": ["D001"],
+    "smugi srebrne": ["D003", "D002"],
+    "silver streaks": ["D003", "D002"],
+    "smugi brązowe": ["D002"],
+    "brown streaks": ["D002"],
+    "linia łączenia": ["D008"],
+    "weld line": ["D008"],
+    "przypalenia": ["D010"],
+    "burn": ["D010"],
+    "diesel": ["D010"],
+    "niedolew": ["D013"],
+    "short shot": ["D013"],
+    "wypływki": ["D014"],
+    "flash": ["D014"],
+    "jetting": ["D009"],
+    "wężyk": ["D009"],
+    "pierścienie": ["D011"],
+    "record grooves": ["D011"],
+    "bielenie": ["D012"],
+    "stress": ["D012"],
+    "pęknięcia": ["D012"],
+    "połysk": ["D007"],
+    "gloss": ["D007"],
+    "łuszczenie": ["D017"],
+    "flaking": ["D017"],
+    "wypychacze": ["D015"],
+    "ejector": ["D015"],
+    "deformacja": ["D016"],
+    "wilgoć": ["D003"],
+    "moisture": ["D003"],
+    "włókno": ["D006"],
+    "glass fibre": ["D006"],
+    "ciemne plamy": ["D020"],
+    "dark spots": ["D020"],
+    "zimne zatory": ["D018"],
+    "cold slug": ["D018"],
+    "pęcherze": ["D019"],
+    "blister": ["D019"]
+  },
+  
+  "priority_actions_by_defect_count": {
+    "high_frequency_defects": ["D001", "D003", "D008", "D010", "D013", "D014"],
+    "medium_frequency_defects": ["D002", "D007", "D009", "D012", "D015"],
+    "low_frequency_defects": ["D004", "D005", "D006", "D011", "D016", "D017", "D018", "D019", "D020", "D021"]
+  }
+}

@@ -1,0 +1,423 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 2",
+  "chapter_title": "Plastic Part Design",
+  "extraction_date": "2025-12-02",
+  "decision_rules": [
+    {
+      "rule_id": "RULE_CH2_001",
+      "category": "wall_thickness",
+      "subcategory": "uniformity",
+      "name": "Uniform Wall Thickness Design",
+      "description": "Guidelines for maintaining uniform wall thickness to avoid differential cooling and shrinkage issues",
+
+      "rules": [
+        {
+          "condition": "Part with varying wall thickness",
+          "action": "Avoid thick-thin transitions with sharp changes",
+          "rationale": "Thick and thin sections cool at different rates, causing differential shrinkage and geometric distortion",
+          "priority": "high",
+          "examples": [
+            "Gate into thicker section, not thin section",
+            "Use gradual transitions between thick and thin sections",
+            "Increase nominal thickness uniformly instead of local thick sections"
+          ]
+        },
+        {
+          "condition": "Need for local strength/stiffness",
+          "action": "Use ribs instead of increasing wall thickness",
+          "rationale": "Ribs provide stiffness without excessive material or cooling time",
+          "priority": "high",
+          "typical_values": {
+            "rib_strategy": "Thin wall with vertical ribs",
+            "alternative_strategy": "Matrix of thin short ribs or dimpled surfaces"
+          }
+        },
+        {
+          "condition": "Thin wall design optimization",
+          "action": "Use rib matrix or dimpled surfaces to increase surface area",
+          "rationale": "Increases stiffness while reducing material and improving cooling",
+          "priority": "medium"
+        }
+      ],
+
+      "cross_references": {
+        "related_sections": ["2.3.1", "2.3.2"],
+        "related_rules": ["RULE_CH2_002"]
+      },
+
+      "tags": ["wall_thickness", "cooling", "shrinkage", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH2_002",
+      "category": "ribs",
+      "subcategory": "design_guidelines",
+      "name": "Rib Design Guidelines",
+      "description": "Specifications for rib thickness, height, spacing, and draft to maximize stiffness while avoiding sink marks",
+
+      "rules": [
+        {
+          "condition": "Designing ribs for stiffness",
+          "action": "Set rib base thickness to 70% of nominal wall thickness",
+          "rationale": "Ribs thicker than 70% tend to draw material from opposite wall, causing sink marks or voids",
+          "priority": "high",
+          "typical_values": {
+            "rib_thickness_ratio": "0.70",
+            "rib_height_max": "4 × wall_thickness",
+            "rib_spacing": "10 × wall_thickness"
+          }
+        },
+        {
+          "condition": "Determining rib draft angle",
+          "action": "Apply 1° draft per side for standard applications",
+          "rationale": "Facilitates ejection of molded ribs from mold",
+          "priority": "high",
+          "typical_values": {
+            "standard_draft": "1° per side",
+            "deep_ribs_or_filled_resins": ">1°",
+            "very_short_ribs": "0° acceptable"
+          }
+        },
+        {
+          "condition": "Using highly filled materials with lower shrinkage",
+          "action": "Rib thickness can exceed 70% of wall thickness",
+          "rationale": "Filled materials have lower shrinkage, reducing sink risk",
+          "priority": "medium"
+        },
+        {
+          "condition": "Performance comparison",
+          "action": "Ribbed design (70% thickness, 4H height, 10H spacing) equals 30% thicker uniform part",
+          "rationale": "Ribbed design saves 15% material and 70% cycle time",
+          "priority": "high",
+          "performance_metrics": {
+            "material_savings": "15%",
+            "cycle_time_reduction": "70%",
+            "equivalent_thickness_increase": "30%"
+          }
+        }
+      ],
+
+      "cross_references": {
+        "related_sections": ["2.3.2"],
+        "related_rules": ["RULE_CH2_001", "RULE_CH2_003"]
+      },
+
+      "tags": ["ribs", "stiffness", "sink_marks", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH2_003",
+      "category": "bosses",
+      "subcategory": "design_guidelines",
+      "name": "Boss Design Guidelines",
+      "description": "Design specifications for bosses used with self-threading screws, including gusset and rib support",
+
+      "rules": [
+        {
+          "condition": "Designing boss for self-threading screws",
+          "action": "Use 70% wall thickness for boss, ribs, and gussets",
+          "rationale": "Maintains consistent cooling while providing structural support",
+          "priority": "high",
+          "typical_values": {
+            "boss_thickness": "0.70 × wall_thickness",
+            "rib_thickness": "0.70 × wall_thickness",
+            "gusset_thickness": "0.70 × wall_thickness"
+          }
+        },
+        {
+          "condition": "Boss near corner",
+          "action": "Use two ribs and one gusset placed at 120° intervals",
+          "rationale": "Provides balanced structural support",
+          "priority": "medium"
+        },
+        {
+          "condition": "Boss on rib",
+          "action": "Use two gussets at 90°",
+          "rationale": "Adequate support when boss already on structural rib",
+          "priority": "medium"
+        },
+        {
+          "condition": "Free-standing boss",
+          "action": "Use gusseted ribs to provide elevated assembly surface",
+          "rationale": "Ensures structural integrity and assembly capability",
+          "priority": "medium"
+        },
+        {
+          "condition": "Boss draft angle",
+          "action": "Minimal or zero draft acceptable for small features",
+          "rationale": "Small features relative to part size, increased stiffness/strength without significantly increasing ejection forces",
+          "priority": "medium",
+          "notes": "For tall bosses, use draft and ejector sleeves to assist ejection"
+        }
+      ],
+
+      "cross_references": {
+        "related_sections": ["2.3.3"],
+        "related_rules": ["RULE_CH2_002"]
+      },
+
+      "tags": ["bosses", "fastening", "assembly", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH2_004",
+      "category": "corners",
+      "subcategory": "fillets_and_chamfers",
+      "name": "Corner Design Guidelines",
+      "description": "Specifications for fillets and chamfers to avoid stress concentrations and facilitate mold making",
+
+      "rules": [
+        {
+          "condition": "Designing external corners",
+          "action": "Apply fillet radius of 150% of wall thickness",
+          "rationale": "Avoids stress concentration, facilitates mold making, maintains uniform wall thickness around corner",
+          "priority": "high",
+          "typical_values": {
+            "external_fillet": "1.5 × wall_thickness",
+            "internal_fillet": "0.5 × wall_thickness"
+          }
+        },
+        {
+          "condition": "Designing internal corners",
+          "action": "Apply fillet radius of 50% of wall thickness",
+          "rationale": "Maintains uniform thickness around corner when paired with 150% external fillet",
+          "priority": "high"
+        },
+        {
+          "condition": "Need for sharp corner aesthetic",
+          "action": "Use shallow chamfer (<0.5 × wall thickness) on external corners",
+          "rationale": "Provides relief while avoiding melt flow and strength issues",
+          "priority": "medium",
+          "typical_values": {
+            "shallow_chamfer": "<0.5 × wall_thickness",
+            "chamfer_angle": "45°"
+          }
+        },
+        {
+          "condition": "Optimizing for cooling and stiffness",
+          "action": "Use larger fillets applied before shelling operation",
+          "rationale": "Improves part stiffness and heat transfer near corners",
+          "priority": "medium"
+        },
+        {
+          "condition": "Sharp corners specified",
+          "action": "Avoid if possible - causes stress concentration, difficult machining",
+          "rationale": "Sharp corners fail under load (especially brittle materials), require EDM or multiple cutting passes",
+          "priority": "high"
+        }
+      ],
+
+      "cross_references": {
+        "related_sections": ["2.3.4"],
+        "related_rules": []
+      },
+
+      "tags": ["corners", "fillets", "chamfers", "stress_concentration", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH2_005",
+      "category": "surface_finish",
+      "subcategory": "finishing_and_textures",
+      "name": "Surface Finish and Texture Selection",
+      "description": "Guidelines for specifying surface finishes and textures with cost and quality implications",
+
+      "rules": [
+        {
+          "condition": "Specifying surface finish level",
+          "action": "Use SPI standards: D3 (sand-blasted) to A1 (mirror finish)",
+          "rationale": "Standardized specifications for mold finishing requirements",
+          "priority": "high",
+          "typical_values": {
+            "D3_rough": "160 µm microfinish, ~4 µm roughness",
+            "C3_medium": "12 µm microfinish, ~0.3 µm roughness",
+            "B3_fine": "6 µm microfinish, ~0.12 µm roughness",
+            "A1_mirror": "~1 µm microfinish, ~0.01 µm roughness"
+          }
+        },
+        {
+          "condition": "Cost considerations",
+          "action": "Higher finish levels require all lower-level finishing methods successively",
+          "rationale": "Finishing cost increases dramatically with higher levels (e.g., C3 requires bead blasts + stone polishing)",
+          "priority": "high",
+          "cost_impact": "Exponential increase with finish level"
+        },
+        {
+          "condition": "High finish levels specified",
+          "action": "Understand that defects become highly visible",
+          "rationale": "Adds cost to molding process and mold maintenance",
+          "priority": "medium"
+        },
+        {
+          "condition": "Specifying texture",
+          "action": "Texture adds significant mold cost - must finish to SPI B (shallow) or C (rough) first",
+          "rationale": "Underlying poor finish visible after texture; requires chemical etching or laser machining",
+          "priority": "high",
+          "typical_values": {
+            "sand_texture": "50 µm depth, SPI B required",
+            "leather_texture": "125 µm depth, SPI C required",
+            "netting_texture": "150 µm depth, SPI C required",
+            "wood_grain_texture": "250 µm depth, SPI D required"
+          }
+        },
+        {
+          "condition": "Texture benefits",
+          "action": "Use textures to hide defects (knit-lines, blemishes), impart material appearance, improve grip",
+          "rationale": "Increases perceived value and functionality",
+          "priority": "medium"
+        }
+      ],
+
+      "cross_references": {
+        "related_sections": ["2.3.5"],
+        "related_rules": [],
+        "related_tables": ["TABLE_CH2_001", "TABLE_CH2_002"]
+      },
+
+      "tags": ["surface_finish", "texture", "SPI_standards", "cost", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH2_006",
+      "category": "draft",
+      "subcategory": "angle_specifications",
+      "name": "Draft Angle Guidelines",
+      "description": "Specifications for draft angles to facilitate part ejection based on material, surface finish, and texture",
+
+      "rules": [
+        {
+          "condition": "Standard molding applications",
+          "action": "Apply minimum 0.5° draft, commonly 1-2° per material supplier recommendations",
+          "rationale": "Facilitates ejection of moldings from mold",
+          "priority": "high",
+          "typical_values": {
+            "minimum_draft": "0.5°",
+            "common_draft": "1-2°"
+          }
+        },
+        {
+          "condition": "Rib draft requirements",
+          "action": "Apply 2° draft for standard ribs, adjust based on height and material",
+          "rationale": "Lower draft (0.5-1°) risks sticking; higher draft (>2°) for filled materials",
+          "priority": "high",
+          "typical_values": {
+            "standard_rib_draft": "2° per side",
+            "low_draft_risk": "0.5-1° may cause sticking",
+            "filled_materials": ">2° recommended"
+          }
+        },
+        {
+          "condition": "Textured or rough surfaces",
+          "action": "Add 1° draft per 20 µm of surface roughness or texture depth",
+          "rationale": "Rough surfaces increase friction and ejection forces",
+          "priority": "high",
+          "formula": "additional_draft = texture_depth_µm / 20"
+        },
+        {
+          "condition": "Glass-filled or low-shrinkage materials",
+          "action": "Increase draft angle",
+          "rationale": "Low shrinkage and high surface roughness increase sticking",
+          "priority": "high"
+        },
+        {
+          "condition": "Highly flexible materials (e.g., soft PVC)",
+          "action": "Draft angle may be decreased",
+          "rationale": "Flexible materials eject more easily",
+          "priority": "medium"
+        }
+      ],
+
+      "cross_references": {
+        "related_sections": ["2.3.6"],
+        "related_rules": ["RULE_CH2_002"],
+        "related_tables": ["TABLE_CH2_003"]
+      },
+
+      "tags": ["draft", "ejection", "surface_finish", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH2_007",
+      "category": "undercuts",
+      "subcategory": "avoidance_and_solutions",
+      "name": "Undercut Management",
+      "description": "Guidelines for avoiding undercuts or managing them through mold design techniques",
+
+      "rules": [
+        {
+          "condition": "Feature that interferes with ejection (undercut)",
+          "action": "Avoid undercuts when possible through part redesign",
+          "rationale": "Undercuts require complex mold mechanisms that increase cost, complexity, and maintenance",
+          "priority": "high",
+          "examples": [
+            "Window in side wall",
+            "Overhang above bottom wall",
+            "Horizontal boss",
+            "Snap beam or finger"
+          ]
+        },
+        {
+          "condition": "Undercut unavoidable - simple feature",
+          "action": "Use opening/window at base to allow protrusion from stationary side",
+          "rationale": "Simplest technique but leaves hole in part",
+          "priority": "medium",
+          "limitations": "Alters function and aesthetics"
+        },
+        {
+          "condition": "Undercut unavoidable - snap beam",
+          "action": "Use contoured ejector pin with profiled surface",
+          "rationale": "Ejector provides miniature cavity for undercut feature",
+          "priority": "medium",
+          "requirements": "Dowel pin needed to maintain proper orientation"
+        },
+        {
+          "condition": "Undercut unavoidable - lateral feature",
+          "action": "Use angled lifter pin that slides laterally during ejection",
+          "rationale": "Cores out volume beneath undercut, clears during ejection",
+          "priority": "medium",
+          "limitations": [
+            "Added design complexity and time",
+            "Potential for wear and increased maintenance",
+            "Requires adequate clearance between features"
+          ]
+        },
+        {
+          "condition": "Complex internal undercut (e.g., internal threads)",
+          "action": "Use timed core actuation or lost core technique",
+          "rationale": "Extremely complex features require specialized mold mechanisms",
+          "priority": "low",
+          "notes": "Lost core: mold core melted away after molding"
+        },
+        {
+          "condition": "Evaluating undercut redesign",
+          "action": "Redesign out of product if feature not vital OR removal would require post-molding operations",
+          "rationale": "Balance between mold complexity and product functionality",
+          "priority": "high"
+        }
+      ],
+
+      "cross_references": {
+        "related_sections": ["2.3.7", "13.4.3"],
+        "related_rules": []
+      },
+
+      "tags": ["undercuts", "lifters", "ejection", "complexity", "P0"]
+    }
+  ],
+
+  "summary": {
+    "total_rule_categories": 7,
+    "total_individual_rules": 25,
+    "primary_focus": "Design for Manufacturing guidelines to optimize part design before mold design begins"
+  },
+
+  "notes": [
+    "Chapter 2 provides foundational design for injection molding (DFM) guidelines",
+    "Rules cover geometric features that directly impact mold design complexity and cost",
+    "All guidelines aim to balance part functionality, quality, and manufacturing cost",
+    "Cross-references to Chapter 13 for advanced mold technologies",
+    "Quantitative guidelines (70% rib thickness, 1.5:0.5 fillet ratios) are industry-standard best practices"
+  ]
+}

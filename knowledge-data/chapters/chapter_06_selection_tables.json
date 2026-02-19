@@ -1,0 +1,370 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 6",
+  "chapter_title": "Feed System Design",
+  "extraction_date": "2025-12-02",
+  "tables": [
+    {
+      "table_id": "TABLE_CH6_001",
+      "table_ref": "Table 6.1",
+      "category": "feed_system_comparison",
+      "subcategory": "two_plate_vs_three_plate",
+      "name": "Two- and Three-Plate Feed System Comparison",
+      "description": "Physical comparison of two-plate vs three-plate cold runner mold designs showing stack height, opening distance, daylight, mass, and cycle time",
+
+      "input_parameters": [
+        {"name": "feed_system_type", "type": "string", "description": "Two-plate or three-plate mold design"}
+      ],
+
+      "output_parameters": [
+        {"name": "mold_stack_height", "type": "float", "unit": "mm", "description": "Total height of mold assembly"},
+        {"name": "mold_opening_distance", "type": "float", "unit": "mm", "description": "Distance mold travels from closed to fully open"},
+        {"name": "total_required_daylight", "type": "float", "unit": "mm", "description": "Stack height + opening distance"},
+        {"name": "mold_mass", "type": "float", "unit": "kg", "description": "Total mass of mold assembly"},
+        {"name": "mold_opening_time", "type": "float", "unit": "s", "description": "Time to open mold"}
+      ],
+
+      "data": [
+        {
+          "feed_system_type": "Two-plate mold",
+          "mold_stack_height_mm": 264,
+          "mold_opening_distance_mm": 75,
+          "total_required_daylight_mm": 339,
+          "mold_mass_kg": 151,
+          "mold_opening_time_s": 0.36,
+          "notes": "Compact design, minimal opening distance, fastest cycle"
+        },
+        {
+          "feed_system_type": "Three-plate mold",
+          "mold_stack_height_mm": 308,
+          "mold_opening_distance_mm": 250,
+          "total_required_daylight_mm": 558,
+          "mold_mass_kg": 181,
+          "mold_opening_time_s": 1.2,
+          "notes": "44mm taller, 30kg heavier, 233% longer opening time"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~180",
+        "section": "6.3.2",
+        "table_ref": "Table 6.1",
+        "lines": "chunk_004: 323-331"
+      },
+
+      "notes": [
+        "Three-plate advantages: gating flexibility, automatic feed system separation",
+        "Three-plate disadvantages: 44mm additional stack height (20% increase), 175mm additional daylight, 3.3× longer opening/closing time",
+        "Opening time dominates cycle time penalty - from 0.36s to 1.2s",
+        "Three-plate may not fit in machines with limited daylight",
+        "Design shown is 'as compact as possible' for three-plate - typical designs may be larger"
+      ],
+
+      "confidence": "high",
+      "tags": ["feed_system_comparison", "mold_design", "cycle_time", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH6_002",
+      "table_ref": "Table 6.2",
+      "category": "feed_system_selection",
+      "subcategory": "feed_system_types",
+      "name": "Feed System Types and Properties",
+      "description": "Comparison of upfront investment, molder capability requirements, material efficiency, and cycle efficiency for five feed system types",
+
+      "input_parameters": [
+        {"name": "feed_system_type", "type": "string", "description": "Type of feed system design"}
+      ],
+
+      "output_parameters": [
+        {"name": "upfront_investment", "type": "string", "description": "Initial mold cost and development time (lowest to highest)"},
+        {"name": "molder_capability", "type": "string", "description": "Required skill level and equipment (lowest to high)"},
+        {"name": "material_efficiency", "type": "string", "description": "Scrap minimization and material utilization (low to high)"},
+        {"name": "cycle_efficiency", "type": "string", "description": "Cycle time optimization and productivity (lowest to highest)"}
+      ],
+
+      "data": [
+        {
+          "feed_system_type": "Two-plate cold runner",
+          "upfront_investment": "Lowest",
+          "upfront_investment_example": "$20K for 2-cavity, few weeks lead time",
+          "molder_capability": "Lowest",
+          "material_efficiency": "Low",
+          "cycle_efficiency": "Lowest",
+          "typical_use_case": "Prototypes, low production volumes, limited molder capabilities",
+          "notes": "Most common and simplest design"
+        },
+        {
+          "feed_system_type": "Three-plate cold runner",
+          "upfront_investment": "Low",
+          "upfront_investment_multiplier": "1.2-1.5",
+          "molder_capability": "Low",
+          "material_efficiency": "Low",
+          "cycle_efficiency": "Low",
+          "typical_use_case": "Gating flexibility required, automatic feed system separation needed",
+          "notes": "Greater design freedom but slower cycle vs two-plate"
+        },
+        {
+          "feed_system_type": "Insulated runner",
+          "upfront_investment": "Moderate",
+          "upfront_investment_multiplier": "1.5-2.0",
+          "molder_capability": "Moderate",
+          "material_efficiency": "Moderate",
+          "cycle_efficiency": "Moderate",
+          "typical_use_case": "Semicrystalline polymers, moderate production volumes",
+          "notes": "No heaters/controllers needed, but large diameters required"
+        },
+        {
+          "feed_system_type": "Hot runner",
+          "upfront_investment": "High",
+          "upfront_investment_multiplier": "2.0-3.0",
+          "molder_capability": "Moderate",
+          "material_efficiency": "High",
+          "cycle_efficiency": "High",
+          "efficiency_improvement": "20% faster cycles, 20% less scrap vs cold runners",
+          "typical_use_case": "High production volumes, cycle/material efficiency critical",
+          "notes": "Temperature control required, difficult to modify after manufacture"
+        },
+        {
+          "feed_system_type": "Stack mold",
+          "upfront_investment": "Highest",
+          "upfront_investment_example": "$1M for 64-cavity, several months lead time",
+          "upfront_investment_multiplier": "5.0-10.0",
+          "molder_capability": "High",
+          "material_efficiency": "High",
+          "cycle_efficiency": "Highest",
+          "productivity_multiplier": "2-4× vs single-level mold",
+          "typical_use_case": "Maximum productivity with available clamp tonnage",
+          "notes": "Multiple parting planes stacked, uses same clamp force for 2-4× cavities"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~190",
+        "section": "6.4.1",
+        "table_ref": "Table 6.2",
+        "lines": "chunk_004: 410-421"
+      },
+
+      "notes": [
+        "Cost estimation should be performed for each type to determine most appropriate design",
+        "Sensitivity analysis recommended to identify risk of under- or over-designing for targeted production volume",
+        "Supply chain logistics may favor multiple simple molds over single complex mold (redundancy, regional distribution)",
+        "Not all molders familiar with operation/maintenance of three-plate, insulated runner, hot runner, or stack molds",
+        "Hot runner requires temperature controllers; stack molds may require auxiliary controllers",
+        "Economics highly dependent on production volume - Chapter 3 provides cost estimation methodology"
+      ],
+
+      "confidence": "high",
+      "tags": ["feed_system_selection", "cost_estimation", "mold_design", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH6_003",
+      "table_ref": "Table 6.3",
+      "category": "runner_cross_sections",
+      "subcategory": "hydraulic_diameter",
+      "name": "Hydraulic Diameter for Different Runner Sections",
+      "description": "Equations relating specified dimensions to hydraulic diameter and efficiency for four runner cross-section types (with 5° taper)",
+
+      "input_parameters": [
+        {"name": "runner_section_type", "type": "string", "description": "Type of runner cross-section"},
+        {"name": "dimensions", "type": "object", "description": "Section-specific dimensions (D, W, H, R)"}
+      ],
+
+      "output_parameters": [
+        {"name": "hydraulic_diameter", "type": "float", "unit": "mm", "description": "D_h = 4A/p for pressure drop calculations"},
+        {"name": "efficiency_percent", "type": "float", "unit": "%", "description": "Relative to full round (100%)"}
+      ],
+
+      "data": [
+        {
+          "runner_section_type": "Full round",
+          "efficiency_percent": 100.0,
+          "hydraulic_diameter_equation": "D_h = D",
+          "typical_application": "Hot runners, high-precision cold runners",
+          "machining": "Both mold halves, requires alignment",
+          "dimensions_required": ["D: diameter"],
+          "notes": "Most efficient, uniform shear distribution, minimal dead zones"
+        },
+        {
+          "runner_section_type": "Trapezoidal",
+          "efficiency_percent": 78.5,
+          "hydraulic_diameter_equation": "If W/H ≈ 2, then D_h ≈ H × (4 × W × H × (1 + 0.09×H)) / (2W + 2.01H)",
+          "simplified_approximation": "D_h ≈ 0.9 × H for W/H ≈ 2",
+          "typical_application": "Cold runners machined into moving side only",
+          "machining": "Single side, 5° draft",
+          "dimensions_required": ["W: width at top", "H: depth"],
+          "taper_angle": "5°",
+          "notes": "Four corners conduct little flow, less efficient than round-bottom trapezoid"
+        },
+        {
+          "runner_section_type": "Round-bottom trapezoid",
+          "efficiency_percent": 87.9,
+          "hydraulic_diameter_equation": "D_h = (4 × [(1.57R² + R×H) × (1 + 2×R/H × (1 + 0.09×(1+R/H)))]) / (5.14R + 2.087R × (1+R/H))",
+          "simplified_approximation": "If R/H ≈ 1, then D_h ≈ 2×(1+R/H) for practical cases",
+          "typical_application": "Cold runners, better efficiency than trapezoid",
+          "machining": "Single side, rounded bottom eliminates 2 corners",
+          "dimensions_required": ["R: radius of bottom curve", "H: depth above curve"],
+          "taper_angle": "5°",
+          "notes": "Best compromise: single-side machining with good efficiency (87.9%)"
+        },
+        {
+          "runner_section_type": "Half-round",
+          "efficiency_percent": 61.2,
+          "hydraulic_diameter_equation": "D_h = (0.5πR²) / (R × (2+π)) = 0.306 × D",
+          "typical_application": "Space-constrained designs (last resort)",
+          "machining": "Single side, simplest to machine",
+          "dimensions_required": ["R: radius"],
+          "notes": "Very inefficient - requires +60% larger diameter (+256% volume) for same pressure drop. Avoid if possible"
+        }
+      ],
+
+      "interpolation": {
+        "method": "formula",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~220",
+        "section": "6.5.1",
+        "table_ref": "Table 6.3",
+        "lines": "chunk_004: 766-779"
+      },
+
+      "formulas": {
+        "hydraulic_diameter": "D_h = 4 × A_section / p_section",
+        "efficiency": "η = (D_full_round / D_section)⁴ for same pressure drop",
+        "pressure_drop": "Use D_h in place of D in Eq. 6.3 (Hagen-Poiseuille) or Eq. 6.5 (power law)"
+      },
+
+      "notes": [
+        "All equations assume 5° draft angle for ejection assistance",
+        "Hydraulic diameter concept allows use of circular runner equations for noncircular sections",
+        "Full round most efficient but requires machining both mold halves",
+        "Single-side machining (trapezoid, round-bottom trapezoid, half-round) reduces cost and eliminates mismatch risk",
+        "Round-bottom trapezoid (87.9%) best compromise between machining simplicity and efficiency",
+        "Half-round (61.2%) should be avoided - very large efficiency penalty",
+        "Efficiency η represents relative performance: lower efficiency = larger diameter needed = more material waste"
+      ],
+
+      "confidence": "high",
+      "tags": ["runner_design", "hydraulic_diameter", "machining", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH6_004",
+      "table_ref": "Table 6.2 (Cooling Times)",
+      "category": "thermal_analysis",
+      "subcategory": "cooling_time_estimation",
+      "name": "Equations for Estimation of Cooling Times",
+      "description": "One-dimensional heat transfer equations for estimating solidification time of cavity walls (strip geometry) and runners (cylinder geometry)",
+
+      "input_parameters": [
+        {"name": "geometry_type", "type": "string", "description": "Strip (cavity wall) or Cylinder (runner)"},
+        {"name": "thickness_or_diameter", "type": "float", "unit": "mm", "description": "h for strip, D for cylinder"},
+        {"name": "T_melt", "type": "float", "unit": "°C", "description": "Melt temperature"},
+        {"name": "T_coolant", "type": "float", "unit": "°C", "description": "Coolant temperature"},
+        {"name": "T_eject", "type": "float", "unit": "°C", "description": "Ejection temperature (typically DTUL)"},
+        {"name": "thermal_diffusivity", "type": "float", "unit": "m²/s", "description": "Material thermal diffusivity α"}
+      ],
+
+      "output_parameters": [
+        {"name": "cooling_time", "type": "float", "unit": "s", "description": "Time required for solidification"}
+      ],
+
+      "formulas": [
+        {
+          "geometry": "Strip (cavity)",
+          "formula": "t_cool = (h² / (π²α)) × ln[(4/π) × (T_melt - T_coolant) / (T_eject - T_coolant)]",
+          "variables": {
+            "h": "wall thickness (m)",
+            "α": "thermal diffusivity (m²/s)",
+            "T_melt": "melt temperature (°C)",
+            "T_coolant": "coolant temperature (°C)",
+            "T_eject": "ejection temperature (°C, typically DTUL)"
+          },
+          "typical_application": "Cavity wall cooling time estimation",
+          "notes": "Assumes one-dimensional heat transfer, uniform cooling"
+        },
+        {
+          "geometry": "Cylinder (runner)",
+          "formula": "t_cool = (D² / (16α)) × ln[(4/5.78) × (T_melt - T_coolant) / (T_eject - T_coolant)]",
+          "variables": {
+            "D": "runner diameter (m)",
+            "α": "thermal diffusivity (m²/s)",
+            "T_melt": "melt temperature (°C)",
+            "T_coolant": "coolant temperature (°C)",
+            "T_eject": "ejection temperature (°C)"
+          },
+          "typical_application": "Cold runner (especially sprue base) cooling time estimation",
+          "notes": "Assumes radial heat transfer from cylinder"
+        }
+      ],
+
+      "example_calculation": {
+        "description": "ABS cup and lid family mold verification",
+        "material": "ABS",
+        "T_melt_C": 239,
+        "T_coolant_C": 60,
+        "T_eject_C": 96.7,
+        "cavity_thickness_mm": 3,
+        "sprue_diameter_mm": 5.4,
+        "cavity_cooling_time_s": 5.3,
+        "sprue_cooling_time_s": 5.7,
+        "conclusion": "Cooling times similar; sprue slightly dominates. May need to reduce sprue diameter to avoid cycle time extension"
+      },
+
+      "interpolation": {
+        "method": "formula",
+        "extrapolation": true
+      },
+
+      "source": {
+        "page": "~210",
+        "section": "6.4.7",
+        "table_ref": "Table 6.2 (labeled as cooling times equations)",
+        "lines": "chunk_004: 686-695"
+      },
+
+      "notes": [
+        "Check cooling time for thickest cavity section and largest feed system diameter (usually sprue base)",
+        "Feed system does not need to be as rigid as part for ejection",
+        "If feed system cooling dominates, reduce runner/sprue diameters (accept higher pressure drop)",
+        "Thermal diffusivity α = k / (ρ × c_p) where k is thermal conductivity, ρ is density, c_p is specific heat",
+        "DTUL (Deflection Temperature Under Load) typically used for T_eject",
+        "For cold runner molds, cycle time dominated by slower of cavity or feed system cooling",
+        "Hot runner molds eliminate feed system cooling constraint"
+      ],
+
+      "confidence": "high",
+      "tags": ["thermal_analysis", "cooling_time", "cycle_time", "P0"]
+    }
+  ],
+
+  "summary": {
+    "total_tables_extracted": 4,
+    "total_data_entries": 11,
+    "completion_percentage": 100
+  },
+
+  "notes": [
+    "Chapter 6 provides critical feed system selection and design comparison data",
+    "Three-plate molds: 20% taller, 3.3× longer opening time vs two-plate",
+    "Hot runners: 20% cycle time reduction, 20% scrap reduction, but 2-3× cost",
+    "Runner cross-section efficiency: Full round (100%) > Round-bottom trapezoid (87.9%) > Trapezoid (78.5%) > Half-round (61.2%)",
+    "Cooling time verification essential for cold runner molds to avoid cycle time extension",
+    "Table 6.2 appears twice in source (feed system types at p.190, cooling equations at p.210) - likely OCR/extraction artifact"
+  ]
+}

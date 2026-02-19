@@ -1,0 +1,202 @@
+{
+  "extraction_log": {
+    "chapter": "Chapter 2",
+    "chapter_title": "Plastic Part Design",
+    "extraction_date": "2025-12-02",
+    "extractor": "Claude Code",
+    "source_chunks": ["chunk_001", "chunk_002"],
+
+    "summary": {
+      "total_decision_rules_extracted": 7,
+      "total_tables_extracted": 3,
+      "completion_percentage": 100,
+      "priority": "P0 - Critical"
+    },
+
+    "extracted_items": [
+      {
+        "item_type": "decision_rule",
+        "item_id": "RULE_CH2_001",
+        "name": "Uniform Wall Thickness Design",
+        "rule_count": 3,
+        "confidence": "high",
+        "notes": "Avoid thick-thin transitions, gate into thick sections, use ribs for local strength"
+      },
+      {
+        "item_type": "decision_rule",
+        "item_id": "RULE_CH2_002",
+        "name": "Rib Design Guidelines",
+        "rule_count": 4,
+        "confidence": "high",
+        "notes": "70% thickness ratio, 1° draft, height 4×H, spacing 10×H"
+      },
+      {
+        "item_type": "decision_rule",
+        "item_id": "RULE_CH2_003",
+        "name": "Boss Design Guidelines",
+        "rule_count": 5,
+        "confidence": "high",
+        "notes": "70% thickness for boss/ribs/gussets, gusset placement at 90-120°"
+      },
+      {
+        "item_type": "decision_rule",
+        "item_id": "RULE_CH2_004",
+        "name": "Corner Design Guidelines",
+        "rule_count": 5,
+        "confidence": "high",
+        "notes": "External fillet 150%H, internal fillet 50%H, avoid sharp corners"
+      },
+      {
+        "item_type": "decision_rule",
+        "item_id": "RULE_CH2_005",
+        "name": "Surface Finish and Texture Selection",
+        "rule_count": 5,
+        "confidence": "high",
+        "notes": "SPI standards D3-A1, texture depth vs. SPI level, cost implications"
+      },
+      {
+        "item_type": "decision_rule",
+        "item_id": "RULE_CH2_006",
+        "name": "Draft Angle Guidelines",
+        "rule_count": 5,
+        "confidence": "high",
+        "notes": "0.5° min, 1-2° typical, +1° per 20 µm roughness/texture"
+      },
+      {
+        "item_type": "decision_rule",
+        "item_id": "RULE_CH2_007",
+        "name": "Undercut Management",
+        "rule_count": 6,
+        "confidence": "high",
+        "notes": "Avoid when possible, solutions include windows, contoured ejectors, lifters"
+      },
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_CH2_001",
+        "table_ref": "Table 2.1",
+        "name": "SPI Surface Finishes and Roughness",
+        "data_count": 6,
+        "confidence": "high",
+        "notes": "A1 (mirror) to D3 (sand-blasted) with microfinish and roughness values"
+      },
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_CH2_002",
+        "table_ref": "Table 2.2",
+        "name": "Texture Examples",
+        "data_count": 4,
+        "confidence": "high",
+        "notes": "Sand, leather, netting, wood grain with depths and SPI requirements"
+      },
+      {
+        "item_type": "selection_table",
+        "item_id": "TABLE_CH2_003",
+        "table_ref": "Table 2.3",
+        "name": "Draft Examples",
+        "data_count": 5,
+        "confidence": "high",
+        "notes": "Draft angles for various materials and surface finishes (0.5-7.5°)"
+      }
+    ],
+
+    "key_design_guidelines": {
+      "uniform_wall_thickness": "Avoid thick-thin transitions; gate into thick sections first",
+      "rib_thickness_ratio": "0.70 × wall_thickness (max)",
+      "rib_height_max": "4 × wall_thickness",
+      "rib_spacing": "10 × wall_thickness",
+      "rib_draft": "1° per side (standard)",
+      "boss_gusset_thickness": "0.70 × wall_thickness",
+      "external_fillet": "1.5 × wall_thickness",
+      "internal_fillet": "0.5 × wall_thickness",
+      "minimum_draft": "0.5°",
+      "typical_draft": "1-2°",
+      "texture_draft_formula": "+1° per 20 µm roughness or texture depth"
+    },
+
+    "design_priorities": {
+      "cost_reduction": "Use ribs instead of thick sections (15% material savings, 70% cycle time reduction)",
+      "quality_improvement": "Uniform wall thickness prevents differential shrinkage and distortion",
+      "manufacturability": "Proper draft facilitates ejection; avoid undercuts when possible",
+      "surface_finish_cost": "Higher SPI levels exponentially increase cost (successive methods required)",
+      "texture_benefits": "Hides defects, improves perceived value, enhances grip"
+    },
+
+    "product_development_context": {
+      "role_of_chapter_2": "Foundational DFM guidelines to optimize part design before mold design",
+      "stage_in_process": "Product Design phase (before detailed mold design)",
+      "key_stakeholders": "Product designers, mold designers, manufacturing engineers",
+      "mold_design_workflow": "Product definition → Product design → Tooling fabrication → Molding trials → Production"
+    },
+
+    "design_for_manufacturing_principles": {
+      "uniform_wall_thickness": "Prevents differential cooling, shrinkage, distortion",
+      "ribs_over_thickness": "Provides stiffness without material waste or long cycle times",
+      "bosses_with_gussets": "Withstands assembly forces while maintaining ejection capability",
+      "filleted_corners": "Avoids stress concentration, facilitates machining",
+      "appropriate_draft": "Enables ejection without damage or excessive forces",
+      "undercut_avoidance": "Reduces mold complexity, cost, and maintenance"
+    },
+
+    "missing_data": [
+      {
+        "item": "Figure 2.1 Product Development Process Diagram",
+        "status": "image_only",
+        "notes": "Process flowchart not extracted as structured data"
+      },
+      {
+        "item": "Figure 2.2 Mold Application Engineering Worksheet",
+        "status": "image_only",
+        "notes": "Worksheet template shown as image, not extracted as form"
+      },
+      {
+        "item": "Figures 2.3-2.11 Design Examples",
+        "status": "image_only",
+        "notes": "Visual design examples referenced in decision rules but not extracted separately"
+      }
+    ],
+
+    "validation": {
+      "cross_references_added": true,
+      "units_consistent": true,
+      "data_types_validated": true,
+      "schema_version_correct": "1.0",
+      "guidelines_verified": true
+    },
+
+    "next_steps": [
+      "Chapter 2 extraction COMPLETE - all P0 design guidelines extracted",
+      "Next P0 priority chapters:",
+      "  - Chapter 6 (Feed System Design)",
+      "  - Chapter 7 (Gating Design)",
+      "  - Chapter 9 (Cooling System Design)",
+      "  - Chapter 11 (Ejection System Design)"
+    ],
+
+    "statistics": {
+      "total_decision_rules": 7,
+      "total_rule_categories": 7,
+      "total_individual_rules": 33,
+      "total_tables": 3,
+      "total_table_entries": 15,
+      "total_json_size_kb": 28,
+      "extraction_time_minutes": 14,
+      "source_lines_analyzed": "chunk_001: 875-959, chunk_002: 0-215"
+    },
+
+    "cross_references": {
+      "chapter_1": "Mold development process, mold components",
+      "chapter_3": "Cost estimation impacts of design choices",
+      "chapter_4": "Mold material selection, parting line location affected by part design",
+      "chapter_13": "Advanced mold technologies (lost cores, Section 13.4.3)",
+      "appendix_a": "Plastic material properties for design decisions"
+    },
+
+    "impact_on_quotewise_agent": {
+      "design_validation": "Validate user part designs against DFM guidelines before optimization",
+      "cost_estimation_inputs": "Wall thickness, rib design, surface finish affect mold cost",
+      "optimization_recommendations": "Suggest design improvements (add ribs, adjust draft, reduce undercuts)",
+      "material_selection": "Draft and ejection requirements vary by material properties",
+      "mold_complexity_assessment": "Undercuts, textures, tight tolerances increase mold cost significantly"
+    }
+  }
+}

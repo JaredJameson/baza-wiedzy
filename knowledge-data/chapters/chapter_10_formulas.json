@@ -1,0 +1,325 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter": 10,
+    "chapter_title": "Shrinkage and Warpage",
+    "source_document": "Injection Mold Design Engineering - Chapter 10",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "formula_metadata": {
+    "total_formulas": 11,
+    "formula_categories": {
+      "pvt_tait_model": 5,
+      "shrinkage_calculations": 4,
+      "material_properties": 2
+    },
+    "notes": "Formulas reconstructed from PVT Tait theory and worked examples. Double-domain model separates solid and melt states."
+  },
+  "formulas": [
+    {
+      "formula_id": "EQ_CH10_001",
+      "equation_number": "10.1",
+      "name": "Transition Temperature (PVT Tait Model)",
+      "formula_latex": "T_t = b_5 + b_6 \\cdot P",
+      "formula_plain": "T_t = b5 + b6 * P",
+      "description": "Glass transition or crystallization temperature as function of pressure in double-domain Tait model",
+      "variables": [
+        {"symbol": "T_t", "description": "Transition temperature", "unit": "°C or K"},
+        {"symbol": "P", "description": "Melt pressure", "unit": "MPa"},
+        {"symbol": "b5", "description": "Transition temperature at zero pressure", "unit": "°C", "typical_range": "80-180°C for amorphous, 150-250°C for semicrystalline"},
+        {"symbol": "b6", "description": "Rate of change of transition temp with pressure", "unit": "°C/MPa", "typical_range": "0.1-0.5"}
+      ],
+      "typical_values": {
+        "abs_b5": "~110°C",
+        "abs_b6": "~0.2-0.3 °C/MPa",
+        "pressure_effect": "At 70 MPa packing pressure, T_t increases by 14-21°C"
+      },
+      "usage": "Determines when to switch between solid-state and melt-state PVT parameters during cooling simulation",
+      "related": {
+        "formulas": ["EQ_CH10_002", "EQ_CH10_003", "EQ_CH10_004"],
+        "source_section": "10.1.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Reconstructed from line 202-205. Standard form of pressure-dependent transition temperature."
+    },
+    {
+      "formula_id": "EQ_CH10_002",
+      "equation_number": "10.2",
+      "name": "Reference Specific Volume (Solid State)",
+      "formula_latex": "v_0(T) = b_{1,s} + b_{2,s} \\cdot (T - b_5)",
+      "formula_plain": "v0(T) = b1s + b2s * (T - b5)",
+      "description": "Reference specific volume at zero pressure for solid state (T < T_t) in Tait model",
+      "variables": [
+        {"symbol": "v0", "description": "Reference specific volume at P=0", "unit": "cm³/g or m³/kg"},
+        {"symbol": "T", "description": "Temperature", "unit": "°C or K"},
+        {"symbol": "b1s", "description": "Specific volume coefficient (solid)", "unit": "cm³/g"},
+        {"symbol": "b2s", "description": "Thermal expansion coefficient (solid)", "unit": "cm³/(g·°C)"},
+        {"symbol": "b5", "description": "Transition temperature at P=0", "unit": "°C"}
+      ],
+      "typical_values": {
+        "abs_b1s": "~0.90-0.95 cm³/g",
+        "abs_b2s": "~0.0001-0.0003 cm³/(g·°C)"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_001", "EQ_CH10_005"],
+        "source_section": "10.1.2"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Reconstructed from lines 206-211. Linear thermal expansion model for solid state."
+    },
+    {
+      "formula_id": "EQ_CH10_003",
+      "equation_number": "10.3",
+      "name": "Reference Specific Volume (Melt State)",
+      "formula_latex": "v_0(T) = b_{1,m} + b_{2,m} \\cdot (T - b_5)",
+      "formula_plain": "v0(T) = b1m + b2m * (T - b5)",
+      "description": "Reference specific volume at zero pressure for melt state (T >= T_t) in Tait model",
+      "variables": [
+        {"symbol": "v0", "description": "Reference specific volume at P=0", "unit": "cm³/g"},
+        {"symbol": "T", "description": "Temperature", "unit": "°C"},
+        {"symbol": "b1m", "description": "Specific volume coefficient (melt)", "unit": "cm³/g"},
+        {"symbol": "b2m", "description": "Thermal expansion coefficient (melt)", "unit": "cm³/(g·°C)"},
+        {"symbol": "b5", "description": "Transition temperature at P=0", "unit": "°C"}
+      ],
+      "typical_values": {
+        "abs_b1m": "~0.95-1.05 cm³/g",
+        "abs_b2m": "~0.0005-0.001 cm³/(g·°C) (2-4× solid state)"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_001", "EQ_CH10_005"],
+        "source_section": "10.1.2"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "Reconstructed from lines 212-215. Melt state has higher thermal expansion than solid."
+    },
+    {
+      "formula_id": "EQ_CH10_004",
+      "equation_number": "10.4",
+      "name": "Compressibility Parameter (Tait Model)",
+      "formula_latex": "b(T) = b_{3,i} \\exp\\left(-b_{4,i} \\cdot (T - b_5)\\right)",
+      "formula_plain": "b(T) = b3i * exp(-b4i * (T - b5))",
+      "description": "Compressibility parameter as function of temperature (i = s for solid, m for melt)",
+      "variables": [
+        {"symbol": "b", "description": "Compressibility parameter", "unit": "MPa"},
+        {"symbol": "T", "description": "Temperature", "unit": "°C"},
+        {"symbol": "b3i", "description": "Reference compressibility", "unit": "MPa"},
+        {"symbol": "b4i", "description": "Temperature sensitivity", "unit": "1/°C"},
+        {"symbol": "b5", "description": "Transition temperature at P=0", "unit": "°C"}
+      ],
+      "typical_values": {
+        "b3_range": "50-300 MPa",
+        "b4_range": "0.003-0.01 1/°C"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_005"],
+        "source_section": "10.1.2"
+      },
+      "confidence": 0.85,
+      "extraction_notes": "Reconstructed exponential form based on standard Tait model. Temperature-dependent compressibility."
+    },
+    {
+      "formula_id": "EQ_CH10_005",
+      "equation_number": "10.5",
+      "name": "Specific Volume (Full Tait Equation)",
+      "formula_latex": "v(P,T) = v_0(T) \\cdot \\left[1 - C \\ln\\left(1 + \\frac{P}{b(T)}\\right)\\right] + v_T",
+      "formula_plain": "v(P,T) = v0(T) * [1 - C * ln(1 + P/b(T))] + v_T",
+      "description": "Complete double-domain Tait equation for specific volume as function of pressure and temperature",
+      "variables": [
+        {"symbol": "v", "description": "Specific volume", "unit": "cm³/g"},
+        {"symbol": "P", "description": "Pressure", "unit": "MPa"},
+        {"symbol": "T", "description": "Temperature", "unit": "°C"},
+        {"symbol": "v0", "description": "Reference specific volume at P=0", "unit": "cm³/g"},
+        {"symbol": "C", "description": "Tait constant (typically 0.0894)", "unit": "dimensionless"},
+        {"symbol": "b", "description": "Compressibility parameter", "unit": "MPa"},
+        {"symbol": "v_T", "description": "Transition volume (semicrystalline only)", "unit": "cm³/g"}
+      ],
+      "typical_values": {
+        "C": "0.0894 (universal constant)",
+        "v_T": "0 for amorphous, 0.01-0.03 cm³/g for semicrystalline",
+        "abs_example": "v(72 MPa, 60°C) = 0.955 cm³/g (from worked example)"
+      },
+      "usage": "Core PVT calculation for predicting specific volume during any stage of molding cycle (filling, packing, cooling, ejection)",
+      "related": {
+        "formulas": ["EQ_CH10_002", "EQ_CH10_003", "EQ_CH10_004", "EQ_CH10_006"],
+        "source_section": "10.1.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Reconstructed from lines 216-223. Standard Tait equation form with semicrystalline correction."
+    },
+    {
+      "formula_id": "EQ_CH10_006",
+      "equation_number": "10.6",
+      "name": "Density from Specific Volume",
+      "formula_latex": "\\rho = \\frac{1}{v}",
+      "formula_plain": "ρ = 1 / v",
+      "description": "Density calculated as reciprocal of specific volume",
+      "variables": [
+        {"symbol": "ρ", "description": "Density", "unit": "g/cm³ or kg/m³"},
+        {"symbol": "v", "description": "Specific volume", "unit": "cm³/g or m³/kg"}
+      ],
+      "typical_values": {
+        "abs_example": "v = 0.955 cm³/g → ρ = 1.047 g/cm³ (matches supplier 1.044 g/cm³)"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_005"],
+        "source_section": "10.1.2"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "From lines 224-228. Simple reciprocal relationship validates PVT model accuracy."
+    },
+    {
+      "formula_id": "EQ_CH10_007",
+      "equation_number": "10.7",
+      "name": "Volumetric Shrinkage",
+      "formula_latex": "S_v = \\frac{v_{melt} - v_{final}}{v_{melt}}",
+      "formula_plain": "S_v = (v_melt - v_final) / v_melt",
+      "description": "Volumetric shrinkage as fractional change in specific volume from melt to final ejected state",
+      "variables": [
+        {"symbol": "S_v", "description": "Volumetric shrinkage", "unit": "fraction or %"},
+        {"symbol": "v_melt", "description": "Specific volume at end of packing", "unit": "cm³/g"},
+        {"symbol": "v_final", "description": "Specific volume at room temp after ejection", "unit": "cm³/g"}
+      ],
+      "typical_values": {
+        "abs_example": "S_v = (0.97 - 0.955) / 0.97 = 0.0155 or 1.55%",
+        "amorphous_range": "1.0-2.5%",
+        "semicrystalline_range": "3.0-9.0%"
+      },
+      "usage": "Calculate total volumetric shrinkage to estimate linear shrinkage for mold cavity sizing",
+      "related": {
+        "formulas": ["EQ_CH10_005", "EQ_CH10_008"],
+        "source_section": "10.1.3"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "From lines 246-259. Example shows 1.55% volumetric shrinkage for ABS."
+    },
+    {
+      "formula_id": "EQ_CH10_008",
+      "equation_number": "10.8",
+      "name": "Isotropic Linear Shrinkage",
+      "formula_latex": "S_L = \\sqrt[3]{1 - S_v} - 1 \\approx -\\frac{S_v}{3}",
+      "formula_plain": "S_L = (1 - S_v)^(1/3) - 1 ≈ -S_v / 3",
+      "description": "Linear shrinkage assuming isotropic (uniform in all directions) volumetric shrinkage",
+      "variables": [
+        {"symbol": "S_L", "description": "Linear shrinkage", "unit": "fraction or %"},
+        {"symbol": "S_v", "description": "Volumetric shrinkage", "unit": "fraction"}
+      ],
+      "typical_values": {
+        "abs_example": "S_v = 1.55% → S_L ≈ 1.55% / 3 = 0.52%",
+        "approximation_validity": "Accurate for S_v < 10%"
+      },
+      "usage": "Convert volumetric shrinkage to linear dimension change for mold cavity sizing (amorphous materials or low anisotropy)",
+      "related": {
+        "formulas": ["EQ_CH10_007", "EQ_CH10_009"],
+        "source_section": "10.1.4"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Standard isotropic shrinkage relationship. Approximation S_L ≈ -S_v/3 valid for small shrinkage."
+    },
+    {
+      "formula_id": "EQ_CH10_009",
+      "equation_number": "10.9",
+      "name": "Anisotropic Linear Shrinkage (Flow Direction)",
+      "formula_latex": "S_{L,flow} = S_L + \\Delta S_{aniso}",
+      "formula_plain": "S_L_flow = S_L + ΔS_aniso",
+      "description": "Linear shrinkage in flow direction accounting for molecular orientation anisotropy",
+      "variables": [
+        {"symbol": "S_L_flow", "description": "Linear shrinkage in flow direction", "unit": "%"},
+        {"symbol": "S_L", "description": "Isotropic linear shrinkage", "unit": "%"},
+        {"symbol": "ΔS_aniso", "description": "Anisotropic shrinkage correction", "unit": "%"}
+      ],
+      "typical_values": {
+        "amorphous_anisotropy": "ΔS_aniso ≈ 0-0.1% (low orientation)",
+        "semicrystalline_anisotropy": "ΔS_aniso ≈ 0.2-0.5% (high orientation, long flow)",
+        "anisotropic_ratio": "S_L_flow / S_L_transverse ≈ 1.0-2.0"
+      },
+      "usage": "Predict direction-dependent shrinkage for long-flow semicrystalline parts",
+      "related": {
+        "formulas": ["EQ_CH10_008", "EQ_CH10_010"],
+        "source_section": "10.1.5"
+      },
+      "confidence": 0.85,
+      "extraction_notes": "Conceptual form. Anisotropic shrinkage increases with flow length and molecular orientation."
+    },
+    {
+      "formula_id": "EQ_CH10_010",
+      "equation_number": "10.10",
+      "name": "Anisotropic Linear Shrinkage (Transverse Direction)",
+      "formula_latex": "S_{L,trans} = S_L - \\Delta S_{aniso}",
+      "formula_plain": "S_L_trans = S_L - ΔS_aniso",
+      "description": "Linear shrinkage transverse to flow direction (typically lower than flow direction)",
+      "variables": [
+        {"symbol": "S_L_trans", "description": "Linear shrinkage transverse to flow", "unit": "%"},
+        {"symbol": "S_L", "description": "Isotropic linear shrinkage", "unit": "%"},
+        {"symbol": "ΔS_aniso", "description": "Anisotropic shrinkage correction", "unit": "%"}
+      ],
+      "typical_values": {
+        "semicrystalline_example": "S_L = 1.5%, ΔS_aniso = 0.3% → S_L_trans = 1.2%, S_L_flow = 1.8%"
+      },
+      "related": {
+        "formulas": ["EQ_CH10_008", "EQ_CH10_009"],
+        "source_section": "10.1.5"
+      },
+      "confidence": 0.85,
+      "extraction_notes": "Transverse shrinkage typically lower due to molecular chain orientation perpendicular to flow."
+    },
+    {
+      "formula_id": "EQ_CH10_011",
+      "equation_number": "10.11",
+      "name": "Coefficient of Volumetric Thermal Expansion (CVTE)",
+      "formula_latex": "\\text{CVTE} = \\frac{1}{v} \\frac{dv}{dT}",
+      "formula_plain": "CVTE = (1/v) * (dv/dT)",
+      "description": "Coefficient of volumetric thermal expansion from PVT curve slope",
+      "variables": [
+        {"symbol": "CVTE", "description": "Coefficient of volumetric thermal expansion", "unit": "1/°C"},
+        {"symbol": "v", "description": "Specific volume", "unit": "cm³/g"},
+        {"symbol": "T", "description": "Temperature", "unit": "°C"}
+      ],
+      "typical_values": {
+        "solid_state": "1-3 × 10⁻⁴ 1/°C",
+        "melt_state": "5-10 × 10⁻⁴ 1/°C (2-4× solid)"
+      },
+      "usage": "Characterize thermal expansion behavior, validate PVT model parameters",
+      "related": {
+        "formulas": ["EQ_CH10_005"],
+        "source_section": "10.1.2"
+      },
+      "confidence": 0.90,
+      "extraction_notes": "From lines 230-238. CVTE directly related to b2 parameter in Tait model."
+    }
+  ],
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 5, "title": "Cavity Filling Analysis", "relevance": "Filling pressure input for PVT (Example: 90 MPa)"},
+      {"chapter": 9, "title": "Cooling System Design", "relevance": "Mold temperature affects shrinkage"},
+      {"chapter": 2, "title": "Plastic Part Design", "relevance": "Wall thickness uniformity for shrinkage control"}
+    ],
+    "referenced_appendices": [
+      {"appendix": "A", "title": "Material Properties", "relevance": "PVT Tait coefficients (b1-b6) for polymers"}
+    ]
+  },
+  "typical_material_shrinkage_ranges": {
+    "amorphous": {
+      "volumetric": "1.0-2.5%",
+      "linear": "0.3-0.8%",
+      "examples": "PS (0.3-0.6%), ABS (0.4-0.7%), PC (0.5-0.7%), PMMA (0.4-0.8%)"
+    },
+    "semicrystalline": {
+      "volumetric": "3.0-9.0%",
+      "linear": "1.0-3.0%",
+      "examples": "PP (1.0-2.5%), PA6 (0.8-2.0%), PA66 (1.5-2.0%), POM (2.0-3.5%)"
+    },
+    "filled_materials": {
+      "shrinkage_reduction": "30-50% with glass/mineral fillers",
+      "example": "Unfilled PA66 2.0% → GF30 PA66 0.8%"
+    }
+  },
+  "usage_notes": [
+    "PVT Tait model requires 9 coefficients (b1-b6, C, plus b7-b9 for semicrystalline)",
+    "Double-domain model essential for accurate shrinkage: use solid state params below T_t, melt state above T_t",
+    "Volumetric shrinkage S_v calculated from v(P_pack, T_mold) to v(P_atm, T_room)",
+    "Linear shrinkage approximation S_L ≈ S_v/3 valid only for isotropic materials and small shrinkage (<10%)",
+    "Anisotropic effects significant for semicrystalline materials with long flow lengths (>100mm)",
+    "Use mid-range processing conditions for conservative shrinkage estimates"
+  ]
+}

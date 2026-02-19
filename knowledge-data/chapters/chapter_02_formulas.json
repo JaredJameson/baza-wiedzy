@@ -1,0 +1,456 @@
+{
+  "schema_version": "1.0",
+  "chapter": "Chapter 2",
+  "chapter_title": "Plastic Part Design",
+  "formulas": [
+    {
+      "formula_id": "EQ_CH2_001",
+      "equation_number": "2.1 (implicit)",
+      "name": "Maximum Rib Thickness Ratio",
+      "category": "rib_design",
+      "formula_latex": "t_{\\text{rib}} \\leq 0.70 \\times H",
+      "formula_plain": "t_rib ≤ 0.70 × H",
+      "description": "Maximum rib thickness to avoid sink marks on opposite wall surface due to volumetric shrinkage in thick sections.",
+      "variables": [
+        {
+          "symbol": "t_rib",
+          "name": "rib_thickness",
+          "unit": "mm",
+          "description": "Thickness (base width) of rib"
+        },
+        {
+          "symbol": "H",
+          "name": "wall_thickness",
+          "unit": "mm",
+          "description": "Nominal wall thickness of the part"
+        }
+      ],
+      "typical_values": {
+        "wall_thickness_H": "2-5 mm (typical plastic parts)",
+        "rib_thickness_ratio": "0.50-0.70 (unfilled materials), up to 0.80 (highly filled materials)"
+      },
+      "usage_notes": "Ribs thicker than 70% of wall thickness draw material away from center of opposite wall when cooling, causing internal voids or visible sink marks. For unfilled materials, use ≤0.70. For heavily filled materials with lower shrinkage, can increase to 0.80.",
+      "constraints": [
+        {
+          "parameter": "rib_thickness",
+          "operator": "<=",
+          "value": "0.70 × wall_thickness",
+          "unit": "mm",
+          "description": "Prevent sink marks and internal voids"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_002", "EQ_CH2_003"],
+      "source_reference": "Section 2.3.2, page 64-70",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH2_002",
+      "equation_number": "2.2 (implicit)",
+      "name": "Maximum Rib Height",
+      "category": "rib_design",
+      "formula_latex": "h_{\\text{rib}} \\leq 4 \\times H",
+      "formula_plain": "h_rib ≤ 4 × H",
+      "description": "Maximum rib height for effective stiffness contribution without excessive aspect ratio that complicates molding.",
+      "variables": [
+        {
+          "symbol": "h_rib",
+          "name": "rib_height",
+          "unit": "mm",
+          "description": "Height of rib measured from nominal wall surface"
+        },
+        {
+          "symbol": "H",
+          "name": "wall_thickness",
+          "unit": "mm",
+          "description": "Nominal wall thickness of the part"
+        }
+      ],
+      "typical_values": {
+        "wall_thickness_H": "2-5 mm",
+        "rib_height": "8-20 mm (for 2-5 mm walls)"
+      },
+      "usage_notes": "Taller ribs provide greater stiffness but require more draft angle and longer cycle times. Height of 4×H balances stiffness benefit with manufacturability.",
+      "constraints": [
+        {
+          "parameter": "rib_height",
+          "operator": "<=",
+          "value": "4 × wall_thickness",
+          "unit": "mm",
+          "description": "Balance stiffness with manufacturability"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_001", "EQ_CH2_003"],
+      "source_reference": "Section 2.3.2, page 64",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH2_003",
+      "equation_number": "2.3 (implicit)",
+      "name": "Minimum Rib Spacing",
+      "category": "rib_design",
+      "formula_latex": "s_{\\text{rib}} \\geq 10 \\times H",
+      "formula_plain": "s_rib ≥ 10 × H",
+      "description": "Minimum spacing between parallel ribs to allow adequate melt flow and cooling without interference.",
+      "variables": [
+        {
+          "symbol": "s_rib",
+          "name": "rib_spacing",
+          "unit": "mm",
+          "description": "Center-to-center spacing between parallel ribs"
+        },
+        {
+          "symbol": "H",
+          "name": "wall_thickness",
+          "unit": "mm",
+          "description": "Nominal wall thickness of the part"
+        }
+      ],
+      "typical_values": {
+        "wall_thickness_H": "2-5 mm",
+        "rib_spacing": "20-50 mm (for 2-5 mm walls)"
+      },
+      "usage_notes": "Closer rib spacing can cause localized heating and difficulty filling. 10×H spacing ensures adequate flow channels and cooling.",
+      "constraints": [
+        {
+          "parameter": "rib_spacing",
+          "operator": ">=",
+          "value": "10 × wall_thickness",
+          "unit": "mm",
+          "description": "Allow adequate melt flow and cooling"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_001", "EQ_CH2_002"],
+      "source_reference": "Section 2.3.2, page 64",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH2_004",
+      "equation_number": "2.4 (implicit)",
+      "name": "Boss and Gusset Thickness",
+      "category": "boss_design",
+      "formula_latex": "t_{\\text{boss}} = t_{\\text{gusset}} = 0.70 \\times H",
+      "formula_plain": "t_boss = t_gusset = 0.70 × H",
+      "description": "Boss and gusset thickness should match rib thickness to avoid sink marks and provide adequate strength for assembly forces.",
+      "variables": [
+        {
+          "symbol": "t_boss",
+          "name": "boss_thickness",
+          "unit": "mm",
+          "description": "Wall thickness of cylindrical boss"
+        },
+        {
+          "symbol": "t_gusset",
+          "name": "gusset_thickness",
+          "unit": "mm",
+          "description": "Thickness of gusset ribs supporting boss"
+        },
+        {
+          "symbol": "H",
+          "name": "wall_thickness",
+          "unit": "mm",
+          "description": "Nominal wall thickness of the part"
+        }
+      ],
+      "typical_values": {
+        "wall_thickness_H": "2-5 mm",
+        "boss_thickness": "1.4-3.5 mm (for 2-5 mm walls)"
+      },
+      "usage_notes": "Bosses must withstand screw insertion torque and tensile pull-out forces. Use 70% rule like ribs. Gussets at 90-120° provide structural support without excessive thickness.",
+      "constraints": [
+        {
+          "parameter": "boss_thickness",
+          "operator": "=",
+          "value": "0.70 × wall_thickness",
+          "unit": "mm",
+          "description": "Balance strength with sink mark avoidance"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_001"],
+      "source_reference": "Section 2.3.3, page 74",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH2_005",
+      "equation_number": "2.5 (implicit)",
+      "name": "External Corner Fillet Radius",
+      "category": "corner_design",
+      "formula_latex": "r_{\\text{external}} = 1.5 \\times H",
+      "formula_plain": "r_external = 1.5 × H",
+      "description": "Recommended fillet radius on external corners to avoid stress concentration and facilitate machining.",
+      "variables": [
+        {
+          "symbol": "r_external",
+          "name": "external_fillet_radius",
+          "unit": "mm",
+          "description": "Fillet radius on outside corner"
+        },
+        {
+          "symbol": "H",
+          "name": "wall_thickness",
+          "unit": "mm",
+          "description": "Nominal wall thickness of the part"
+        }
+      ],
+      "typical_values": {
+        "wall_thickness_H": "2-5 mm",
+        "external_fillet": "3-7.5 mm (for 2-5 mm walls)"
+      },
+      "usage_notes": "External fillets reduce stress concentration in brittle materials and facilitate CNC machining of mold cavities. Larger fillets improve cooling uniformity. Fillet recommendations are guidelines - can be increased for better thermal performance.",
+      "constraints": [
+        {
+          "parameter": "external_fillet",
+          "operator": ">=",
+          "value": "1.5 × wall_thickness",
+          "unit": "mm",
+          "description": "Avoid sharp corners and stress concentration"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_006"],
+      "source_reference": "Section 2.3.4, page 88",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH2_006",
+      "equation_number": "2.6 (implicit)",
+      "name": "Internal Corner Fillet Radius",
+      "category": "corner_design",
+      "formula_latex": "r_{\\text{internal}} = 0.5 \\times H",
+      "formula_plain": "r_internal = 0.5 × H",
+      "description": "Recommended fillet radius on internal corners to maintain uniform wall thickness around corner.",
+      "variables": [
+        {
+          "symbol": "r_internal",
+          "name": "internal_fillet_radius",
+          "unit": "mm",
+          "description": "Fillet radius on inside corner"
+        },
+        {
+          "symbol": "H",
+          "name": "wall_thickness",
+          "unit": "mm",
+          "description": "Nominal wall thickness of the part"
+        }
+      ],
+      "typical_values": {
+        "wall_thickness_H": "2-5 mm",
+        "internal_fillet": "1-2.5 mm (for 2-5 mm walls)"
+      },
+      "usage_notes": "Internal fillet set to 0.5×H maintains same wall thickness around corner when external fillet is 1.5×H. This relationship: r_external - r_internal = H.",
+      "constraints": [
+        {
+          "parameter": "internal_fillet",
+          "operator": "=",
+          "value": "0.5 × wall_thickness",
+          "unit": "mm",
+          "description": "Maintain uniform wall thickness around corner"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_005"],
+      "source_reference": "Section 2.3.4, page 88-89",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH2_007",
+      "equation_number": "2.7 (implicit)",
+      "name": "Draft Angle for Textured Surfaces",
+      "category": "draft_angle",
+      "formula_latex": "\\phi_{\\text{draft}} = \\phi_{\\text{base}} + \\frac{\\Delta r}{20 \\text{ µm}} \\times 1^\\circ",
+      "formula_plain": "φ_draft = φ_base + (Δr / 20 µm) × 1°",
+      "description": "Additional draft angle required for textured or rough mold surfaces to facilitate ejection.",
+      "variables": [
+        {
+          "symbol": "φ_draft",
+          "name": "total_draft_angle",
+          "unit": "degrees",
+          "description": "Total draft angle including texture adjustment"
+        },
+        {
+          "symbol": "φ_base",
+          "name": "base_draft_angle",
+          "unit": "degrees",
+          "description": "Base draft angle for smooth surface (0.5-2°)"
+        },
+        {
+          "symbol": "Δr",
+          "name": "surface_roughness_or_texture_depth",
+          "unit": "µm",
+          "description": "Surface roughness (Ra) or texture depth"
+        }
+      ],
+      "typical_values": {
+        "base_draft": "0.5° (minimum), 1-2° (typical smooth surfaces)",
+        "texture_depth": "50-250 µm (sand to wood grain)",
+        "additional_draft": "2.5-12.5° (for 50-250 µm texture)"
+      },
+      "usage_notes": "Rough and textured surfaces increase friction during ejection. Add 1° of draft per 20 µm of surface roughness or texture depth. See Table 2.3 for examples: leather texture (125 µm) on ABS requires 7.5° total draft.",
+      "constraints": [
+        {
+          "parameter": "total_draft_angle",
+          "operator": ">=",
+          "value": "base_draft + texture_adjustment",
+          "unit": "degrees",
+          "description": "Ensure ejection without damage to textured surface"
+        }
+      ],
+      "related_formulas": [],
+      "source_reference": "Section 2.3.6, page 152, Table 2.3",
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH2_008",
+      "equation_number": "2.8 (implicit)",
+      "name": "Typical Relative Tolerance",
+      "category": "tolerancing",
+      "formula_latex": "\\text{tol}_{\\text{typical}} = \\pm 0.004 \\times L = \\pm 0.4\\% \\times L",
+      "formula_plain": "tol_typical = ± 0.004 × L = ± 0.4% × L",
+      "description": "Typical achievable tolerance for injection molded dimensions as percentage of nominal length.",
+      "variables": [
+        {
+          "symbol": "tol_typical",
+          "name": "typical_tolerance",
+          "unit": "mm",
+          "description": "Absolute tolerance value (± deviation)"
+        },
+        {
+          "symbol": "L",
+          "name": "nominal_dimension",
+          "unit": "mm",
+          "description": "Nominal length dimension"
+        }
+      ],
+      "typical_values": {
+        "relative_tolerance": "± 0.4% of nominal dimension",
+        "example_100mm": "100 ± 0.4 mm",
+        "example_10mm": "10 ± 0.04 mm"
+      },
+      "usage_notes": "Molded plastics shrink as percentage of length, so tolerances are better expressed in relative terms rather than absolute values. ± 0.4% is typical for standard molding. Tighter tolerances require careful mold design, process control, and material consistency.",
+      "constraints": [],
+      "related_formulas": ["EQ_CH2_009"],
+      "source_reference": "Section 2.2.3, page 16",
+      "confidence": 0.90
+    },
+    {
+      "formula_id": "EQ_CH2_009",
+      "equation_number": "2.9 (implicit)",
+      "name": "Tight Relative Tolerance",
+      "category": "tolerancing",
+      "formula_latex": "\\text{tol}_{\\text{tight}} = \\pm 0.001 \\times L = \\pm 0.1\\% \\times L",
+      "formula_plain": "tol_tight = ± 0.001 × L = ± 0.1% × L",
+      "description": "Tight achievable tolerance for critical injection molded dimensions requiring precise process control.",
+      "variables": [
+        {
+          "symbol": "tol_tight",
+          "name": "tight_tolerance",
+          "unit": "mm",
+          "description": "Absolute tight tolerance value (± deviation)"
+        },
+        {
+          "symbol": "L",
+          "name": "nominal_dimension",
+          "unit": "mm",
+          "description": "Nominal length dimension"
+        }
+      ],
+      "typical_values": {
+        "relative_tolerance": "± 0.1% of nominal dimension",
+        "example_10mm": "10 ± 0.01 mm",
+        "example_100mm": "100 ± 0.1 mm"
+      },
+      "usage_notes": "Tight tolerances (± 0.1%) require careful mold design, process engineering, consistent material properties, prototype molding to characterize shrinkage, and potential mold modifications during commissioning. Apply only to critical dimensions to avoid cost escalation.",
+      "constraints": [
+        {
+          "parameter": "tolerance_specification",
+          "operator": "use_sparingly",
+          "value": "only for critical dimensions",
+          "unit": "N/A",
+          "description": "Over-specification of tight tolerances increases cost and may not be achievable"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_008"],
+      "source_reference": "Section 2.2.3, page 16",
+      "confidence": 0.85
+    },
+    {
+      "formula_id": "EQ_CH2_010",
+      "equation_number": "2.10 (implicit)",
+      "name": "Shallow Chamfer Dimension",
+      "category": "corner_design",
+      "formula_latex": "c < 0.5 \\times H",
+      "formula_plain": "c < 0.5 × H",
+      "description": "Maximum chamfer depth for shallow chamfers that break sharp external corners without compromising part strength.",
+      "variables": [
+        {
+          "symbol": "c",
+          "name": "chamfer_depth",
+          "unit": "mm",
+          "description": "Chamfer depth (distance from nominal surface to chamfered edge)"
+        },
+        {
+          "symbol": "H",
+          "name": "wall_thickness",
+          "unit": "mm",
+          "description": "Nominal wall thickness of the part"
+        }
+      ],
+      "typical_values": {
+        "wall_thickness_H": "2-5 mm",
+        "shallow_chamfer": "< 1.0-2.5 mm (for 2-5 mm walls)",
+        "chamfer_angle": "45° (typical)"
+      },
+      "usage_notes": "Shallow chamfers (< 0.5×H) break sharp corners for adequate relief while avoiding negative issues related to melt flow and part strength. Larger chamfers can be applied prior to shelling to improve stiffness and heat transfer near corners.",
+      "constraints": [
+        {
+          "parameter": "chamfer_depth",
+          "operator": "<",
+          "value": "0.5 × wall_thickness",
+          "unit": "mm",
+          "description": "Maintain part strength while breaking sharp edges"
+        }
+      ],
+      "related_formulas": ["EQ_CH2_005", "EQ_CH2_006"],
+      "source_reference": "Section 2.3.4, page 94, Figure 2.8",
+      "confidence": 0.85
+    }
+  ],
+  "formula_categories": {
+    "rib_design": {
+      "formula_ids": ["EQ_CH2_001", "EQ_CH2_002", "EQ_CH2_003"],
+      "description": "Geometric relationships for rib design to balance stiffness with manufacturability and avoid sink marks"
+    },
+    "boss_design": {
+      "formula_ids": ["EQ_CH2_004"],
+      "description": "Boss and gusset thickness for assembly strength without sink marks"
+    },
+    "corner_design": {
+      "formula_ids": ["EQ_CH2_005", "EQ_CH2_006", "EQ_CH2_010"],
+      "description": "Fillet and chamfer dimensions to avoid sharp corners and stress concentration"
+    },
+    "draft_angle": {
+      "formula_ids": ["EQ_CH2_007"],
+      "description": "Draft angle adjustments for textured surfaces to facilitate ejection"
+    },
+    "tolerancing": {
+      "formula_ids": ["EQ_CH2_008", "EQ_CH2_009"],
+      "description": "Relative tolerance guidelines as percentage of nominal dimension"
+    }
+  },
+  "key_relationships": {
+    "rib_aspect_ratio": "Height/thickness typically ≤ 5.7:1 (4H / 0.70H)",
+    "corner_uniformity": "r_external - r_internal = H (maintains uniform wall thickness)",
+    "texture_draft_rate": "+1° per 20 µm roughness or texture depth",
+    "tolerance_scaling": "Tight tolerance (0.1%) is 4× tighter than typical (0.4%)"
+  },
+  "design_trade_offs": {
+    "ribs_vs_thick_walls": "Ribbed design (H + 4H ribs) provides equivalent stiffness to 1.30H uniform wall with 15% less material and 70% shorter cycle time",
+    "fillet_vs_chamfer": "Fillets provide uniform stress distribution; chamfers are faster to machine but create stress concentration at edges",
+    "tight_tolerances": "Tight tolerances (± 0.1%) require prototype molding, nonuniform shrinkage profiling, and mold modifications - apply only to critical dimensions"
+  },
+  "extraction_metadata": {
+    "extraction_date": "2025-12-03",
+    "source_chunks": ["chunk_001: lines 875-959", "chunk_002: lines 0-215"],
+    "total_formulas": 10,
+    "formula_density": "Low - Chapter 2 focuses on qualitative DFM guidelines with implicit formulas",
+    "confidence_average": 0.905,
+    "notes": "All formulas are implicit design guidelines rather than explicit equations. They represent industry best practices for plastic part design."
+  }
+}

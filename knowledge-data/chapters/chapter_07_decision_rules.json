@@ -1,0 +1,736 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 7",
+  "chapter_title": "Gating Design",
+  "extraction_date": "2025-12-02",
+  "extractor": "Claude Code",
+
+  "decision_rule_categories": [
+    {
+      "rule_id": "RULE_CH7_001",
+      "category": "gating_objectives",
+      "name": "Core Gating Objectives",
+      "description": "Primary objectives that all gate designs must satisfy",
+      "rules": [
+        {
+          "condition": "Designing any gate",
+          "action": "Ensure gate connects runner to cavity and provides automatic de-gating",
+          "rationale": "Manual de-gating adds labor cost, limits cycle time, and can induce defects",
+          "priority": "critical",
+          "typical_values": {
+            "automatic_de_gating_methods": ["mold_action (tunnel, three-plate)", "hot_runner (thermal, valve)", "robotic_cutters"]
+          }
+        },
+        {
+          "condition": "Designing any gate",
+          "action": "Maintain part aesthetics by using small gates with coarse texture OR locating gates on nonvisible surfaces",
+          "rationale": "Gate removal leaves witness mark on surface. Small gates + texture OR hidden location minimize visual impact",
+          "priority": "high",
+          "typical_values": {
+            "small_gate_examples": "pin-point gates",
+            "hidden_locations": "underneath side walls, internal surfaces, back faces"
+          }
+        },
+        {
+          "condition": "Designing any gate",
+          "action": "Calculate shear rate and verify it is below maximum permissible value from material supplier data or Appendix A",
+          "rationale": "Excessive shear causes material degradation, jetting, splay, visual defects, extended fill times, short shots",
+          "priority": "critical",
+          "typical_values": {
+            "typical_pressure_drop_MPa": "2",
+            "excessive_pressure_drop_MPa": "6",
+            "max_shear_rate_example_ABS": "50000 s^-1"
+          }
+        },
+        {
+          "condition": "Designing any gate",
+          "action": "Calculate gate freeze time and ensure adequate packing duration to compensate for volumetric shrinkage",
+          "rationale": "Premature freeze-off → excessive shrinkage. Delayed freeze-off → extended cycle time and potential backflow",
+          "priority": "critical",
+          "typical_values": {
+            "typical_pack_time_range_s": "1-5"
+          }
+        },
+        {
+          "condition": "Designing any gate",
+          "action": "Control pack times through gate dimensioning - gate determines packing duration, not molding machine",
+          "rationale": "Gate freeze time dictates when packing stage must end. Proper gate sizing prevents premature freeze or backflow",
+          "priority": "high"
+        }
+      ],
+      "cross_references": [
+        {"chapter": 3, "topic": "Gating cost impact (small portion of mold cost, significant operational impact)"},
+        {"chapter": 6, "topic": "Feed system integration (runner type affects gate selection)"},
+        {"chapter": 9, "topic": "Cooling analysis (gate freeze time calculation)"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_002",
+      "category": "gate_type_selection",
+      "name": "Gate Type Selection Matrix",
+      "description": "Decision rules for selecting optimal gate type based on runner system, de-gating method, shear rates, and flow pattern",
+      "rules": [
+        {
+          "condition": "Single cavity mold with cold runner, sprue directly abuts cavity, moderate shear acceptable",
+          "action": "Use sprue gate - large diameter, no pressure drop, connects sprue directly to cavity",
+          "rationale": "Simple design with high flow rates and low shear. Disadvantage: difficult manual de-gating, large vestige",
+          "priority": "medium",
+          "typical_values": {
+            "runner_type": "cold",
+            "de_gating_method": "manual (gate cutters or powered cutters)",
+            "shear_rates": "moderate",
+            "resulting_flow": "radial",
+            "gate_vestige": "large (may require gate well recess)"
+          }
+        },
+        {
+          "condition": "Three-plate mold OR two-plate mold gating to side walls, automatic de-gating required, high shear acceptable",
+          "action": "Use pin-point gate - small cylindrical opening with reverse taper for automatic break-off",
+          "rationale": "Small size provides ease of de-gating and minimal vestige. High pressure drop and shear rates",
+          "priority": "high",
+          "typical_values": {
+            "runner_type": "cold",
+            "de_gating_method": "automatic (mold action)",
+            "shear_rates": "high",
+            "resulting_flow": "radial",
+            "diameter_range_mm": "1.5-2.0 (approximately half wall thickness)",
+            "length": "approximately equal to diameter",
+            "reverse_taper": "required for reliable de-gating"
+          }
+        },
+        {
+          "condition": "Cold runner, manual de-gating acceptable, moderate shear rates, gating to edge of cavity",
+          "action": "Use edge gate - connects runner to edge with moderate shear and pressure drop",
+          "rationale": "Versatile gate with adjustable thickness, length, width. Lower shear than pin-point",
+          "priority": "high",
+          "typical_values": {
+            "runner_type": "cold",
+            "de_gating_method": "manual",
+            "shear_rates": "moderate",
+            "resulting_flow": "radial",
+            "thickness_H": "less than wall thickness, approach wall thickness if shear concern",
+            "width_W": "less than runner diameter, wide enough to avoid excessive shear",
+            "length_L": "minimize but allow operator access for gate cutters"
+          }
+        },
+        {
+          "condition": "Cold runner, gate location conflicts with thin sections, tab feature can be added to part",
+          "action": "Use tab gate - edge gate variant with permanent tab/rib added to molding for gating purposes",
+          "rationale": "Allows gating to thicker section instead of thin frame. Tab vestige acceptable if hidden or nonfunctional",
+          "priority": "medium",
+          "typical_values": {
+            "runner_type": "cold",
+            "de_gating_method": "manual",
+            "shear_rates": "moderate",
+            "resulting_flow": "radial",
+            "tab_thickness": "equal to nominal part thickness",
+            "tab_width": "equal to nominal part thickness",
+            "tab_length": "minimize to connect to closest runner",
+            "sink_risk": "likely if tab thicker than adjacent section"
+          }
+        },
+        {
+          "condition": "Cold runner, linear melt flow desired across width, low shear rates required, high flow rates",
+          "action": "Use fan gate - edge gate variant where gate width at cavity exceeds runner diameter",
+          "rationale": "Large width provides low shear at high flow rates. Linear flow if gate spans cavity width and flow resistance negligible",
+          "priority": "medium",
+          "typical_values": {
+            "runner_type": "cold",
+            "de_gating_method": "manual (powered cutters, saw, router)",
+            "shear_rates": "low",
+            "resulting_flow": "linear (if gate spans width)",
+            "gate_width": "greater than runner diameter, span cavity width for linear flow",
+            "lo/ft_geometry": "typical design from circular runner to rectangular cavity"
+          }
+        },
+        {
+          "condition": "Cold runner, linear melt flow without knit-lines, very thin gate acceptable, planar part",
+          "action": "Use flash/diaphragm gate - thick section adjacent to thin section for uniform linear flow",
+          "rationale": "Thin section freezes initially, then pressure forces melt through when thick section fills. Uniform linear flow",
+          "priority": "low",
+          "typical_values": {
+            "runner_type": "cold",
+            "de_gating_method": "manual (flex for flash, punch press for diaphragm)",
+            "shear_rates": "moderate (low velocity despite thin section due to large width)",
+            "resulting_flow": "linear",
+            "gate_thickness_mm": "0.2-0.6 (approximately one-third part thickness)",
+            "flash_geometry": "rectangular",
+            "diaphragm_geometry": "cylindrical (analyze as strip with circumference width)"
+          }
+        },
+        {
+          "condition": "Two-plate cold runner, automatic de-gating required without three-plate investment, high shear acceptable",
+          "action": "Use tunnel/submarine gate - pin-point variant that tunnels through cavity insert for automatic break-off",
+          "rationale": "Automatic de-gating with simple two-plate mold. Reliable operation requires proper angles and sucker pins",
+          "priority": "high",
+          "typical_values": {
+            "runner_type": "cold",
+            "de_gating_method": "automatic (mold opening action)",
+            "shear_rates": "high",
+            "resulting_flow": "radial",
+            "angle_to_parting_plane": "45 degrees (nominal, for shear stress transmission)",
+            "taper_angle_included": "20 degrees (ensure tunnel doesn't stick, breaks at junction)",
+            "location_from_parting_plane": "at least 3× tunnel diameter (structural integrity)",
+            "variants": ["tunnel (burrows up into cavity)", "submarine (descends into core)", "extended/banana (curves around walls)"]
+          }
+        },
+        {
+          "condition": "Hot runner, pin-point size acceptable, thermal seal sufficient, moderate material residence acceptable",
+          "action": "Use thermal pin-point gate - internal torpedo with orifices, solidified plug seal",
+          "rationale": "Economical hot runner gate. Disadvantages: small orifice (high shear), material residence/degradation, color change issues",
+          "priority": "medium",
+          "typical_values": {
+            "runner_type": "hot",
+            "de_gating_method": "automatic (solidified plug seal)",
+            "shear_rates": "high",
+            "resulting_flow": "radial",
+            "torpedo_orifices": "2 or more",
+            "insulating_layer": "thin residual plastic between torpedo and cold mold",
+            "disadvantages": ["small diameter → high shear", "stagnant material degradation (black specks)", "difficult color changes (streaking)", "pressure variance gate-to-gate"]
+          }
+        },
+        {
+          "condition": "Hot runner, shear sensitive or heavily filled materials, reduced residence time required, sprue vestige acceptable",
+          "action": "Use thermal sprue gate - open flow bore with long nozzle contact, converging-diverging tapers for break point",
+          "rationale": "Open bore reduces shear and improves color change. Disadvantage: sprue vestige must be removed by operator",
+          "priority": "medium",
+          "typical_values": {
+            "runner_type": "hot",
+            "de_gating_method": "automatic (solidified plug seal) + manual sprue removal",
+            "shear_rates": "moderate",
+            "resulting_flow": "radial",
+            "nozzle_tip_contact_length": "long (allows gate area cooling)",
+            "flow_bore": "open (no torpedo, no insulating layer)",
+            "advantages": ["lower shear vs thermal pin-point", "better for shear sensitive/filled materials", "faster color changes", "clearance for ribs/cavity details"],
+            "disadvantages": ["sprue vestige requires post-mold removal"]
+          }
+        },
+        {
+          "condition": "Hot runner, zero melt leakage required, minimal gate vestige critical, sequential filling desired, budget allows 2× hot runner cost",
+          "action": "Use valve gate - mechanically actuated pin with steel-on-steel seal",
+          "rationale": "Most robust seal, minimal vestige, sequential control. Disadvantages: 2× cost vs thermal, complexity, actuators/controls",
+          "priority": "low",
+          "typical_values": {
+            "runner_type": "hot",
+            "de_gating_method": "automatic (mechanical valve pin seal)",
+            "shear_rates": "moderate",
+            "resulting_flow": "radial",
+            "advantages": ["mechanical seal (no leakage)", "valve face presents shut-off surface (minimal vestige)", "sequential filling capability (eliminate knit-lines, control packing)"],
+            "disadvantages": ["2× cost vs thermal gates", "complexity (valve pins, actuators, top clamp plate, hoses, fittings, control system)", "operator setup requirements (hose connections, timing)"]
+          }
+        }
+      ],
+      "cross_references": [
+        {"chapter": 6, "topic": "Feed system types (hot runner vs cold runner selection)"},
+        {"chapter": 6, "section": "6.3.2", "topic": "Three-plate mold with pin-point gates"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_003",
+      "category": "gate_location_determination",
+      "name": "Gate Location Determination",
+      "description": "Rules for optimizing gate placement based on flow length, knit-lines, aesthetics, strength, and dimensional control",
+      "rules": [
+        {
+          "condition": "Determining number and location of gates",
+          "action": "Work with product designer to balance: flow length, knit-line placement, aesthetic requirements, strength/orientation, dimensional control, mold complexity",
+          "rationale": "More gates → improved productivity and dimensional stability BUT increased mold complexity and more knit-lines",
+          "priority": "critical",
+          "typical_values": {
+            "flow_length": "distance from gate to knit-line",
+            "design_principle": "select locations so all flow lengths approximately equal"
+          }
+        },
+        {
+          "condition": "Longer flow lengths observed",
+          "action": "Understand that longer flow lengths require higher melt pressures (per Eqs. 5.17 and 5.22, Chapter 5)",
+          "rationale": "Single gate design with long flow → high injection pressures (e.g., 160 MPa excessive), weak knit-lines, poor dimensional control",
+          "priority": "high",
+          "typical_values": {
+            "example_single_gate_pressure_MPa": "160 (unacceptable)",
+            "example_two_gate_pressure_MPa": "80 (acceptable)",
+            "example_four_gate_pressure_MPa": "40 (excellent)"
+          }
+        },
+        {
+          "condition": "Multiple gates used",
+          "action": "Reduce injection time proportionally (e.g., 1s for 1 gate → 0.5s for 2 gates → 0.25s for 4 gates) while maintaining same flow rate and shear rate",
+          "rationale": "Benefit of multiple gates: inject melt more quickly while maintaining same polymer flow rate and shear rate in cavity",
+          "priority": "medium"
+        },
+        {
+          "condition": "Gate location affects aesthetics",
+          "action": "Relocate gates to nonvisible surfaces (e.g., underneath side wall instead of into side wall) OR use small gates with coarse texture",
+          "rationale": "Gate removal leaves witness mark. Hidden location or small gate + texture minimize visual impact",
+          "priority": "high",
+          "typical_values": {
+            "preferred_locations": ["internal surfaces", "back faces", "underneath walls", "hidden by assembly"]
+          }
+        },
+        {
+          "condition": "Knit-line appearance is concern",
+          "action": "Consider: induction heating of mold surface (Section 9.4.3), eliminating internal features and post-machining, or accepting knit-lines in hidden locations",
+          "rationale": "Knit-lines can be improved through thermal management or eliminated through design changes (at material/labor cost)",
+          "priority": "low"
+        },
+        {
+          "condition": "Far knit-lines from gate with long flow length",
+          "action": "Reduce flow length by adding gates OR accept risk of weak knit-lines due to insufficient packing at far distances",
+          "rationale": "Packing stage unlikely to compensate for volumetric shrinkage at long distances → weak knit-line, excessive shrinkage, warpage",
+          "priority": "high"
+        }
+      ],
+      "cross_references": [
+        {"chapter": 5, "equations": "5.17, 5.22", "topic": "Cavity fill pressure analysis"},
+        {"chapter": 9, "section": "9.4.3", "topic": "Induction heating for knit-line improvement"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_004",
+      "category": "shear_rate_constraints",
+      "name": "Shear Rate Calculation and Constraints",
+      "description": "Rules for calculating and verifying shear rates against material-specific maximum values",
+      "rules": [
+        {
+          "condition": "Calculating shear rates for any gate",
+          "action": "Use equations from Table 7.2: Strip (Newtonian or power-law) OR Cylinder (Newtonian or power-law) based on gate geometry",
+          "rationale": "Shear rate depends on volumetric flow rate (not linear velocity) since molding processes specify volumetric flow rate",
+          "priority": "critical",
+          "typical_values": {
+            "strip_newtonian": "γ̇ = 6V/(Wh²)",
+            "strip_power_law": "γ̇ = [(2n+2)/n] × [V/(Wh²)]",
+            "cylinder_newtonian": "γ̇ = 4V/(πR³)",
+            "cylinder_power_law": "γ̇ = [(3n+1)/n] × [V/(πR³)]"
+          }
+        },
+        {
+          "condition": "Calculated shear rate exceeds maximum permissible value",
+          "action": "Increase gate dimensions (diameter, width, or thickness) OR reduce volumetric flow rate OR change gate type",
+          "rationale": "Excessive shear causes material degradation, jetting, splay, visual defects, extended fill times, short shots",
+          "priority": "critical",
+          "typical_values": {
+            "max_shear_rate_ABS": "50000 s^-1",
+            "typical_regimes": ["low ≈ 10000 s^-1", "moderate ≈ 40000 s^-1", "high ≈ 100000 s^-1"]
+          }
+        },
+        {
+          "condition": "Initial gate dimensions not specified",
+          "action": "Thicker gates (sprue, edge, tab, fan, valve): set thickness = wall thickness. Thinner gates (pin-point, flash, diaphragm, tunnel, thermal): set thickness = 0.5× wall thickness",
+          "rationale": "Starting point for iterative design. Thinner gates have higher shear, so start at smaller dimension",
+          "priority": "medium",
+          "typical_values": {
+            "low_moderate_shear_gates_initial_thickness": "equal to wall thickness",
+            "moderate_high_shear_gates_initial_thickness": "0.5× wall thickness"
+          }
+        },
+        {
+          "condition": "Strip-type gate width not specified",
+          "action": "Flash/diaphragm gates: width = edge length for linear flow. Other strip gates: initial width = 2× gate thickness, then adjust",
+          "rationale": "Width can be increased or decreased to adjust shear rates. Flash/diaphragm require full width for linear flow",
+          "priority": "medium"
+        },
+        {
+          "condition": "Maximum shear rate data not available",
+          "action": "Consult Appendix A for general guidelines OR contact material supplier for application-specific data",
+          "rationale": "Maximum shear rates are material-dependent and also affected by entire thermal and mechanical history",
+          "priority": "high",
+          "typical_values": {
+            "note": "In many cases, much higher shear rates may be possible than listed values"
+          }
+        },
+        {
+          "condition": "Uncertain about shear rate limits for specific application",
+          "action": "Use 'steel safe' approach: specify smaller gate with intent to test mold and increase gate size as necessary",
+          "rationale": "Easier to enlarge undersized gate than reduce oversized gate. Allows fine-tuning based on actual molding trials",
+          "priority": "medium"
+        }
+      ],
+      "cross_references": [
+        {"appendix": "A", "topic": "Material properties and maximum shear rates"},
+        {"table": "7.2", "topic": "Shear rate equations (strip and cylinder, Newtonian and power-law)"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_005",
+      "category": "pressure_drop_limits",
+      "name": "Pressure Drop Calculation and Limits",
+      "description": "Rules for calculating pressure drop through gates and ensuring adequate injection pressure availability",
+      "rules": [
+        {
+          "condition": "Shear rates within allowable limits",
+          "action": "Calculate pressure drop using equations from Table 7.3 to ensure adequate injection pressure available",
+          "rationale": "If shear rate acceptable, pressure drop likely acceptable. But verify to ensure no short shots or extended fill times",
+          "priority": "high",
+          "typical_values": {
+            "strip_newtonian": "ΔP = 12μLV/(Wh³)",
+            "strip_power_law": "ΔP = 2k[(2n+2)/h]^n × [L/(Wh)] × V^n",
+            "cylinder_newtonian": "ΔP = 8μLV/(πR⁴)",
+            "cylinder_power_law": "ΔP = 2k[(3n+1)/R]^n × [L/(πR³)] × V^n"
+          }
+        },
+        {
+          "condition": "Calculating pressure drop",
+          "action": "Calculate viscosity at appropriate shear rate when using Newtonian model OR use power-law equations directly",
+          "rationale": "Newtonian model requires shear rate from Table 7.2 to determine viscosity. Power-law model avoids this iteration",
+          "priority": "medium"
+        },
+        {
+          "condition": "Pressure drop through gate calculated",
+          "action": "Verify pressure drop is reasonable: typical ≈ 2 MPa (300 psi), potentially excessive if > 6 MPa (900 psi)",
+          "rationale": "Pressure drop 0 to several MPa is normal. > 10 MPa usually indicates improperly designed gate (too thin or too long)",
+          "priority": "high",
+          "typical_values": {
+            "typical_pressure_drop_MPa": "2",
+            "typical_pressure_drop_psi": "300",
+            "excessive_threshold_MPa": "6",
+            "excessive_threshold_psi": "900",
+            "improper_design_threshold_MPa": "10"
+          }
+        },
+        {
+          "condition": "Pressure drop excessive",
+          "action": "Increase gate diameter/thickness OR reduce gate length OR change gate type to lower shear design",
+          "rationale": "Excessive pressure drop can cause short shots, extended fill times, or require excessive injection pressure",
+          "priority": "high"
+        },
+        {
+          "condition": "Fan gate with varying cross-section",
+          "action": "Approximate as rectangular profile with average dimensions (width halfway between start/end, thickness halfway between start/end)",
+          "rationale": "Precise analysis requires segmentation. Approximation suitable for design verification",
+          "priority": "low"
+        },
+        {
+          "condition": "Gate dimensions adjusted for pressure/flow balance",
+          "action": "Tweak gate dimensions to balance melt flow between multiple cavities OR adjust knit-line locations within multigated cavity",
+          "rationale": "Fine-tuning possible but extent extremely limited due to small gate size. Large changes cause unintended consequences (varying shear rates, freeze times)",
+          "priority": "low",
+          "typical_values": {
+            "note": "For large flow changes, prefer adjusting runner dimensions or using dynamic flow control (Section 16.6.4)"
+          }
+        }
+      ],
+      "cross_references": [
+        {"table": "7.2", "topic": "Shear rate equations (for Newtonian viscosity calculation)"},
+        {"table": "7.3", "topic": "Pressure drop equations (strip and cylinder, Newtonian and power-law)"},
+        {"section": "16.6.4", "topic": "Dynamic flow control technology for melt control"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_006",
+      "category": "gate_freeze_time",
+      "name": "Gate Freeze Time Calculation and Requirements",
+      "description": "Rules for calculating gate solidification time and ensuring adequate packing duration",
+      "rules": [
+        {
+          "condition": "Cavity filled with polymer melt",
+          "action": "Calculate gate freeze time to determine when packing stage should end (gate solidifies → no more melt flow possible)",
+          "rationale": "Molder should end packing stage at gate freeze-off and begin plastication. Gate freeze time must be sufficient for cavity packing",
+          "priority": "critical",
+          "typical_values": {
+            "no_flow_temperature_definition": "viscosity ≈ 100000 Pa×s (arbitrary 'no-flow' condition)",
+            "typical_pack_time_range_s": "1-5"
+          }
+        },
+        {
+          "condition": "Calculating gate freeze time",
+          "action": "Use equations from Table 7.4: Strip OR Cylinder geometry. Equations provide minimum pack times (assume perfect heat conduction)",
+          "rationale": "Actual gate freeze times longer than predicted since equations don't consider melt flow convection that prevents freezing",
+          "priority": "high",
+          "typical_values": {
+            "strip": "t_pack = (h²/π²α) × ln[(4/π)(T_melt - T_wall)/(T_no-flow - T_wall)]",
+            "cylinder": "t_pack = (R²/5.78α) × ln[(4/π)(T_melt - T_wall)/(T_no-flow - T_wall)]",
+            "note": "Packing stage duration should be somewhat longer than Table 7.4 predictions"
+          }
+        },
+        {
+          "condition": "Gate freeze time significantly less than required packing time",
+          "action": "Increase gate diameter/thickness OR use different material with lower volumetric shrinkage OR impose very high packing pressure (caution: flashing/stresses) OR rework mold to reduce part thickness",
+          "rationale": "Premature gate freeze → excessive volumetric shrinkage, poor dimensional and aesthetic properties",
+          "priority": "critical",
+          "typical_values": {
+            "preferred_approach": "increase gate diameter/thickness",
+            "alternative_1": "high packing pressure (risk: flashing, residual stresses)",
+            "alternative_2": "particle filled material (lower shrinkage)",
+            "alternative_3": "rework mold (most avoided approach)"
+          }
+        },
+        {
+          "condition": "Gate freeze time significantly greater than cavity solidification time",
+          "action": "Reduce gate diameter/thickness OR accept longer cycle time (molding machine maintains pack pressure until gate freezes)",
+          "rationale": "Delayed gate freeze → extended cycle time. If shorter pack time used, melt flows out of cavity back into runner → excessive shrinkage",
+          "priority": "high"
+        },
+        {
+          "condition": "Gate thickness equals or less than cavity wall thickness",
+          "action": "Consider gating into thicker section (three-plate or hot runner) OR accept that gate freeze time limits packing effectiveness",
+          "rationale": "Increasing gate thickness beyond cavity thickness has no effect on packing away from gate. Gating into thin section not recommended",
+          "priority": "medium"
+        },
+        {
+          "condition": "Gate may freeze prematurely (gate freeze time < cavity solidification time)",
+          "action": "Increase gate diameter/thickness to extend freeze time and provide adequate packing duration",
+          "rationale": "Gate must remain open long enough to pack entire cavity. Premature freeze prevents adequate packing → excessive shrinkage",
+          "priority": "high"
+        }
+      ],
+      "cross_references": [
+        {"chapter": 9, "topic": "Heat equation and cooling analysis"},
+        {"table": "7.4", "topic": "Gate freeze time equations (strip and cylinder geometries)"},
+        {"appendix": "A", "topic": "No-flow temperatures for various materials"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_007",
+      "category": "automatic_de_gating",
+      "name": "Automatic De-gating Strategies",
+      "description": "Rules for designing gates that automatically separate from moldings without manual labor",
+      "rules": [
+        {
+          "condition": "Economical mold operation desired",
+          "action": "Design gate and runners to automatically disconnect from molding at ejection",
+          "rationale": "Manual de-gating adds labor cost, limits cycle time, and can induce defects from handling",
+          "priority": "high"
+        },
+        {
+          "condition": "Two-plate mold with automatic de-gating required",
+          "action": "Use tunnel/submarine gates - mold opening action causes gate to break at junction with molding",
+          "rationale": "Automatic de-gating without three-plate investment or hot runner cost",
+          "priority": "high",
+          "typical_values": {
+            "critical_design_angles": ["45° to parting plane (shear stress transmission)", "20° included taper (prevent sticking, ensure break)"],
+            "location_requirement": "at least 3× tunnel diameter off parting plane (structural integrity)",
+            "supporting_feature": "sucker pins on runners to retain runner system on core side"
+          }
+        },
+        {
+          "condition": "Three-plate mold with cold runner",
+          "action": "Use pin-point gates with reverse taper - opening action automatically breaks small diameter gate",
+          "rationale": "Pin-point gate small size provides ease of de-gating when mold opens and separates plates",
+          "priority": "high",
+          "typical_values": {
+            "reverse_taper": "between cavity surface and gate breakpoint (critical for reliable break)",
+            "gate_well_recess": "optional, provides clearance for any gate vestige"
+          }
+        },
+        {
+          "condition": "Hot runner with thermal gates",
+          "action": "Solidified plug seal prevents melt leakage when mold opens - pin-point or sprue variants",
+          "rationale": "Eliminates need for post-mold de-gating of runner system (runner stays molten). Small annulus breaks around gate",
+          "priority": "high",
+          "typical_values": {
+            "thermal_pin_point": "torpedo with orifices, insulating plastic layer, automatic seal",
+            "thermal_sprue": "long nozzle contact, open bore, converging-diverging tapers for break point",
+            "disadvantage_thermal_pin_point": "small orifice (high shear), material residence/degradation, color change issues",
+            "disadvantage_thermal_sprue": "sprue vestige requires manual removal"
+          }
+        },
+        {
+          "condition": "Hot runner with valve gates",
+          "action": "Mechanically actuated pin provides steel-on-steel seal - most robust automatic sealing",
+          "rationale": "Valve pin retracts for filling, advances to seal. Eliminates melt leakage and minimizes gate vestige",
+          "priority": "low",
+          "typical_values": {
+            "advantages": ["mechanical seal (no leakage risk)", "minimal gate vestige (valve face presents shut-off)", "sequential filling capability"],
+            "disadvantages": ["2× cost vs thermal gates", "complexity (actuators, hoses, fittings, controls)"]
+          }
+        },
+        {
+          "condition": "Automatic de-gating via robotics considered",
+          "action": "Discuss alternative gate types and locations with molder to provide robot access for pick-up and de-gating",
+          "rationale": "Robot with cutters can de-gate as added step in removal and placement. Requires access planning",
+          "priority": "low"
+        },
+        {
+          "condition": "Tunnel gate reliability concern",
+          "action": "Design with nearby sucker pins on runners to retain runner system on core side during mold opening",
+          "rationale": "Risk: tunnel gate may not reliably de-gate if improperly designed or worn. Sucker pins assist retention on core side",
+          "priority": "medium",
+          "typical_values": {
+            "failure_mode": "runner system remains on cavity side → cannot be removed through ejection system"
+          }
+        }
+      ],
+      "cross_references": [
+        {"chapter": 6, "figure": "6.1", "topic": "Sucker pins in runner system design"},
+        {"chapter": 6, "section": "6.3.2", "topic": "Three-plate mold operation"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_008",
+      "category": "aesthetic_considerations",
+      "name": "Gate Aesthetic Requirements",
+      "description": "Rules for minimizing gate vestige and maintaining part appearance",
+      "rules": [
+        {
+          "condition": "Gate physically attached to molding surface",
+          "action": "Minimize gate vestige using: very small gates (pin-point) with coarse texture OR gates on nonvisible surfaces",
+          "rationale": "Gate removal leaves witness mark on surface. Small gate + texture OR hidden location reduce visual impact",
+          "priority": "high",
+          "typical_values": {
+            "small_gate_example": "pin-point gate",
+            "texture_strategy": "coarse texture makes gate vestige less apparent",
+            "hidden_locations": ["underneath side walls", "internal surfaces", "back faces", "areas hidden by assembly"]
+          }
+        },
+        {
+          "condition": "Gate location on visible surface unavoidable",
+          "action": "Relocate gate to nonvisible surface (e.g., underneath side wall instead of into side wall)",
+          "rationale": "Gate vestige not visible to end-user if located on internal or hidden surface",
+          "priority": "high"
+        },
+        {
+          "condition": "Gate vestige may interfere with mating surfaces in assembly",
+          "action": "Provide gate well recess around gate to give clearance for any gate vestige after de-gating",
+          "rationale": "Even small gate vestige can interfere with product assembly. Recess provides clearance",
+          "priority": "medium",
+          "typical_values": {
+            "gate_well_application": "sprue gates, pin-point gates, any gates near mating surfaces"
+          }
+        },
+        {
+          "condition": "Small gates desired for aesthetics but shear rates are concern",
+          "action": "Balance aesthetics (smaller gates) vs shear rates (larger gates) through iterative dimension adjustment",
+          "rationale": "Conflicting objectives: aesthetics suggest small gates, but excessive shear requires larger gates",
+          "priority": "high"
+        },
+        {
+          "condition": "Valve gate used in hot runner",
+          "action": "Valve face presents mold shut-off surface when closed → significantly reduced gate vestige vs thermal gates",
+          "rationale": "Mechanical valve pin provides cleanest gate interface, minimal visible mark on part",
+          "priority": "low"
+        },
+        {
+          "condition": "Flash gate used",
+          "action": "Minimize gate thickness (typical 0.2-0.6 mm, approximately one-third part thickness) to minimize witness line",
+          "rationale": "Flash gate removed by flexing using gate as hinge. Thin gate reduces witness line visibility",
+          "priority": "medium"
+        },
+        {
+          "condition": "Smooth transition required between gate and runner/sprue",
+          "action": "Design smooth transition geometry to avoid flow disruption and stress concentration",
+          "rationale": "Abrupt transitions can cause flow hesitation, jetting, or premature gate failure",
+          "priority": "medium"
+        }
+      ],
+      "cross_references": [
+        {"figure": "7.1", "topic": "Relocating gates for improved aesthetics"},
+        {"figure": "7.3", "topic": "Recessed gate well around sprue gate"}
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH7_009",
+      "category": "dimension_adjustment",
+      "name": "Gate Dimension Adjustment Methodology",
+      "description": "Rules for iterative refinement of gate dimensions balancing aesthetics, shear rates, pressure drop, and freeze time",
+      "rules": [
+        {
+          "condition": "Initial design completed with shear rate, pressure drop, and freeze time calculated",
+          "action": "Modify gate type and dimensions iteratively to improve design based on calculated performance",
+          "rationale": "Initial dimensions are starting point. Iterative adjustment optimizes trade-offs between competing objectives",
+          "priority": "high"
+        },
+        {
+          "condition": "Aesthetic and de-gating objectives prioritized",
+          "action": "Prefer smaller gate sizes but verify they don't cause excessive shear rates",
+          "rationale": "Smaller gates easier to de-gate and leave smaller vestige. But excessive shear may dictate larger sizes",
+          "priority": "high"
+        },
+        {
+          "condition": "Flow rate for shear calculations unknown until molder optimizes process",
+          "action": "Assume reasonable flow rate for analysis, select gate type that can be enlarged, specify dimensions that are 'steel safe' (undersized)",
+          "rationale": "Actual flow rate not known until after molding trials. Steel safe approach: start small, enlarge as needed",
+          "priority": "critical",
+          "typical_values": {
+            "steel_safe_philosophy": "specify smaller gates that can be readily enlarged, easier than reducing oversized gate"
+          }
+        },
+        {
+          "condition": "Shear rates excessive after initial calculation",
+          "action": "Increase gate diameter, width, or thickness OR reduce flow rate (increase fill time) OR change to lower shear gate type",
+          "rationale": "Multiple options to reduce shear rate. Select based on impact on cycle time, aesthetics, and mold cost",
+          "priority": "high",
+          "typical_values": {
+            "example_edge_to_fan": "increase width from 6mm to 14mm (edge→fan gate)",
+            "example_flow_rate_reduction": "125 cc/s → 60 cc/s (doubles fill time)"
+          }
+        },
+        {
+          "condition": "Gate freeze time insufficient for packing",
+          "action": "Increase gate diameter or thickness to increase solidification time and provide packing at moderate pressures",
+          "rationale": "Insufficient freeze time → premature gate freeze → excessive volumetric shrinkage. Thicker gate allows longer packing",
+          "priority": "high"
+        },
+        {
+          "condition": "Adjusting dimensions to balance flow between multiple cavities or adjust knit-line locations",
+          "action": "Tweak gate dimensions for fine-tuning BUT recognize extent is extremely limited. For large changes, adjust runners or use dynamic control",
+          "rationale": "Small gate size limits balancing effectiveness. Large dimension changes cause unintended consequences (varying shear, freeze time)",
+          "priority": "low",
+          "typical_values": {
+            "fine_tuning": "small adjustments possible",
+            "large_flow_changes": "adjust runner dimensions or dynamic flow control (Section 16.6.4) preferred"
+          }
+        },
+        {
+          "condition": "Gate dimensions adjusted to improve dimensional control",
+          "action": "Increase gate diameter/thickness when gate solidification time << cavity packing time (reduces volumetric shrinkage)",
+          "rationale": "Four approaches to reduce shrinkage: (1) increase gate size [preferred], (2) high packing pressure [risk: flashing/stresses], (3) lower shrinkage material, (4) reduce part thickness [avoided]",
+          "priority": "high"
+        },
+        {
+          "condition": "Design optimization complete",
+          "action": "Verify final design: shear rate < maximum, pressure drop < 6 MPa (preferably ≈2 MPa), freeze time adequate for packing (1-5s typical)",
+          "rationale": "Final validation ensures all objectives met before mold manufacturing",
+          "priority": "critical"
+        }
+      ],
+      "cross_references": [
+        {"table": "7.2", "topic": "Shear rate equations for verification"},
+        {"table": "7.3", "topic": "Pressure drop equations for verification"},
+        {"table": "7.4", "topic": "Gate freeze time equations for verification"},
+        {"section": "16.6.4", "topic": "Dynamic flow control technology"}
+      ]
+    }
+  ],
+
+  "summary": {
+    "total_rule_categories": 9,
+    "total_individual_rules": 47,
+    "key_principles": {
+      "automatic_de_gating_preferred": "Eliminates labor cost and cycle time limits",
+      "shear_rate_verification_critical": "Calculate and verify against material supplier data or Appendix A maximum values",
+      "typical_pressure_drop_MPa": "2 (acceptable), 6 (potentially excessive), >10 (improper design)",
+      "gate_freeze_time_controls_packing": "Gate solidification determines packing stage duration, not molding machine settings",
+      "steel_safe_philosophy": "Specify smaller gates that can be readily enlarged based on molding trials",
+      "aesthetic_vs_shear_trade_off": "Smaller gates better aesthetics but may cause excessive shear rates"
+    }
+  },
+
+  "cross_references": {
+    "chapter_3": "Gating cost estimation - small portion of mold cost, significant operational impact",
+    "chapter_5": "Cavity fill pressure analysis (Eqs. 5.17, 5.22) - longer flow lengths require higher pressures",
+    "chapter_6": "Feed system design - runner type (cold vs hot) affects gate selection, sucker pins for tunnel gate retention",
+    "chapter_9": "Cooling system design - heat equation for gate freeze time calculation, induction heating for knit-line improvement",
+    "section_16.6.4": "Dynamic flow control technology for large-scale melt flow balancing",
+    "appendix_A": "Material properties, maximum shear rates, no-flow temperatures"
+  },
+
+  "notes": [
+    "Gate design requires balancing competing objectives: aesthetics (small gates) vs shear rates (large gates) vs automatic de-gating (specific geometries)",
+    "Steel safe design philosophy: specify smaller gates initially, enlarge during mold trials as needed (easier than reducing oversized gates)",
+    "Maximum shear rates from Appendix A are approximate guidelines - actual limits depend on full thermal and mechanical history",
+    "Gate freeze time calculations (Table 7.4) provide minimum pack times - actual times longer due to melt flow convection",
+    "For multigated cavities, gate dimension adjustments have limited effectiveness for flow balancing - prefer runner adjustments or dynamic control",
+    "Tunnel/submarine gates require proper angles (45° to parting plane, 20° taper) and sucker pins for reliable automatic de-gating",
+    "Hot runner gate selection: thermal pin-point (economical, high shear), thermal sprue (lower shear, sprue vestige), valve (best seal, 2× cost)",
+    "Knit-line appearance can be improved through: induction heating, design changes (eliminate/relocate), or accepting in hidden locations"
+  ]
+}

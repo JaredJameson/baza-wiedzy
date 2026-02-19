@@ -1,0 +1,167 @@
+{
+  "selection_tables": [
+    {
+      "table_id": "TABLE_CH8_001",
+      "name": "Recommended Vent Thicknesses by Material and Historical Period",
+      "category": "vent_thickness_selection",
+      "description": "Historical evolution of recommended vent thicknesses showing trend toward thinner vents due to higher injection pressures and lower viscosity resins",
+      "source_reference": {
+        "section": "8.2.3",
+        "page": "Chapter 8",
+        "table": "Table 8.1"
+      },
+      "column_headers": ["Material Type", "Glanvill 1965 (mm)", "Rosato 1986 (mm)", "Menges 2001 (mm)", "Trend Analysis"],
+      "data": [
+        {
+          "material_type": "Low viscosity materials",
+          "examples": "PP, PA, POM, PE",
+          "Glanvill_1965_mm": "0.08",
+          "Rosato_1986_mm": "0.10",
+          "Menges_2001_mm": "0.015",
+          "trend_analysis": "87% reduction (1965→2001) due to higher injection pressures",
+          "current_recommendation": "0.015-0.05mm depending on flash tolerance"
+        },
+        {
+          "material_type": "Medium viscosity materials",
+          "examples": "PS, ABS, PC, PMMA",
+          "Glanvill_1965_mm": "0.20",
+          "Rosato_1986_mm": "0.30",
+          "Menges_2001_mm": "0.03",
+          "trend_analysis": "85% reduction (1965→2001) due to lower resin viscosity",
+          "current_recommendation": "0.03-0.08mm depending on flash tolerance"
+        }
+      ],
+      "usage_context": "Select vent thickness based on material viscosity and processing conditions. Modern injection molding (2001+) uses higher pressures and lower viscosity resins requiring thinner vents than historical recommendations.",
+      "notes": "Long-term trend: thicker vents (1965) → thinner vents (2001). Reasons: 1) Higher injection pressures increase flash risk, 2) Lower resin viscosities increase melt flow into vents, 3) Thinner walls and faster cycles demand better venting efficiency.",
+      "confidence": 0.95
+    },
+    {
+      "table_id": "TABLE_CH8_002",
+      "name": "Vent Location Types and Identification Guide",
+      "category": "vent_location_selection",
+      "description": "Three primary vent location types with identification criteria, typical counts, and design considerations",
+      "source_reference": {
+        "section": "8.2.2",
+        "page": "Chapter 8",
+        "equation": "N/A"
+      },
+      "column_headers": ["Vent Type", "Identification Criteria", "Typical Locations", "Count per Part", "Venting Method", "Priority"],
+      "data": [
+        {
+          "vent_type": "Type 1: Parting Plane Vents",
+          "identification_criteria": "Melt converges at edge of cavity on parting plane or shut-off surface",
+          "typical_locations": "End of flow locations around part periphery, corners, parting line edges",
+          "count_per_part": "4-12 locations typical",
+          "venting_method": "Thin channels on parting plane (0.02-0.05mm thick, 2-5mm long) with relief channels",
+          "priority": "High - Most common defect source",
+          "design_considerations": "Use sparingly at 0.02mm to minimize flash. Optional vents near gates for radial flow. Susceptible to flash with plate deflection.",
+          "aesthetic_impact": "High - Located on visible parting line surfaces"
+        },
+        {
+          "vent_type": "Type 2: Internal Weld Line Vents",
+          "identification_criteria": "Two concave melt fronts converge internally forming gas trap between flows",
+          "typical_locations": "Internal weld lines, multi-gate convergence points, complex geometry intersections",
+          "count_per_part": "5-15 locations typical",
+          "venting_method": "Ejector pin clearance (0.065mm radial) or ejector blades at weld line locations",
+          "priority": "Medium - Important for structural integrity",
+          "design_considerations": "Ejector pins serve dual purpose: ejection + venting. Standard clearance (0.13mm diametral) adequate. Vent channel depth 3mm from cavity.",
+          "aesthetic_impact": "Low - Usually on non-aesthetic surfaces (ejection side)"
+        },
+        {
+          "vent_type": "Type 3: Dead Pocket Vents",
+          "identification_criteria": "Air trapped where melt cannot displace: boss ends, rib tops, corner cutouts, deep pockets",
+          "typical_locations": "Boss end faces, rib top centers, corner cutouts, deep recesses in part geometry",
+          "count_per_part": "10-30 locations typical for complex parts",
+          "venting_method": "Vented inserts (0.05mm), ejector blades, sintered vents (2-12mm diameter, 0.03-0.1mm pores)",
+          "priority": "Low-Medium - Often not vented until trials reveal issues",
+          "design_considerations": "Ejector blades preferred over inserts (lower cost, facilitates ejection). Sintered vents for flat surfaces only, require periodic replacement.",
+          "aesthetic_impact": "Low - Usually in non-critical locations"
+        }
+      ],
+      "usage_context": "Use filling simulation to identify all three vent types. Initially vent only critical Type 1 and Type 2 locations. Add Type 3 vents post-trialing as needed. Total 20-60 potential vent locations typical for complex geometries.",
+      "notes": "Bezel example: ~3 dozen potential vent locations identified, but only critical end-of-flow and weld line vents specified initially. Vents are relatively easy to add post-molding trials.",
+      "confidence": 0.95
+    },
+    {
+      "table_id": "TABLE_CH8_003",
+      "name": "Vent Design Alternatives Comparison Matrix",
+      "category": "vent_design_type",
+      "description": "Comparison of four primary vent design methods with cost, effectiveness, and application guidance",
+      "source_reference": {
+        "section": "8.3",
+        "page": "Chapter 8",
+        "equation": "N/A"
+      },
+      "column_headers": ["Design Type", "Thickness", "Location", "Cost", "Effectiveness", "Maintenance", "Applications", "Advantages", "Limitations"],
+      "data": [
+        {
+          "design_type": "Parting Plane Discrete Vents",
+          "thickness": "0.02-0.05mm",
+          "location": "End of flow on parting plane",
+          "cost": "Low ($50-200 per vent location)",
+          "effectiveness": "High (direct air path to atmosphere)",
+          "maintenance": "Medium (cleanable during regular maintenance)",
+          "applications": "Standard for all molds, end-of-flow locations, shut-off surfaces",
+          "advantages": "Simple to machine, easy to add post-trialing, direct venting path, widely understood",
+          "limitations": "Flash risk with plate deflection, visible on parting line, aesthetic surface concerns, requires careful thickness control",
+          "typical_dimensions": "0.05mm × 2mm × 10-50mm wide, 2mm relief channel, 3mm outlet"
+        },
+        {
+          "design_type": "Parting Plane Ring Vents",
+          "thickness": "0.015-0.03mm",
+          "location": "Continuous around cylindrical part periphery",
+          "cost": "Medium ($200-500 per mold)",
+          "effectiveness": "Very High (maximum venting area)",
+          "maintenance": "Low-Medium (large area, periodic cleaning)",
+          "applications": "Center-gated cylindrical parts (lids, caps), three-plate or hot runner molds",
+          "advantages": "Maximum venting capacity, uniform air release around periphery, handles uncertainty in end-of-flow location",
+          "limitations": "Very high flash risk, aesthetic concerns on visible surfaces, requires thin vents (0.015mm) increasing machining difficulty",
+          "typical_dimensions": "0.015mm × 1mm × continuous ring, 2-3mm relief, side outlets",
+          "recommendation": "Use internal stripper plate vents instead for aesthetic surfaces (Section 11.3.4)"
+        },
+        {
+          "design_type": "Ejector Pin Clearance Vents",
+          "thickness": "0.065mm radial (0.13mm diametral)",
+          "location": "Around ejector pins, internal cavity surfaces, weld lines",
+          "cost": "Very Low (no additional cost - standard clearance)",
+          "effectiveness": "High (adequate for most applications)",
+          "maintenance": "Low (self-clearing through pin actuation)",
+          "applications": "Universal - all ejector pins provide venting, weld line locations, internal gas traps",
+          "advantages": "No additional cost, dual purpose (ejection + venting), standard manufacturing practice, self-clearing, non-aesthetic locations",
+          "limitations": "Thicker than optimal (0.065mm vs 0.02-0.05mm), limited location flexibility (only where ejector pins located)",
+          "typical_dimensions": "0.13mm diametral clearance, 3mm vent channel depth from cavity, taper to nominal bore below",
+          "recommendation": "Most economical and common vent design. Use wherever ejector pins present."
+        },
+        {
+          "design_type": "Vented Inserts (Machined)",
+          "thickness": "0.05mm",
+          "location": "Dead pockets, ribs, bosses, complex internal features",
+          "cost": "Medium-High ($200-800 per insert)",
+          "effectiveness": "Medium-High (dependent on location and design)",
+          "maintenance": "Medium-High (access for cleaning may be difficult)",
+          "applications": "Dead pockets where ejector pins not feasible, complex internal geometries, last resort after trials",
+          "advantages": "Flexible placement in complex geometries, can be designed for optimal venting path, replaceable if damaged",
+          "limitations": "Higher cost than ejector pins, more complex machining, may require dedicated vent channels, difficult to clean in-place",
+          "typical_dimensions": "0.05mm × 2mm vent, custom geometry for air path to relief",
+          "recommendation": "Use ejector blades instead when possible (lower cost, dual purpose)"
+        },
+        {
+          "design_type": "Sintered Vents",
+          "thickness": "0.03-0.1mm pore size",
+          "location": "Flat surfaces in dead pockets, rib tops, boss ends",
+          "cost": "High ($100-400 per vent, plus replacement costs)",
+          "effectiveness": "High (distributed micro-channels)",
+          "maintenance": "Very High (difficult to clean, periodic replacement required)",
+          "applications": "Dead pockets on flat surfaces, where machined vents not feasible, high-precision applications",
+          "advantages": "Very effective venting through distributed micro-channels, small installation size (2-12mm diameter), flush with cavity surface",
+          "limitations": "Expensive, cannot be cleaned in-mold (clog with polymer/mold release), requires replacement every 50-200K cycles, limited to flat surfaces",
+          "typical_dimensions": "2-12mm diameter, 0.03-0.1mm pore size, flush mount",
+          "recommendation": "Use only when other methods not feasible. Budget for replacement every 50-200K cycles."
+        }
+      ],
+      "usage_context": "Select vent design type based on location, cost constraints, and aesthetic requirements. Start with low-cost ejector pin vents and parting plane vents at critical locations. Add complex venting (inserts, sintered) only after trials show necessity.",
+      "notes": "Economic hierarchy: 1) Ejector pins (no additional cost), 2) Parting plane discrete vents (low cost), 3) Machined inserts (medium cost), 4) Sintered vents (high cost + replacement). Technical effectiveness often inverse of cost.",
+      "confidence": 0.90
+    }
+  ]
+}

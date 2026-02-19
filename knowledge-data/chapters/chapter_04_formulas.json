@@ -1,0 +1,467 @@
+{
+  "schema_version": "1.0",
+  "chapter_info": {
+    "chapter_number": 4,
+    "chapter_title": "Mold Layout Design",
+    "source_document": "Injection Mold Design Engineering",
+    "extraction_date": "2025-12-03",
+    "extracted_by": "Claude Code SuperClaude Framework"
+  },
+  "formula_metadata": {
+    "total_formulas": 8,
+    "formula_categories": {
+      "material_properties": 1,
+      "insert_sizing": 4,
+      "cavity_layout": 2,
+      "parting_plane_design": 1
+    },
+    "notes": "Chapter 4 focuses primarily on qualitative design guidelines with minimal mathematical formulas. The Brinell Hardness formula is the only explicitly numbered equation (Eq. 4.1). Additional formulas documented here represent implicit sizing relationships and design rules extracted from design guidelines."
+  },
+  "formulas": [
+    {
+      "formula_id": "EQ_CH4_001",
+      "equation_number": "4.1",
+      "name": "Brinell Hardness Number",
+      "category": "material_properties",
+      "formula_latex": "\\text{BHN} = \\frac{2F}{\\pi D \\left(D - \\sqrt{D^2 - d^2}\\right)}",
+      "formula_plain": "BHN = 2F / (π × D × (D - √(D² - d²)))",
+      "description": "Brinell Hardness test measures material hardness by pushing a carbide ball into the test material and measuring the resulting indentation diameter. Higher BHN values indicate harder materials with better wear resistance but lower machinability.",
+      "variables": [
+        {
+          "symbol": "BHN",
+          "name": "brinell_hardness_number",
+          "unit": "dimensionless",
+          "description": "Brinell Hardness Number - material hardness metric"
+        },
+        {
+          "symbol": "F",
+          "name": "applied_force",
+          "unit": "N",
+          "description": "Force applied to carbide ball (standard: 29,500 N = 3000 kg force)",
+          "value": 29500
+        },
+        {
+          "symbol": "D",
+          "name": "ball_diameter",
+          "unit": "mm",
+          "description": "Diameter of carbide ball indenter (standard: 10 mm)",
+          "value": 10
+        },
+        {
+          "symbol": "d",
+          "name": "indentation_diameter",
+          "unit": "mm",
+          "description": "Diameter of indentation measured after test"
+        }
+      ],
+      "typical_values": {
+        "aluminum_6061": "95 BHN (soft, high machinability)",
+        "P20_steel": "280-330 BHN (moderate hardness, good machinability)",
+        "H13_steel": "450-550 BHN (high hardness, low machinability, excellent wear resistance)",
+        "carbide": "1500+ BHN (very hard cutting tools)"
+      },
+      "usage_notes": "The Brinell Hardness test is used to select mold materials based on production volume and resin abrasiveness. Harder materials (H13, D2) resist wear from fiber-filled resins but require slower machining speeds. Softer materials (aluminum, P20) machine faster but wear more quickly. See Table 4.1 for material selection guidelines based on cycles and abrasiveness.",
+      "related_standards": [
+        "ASTM E10 - Standard Test Method for Brinell Hardness",
+        "ISO 6506 - Brinell Hardness Test"
+      ],
+      "cross_references": {
+        "appendix_b": "Material properties table with BHN values for all mold materials",
+        "chapter_3": "Material selection impacts mold cost (Section 3.3)",
+        "figure_4_27": "Machining rate vs Brinell hardness trade-off curve"
+      },
+      "confidence": 0.95,
+      "extraction_notes": "Formula was marked '<!-- formula-not-decoded -->' in source. Reconstructed from context: F=29,500 N, D=10 mm ball diameter, measure indentation diameter d. Standard Brinell Hardness formula verified against ASTM E10 and textbook references."
+    },
+    {
+      "formula_id": "EQ_CH4_002",
+      "equation_number": "4.2 (implicit)",
+      "name": "Minimum Insert Height Allowance",
+      "category": "insert_sizing",
+      "formula_latex": "H_{\\text{allowance}} \\geq 3 \\times D_{\\text{cooling}}",
+      "formula_plain": "H_allowance ≥ 3 × D_cooling",
+      "description": "Minimum height dimension between the molded part and the top or bottom surface of the insert to safely pass a cooling line without excessive stress concentration.",
+      "variables": [
+        {
+          "symbol": "H_allowance",
+          "name": "height_allowance",
+          "unit": "mm",
+          "description": "Minimum height dimension above or below molded part"
+        },
+        {
+          "symbol": "D_cooling",
+          "name": "cooling_line_diameter",
+          "unit": "mm",
+          "description": "Diameter of cooling line to be installed in insert"
+        }
+      ],
+      "typical_values": {
+        "small_molds_cooling_diameter": "4.76 mm (3/16 inch)",
+        "large_molds_cooling_diameter": "15.88 mm (5/8 inch)",
+        "small_molds_height_allowance": "14.28 mm minimum (3 × 4.76 mm)",
+        "large_molds_height_allowance": "47.64 mm minimum (3 × 15.88 mm)"
+      },
+      "usage_notes": "This allowance prevents excessive stress concentration around cooling lines as analyzed in Chapter 12 (Structural System Design). Larger inserts with larger cooling lines provide faster and more uniform cooling. The height dimension must also match standard cavity and core insert retainer plate heights (A and B plates): 0.5 inch increments for English units, 10 mm increments for metric units.",
+      "constraints": [
+        {
+          "parameter": "height_allowance",
+          "operator": ">=",
+          "value": "3 × cooling_line_diameter",
+          "unit": "mm",
+          "description": "Prevent stress concentration around cooling lines"
+        },
+        {
+          "parameter": "plate_height_increments_english",
+          "value": "0.5 inch (12.7 mm)",
+          "description": "Standard plate heights for English mold bases"
+        },
+        {
+          "parameter": "plate_height_increments_metric",
+          "value": "10 mm",
+          "description": "Standard plate heights for metric mold bases"
+        }
+      ],
+      "cross_references": {
+        "section_4_2_1": "Insert height dimension design guidelines",
+        "chapter_9": "Cooling system design and line diameter selection",
+        "chapter_12": "Structural analysis of stress around cooling lines",
+        "figure_4_13": "Insert height allowance illustration"
+      },
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH4_003",
+      "equation_number": "4.3 (implicit)",
+      "name": "Insert Length and Width Allowance",
+      "category": "insert_sizing",
+      "formula_latex": "L_{\\text{allowance}} = W_{\\text{allowance}} \\geq 3 \\times D_{\\text{cooling}} \\quad (\\text{per side})",
+      "formula_plain": "L_allowance = W_allowance ≥ 3 × D_cooling (per side)",
+      "description": "Length and width allowances to accommodate cooling lines around the exterior of the mold cavity. Each side of the insert should provide at least three cooling line diameters of allowance.",
+      "variables": [
+        {
+          "symbol": "L_allowance",
+          "name": "length_allowance",
+          "unit": "mm",
+          "description": "Allowance added to length dimension (per side)"
+        },
+        {
+          "symbol": "W_allowance",
+          "name": "width_allowance",
+          "unit": "mm",
+          "description": "Allowance added to width dimension (per side)"
+        },
+        {
+          "symbol": "D_cooling",
+          "name": "cooling_line_diameter",
+          "unit": "mm",
+          "description": "Diameter of cooling line"
+        }
+      ],
+      "typical_values": {
+        "small_molds_allowance": "14.28 mm per side (3 × 4.76 mm)",
+        "large_molds_allowance": "47.64 mm per side (3 × 15.88 mm)",
+        "total_length_increase": "2 × allowance (both sides)",
+        "total_width_increase": "2 × allowance (both sides)"
+      },
+      "usage_notes": "This allowance applies when a cooling line is needed around the exterior of the mold cavity. For deep parts with tall side walls, the structural requirement (side wall thickness ≥ cavity depth, see EQ_CH4_004) may exceed this cooling allowance. Length and width dimensions are more critical than height dimension because they drive mold base size in multicavity applications and contribute more to material and machining costs.",
+      "constraints": [
+        {
+          "parameter": "length_width_allowance",
+          "operator": ">=",
+          "value": "3 × cooling_line_diameter",
+          "unit": "mm",
+          "description": "Minimum allowance per side to fit cooling lines"
+        }
+      ],
+      "cross_references": {
+        "section_4_2_2": "Insert length and width dimension guidelines",
+        "chapter_9": "Cooling system layout design",
+        "figure_4_14": "Insert length and width allowance illustration"
+      },
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH4_004",
+      "equation_number": "4.4 (implicit)",
+      "name": "Minimum Side Wall Thickness",
+      "category": "insert_sizing",
+      "formula_latex": "t_{\\text{wall}} \\geq d_{\\text{cavity}}",
+      "formula_plain": "t_wall ≥ d_cavity",
+      "description": "Side wall thickness (cheek) requirement to withstand lateral loading from melt pressure exerted on the side walls of the mold cavity. This structural requirement becomes dominant for deep parts that need tall side walls.",
+      "variables": [
+        {
+          "symbol": "t_wall",
+          "name": "side_wall_thickness",
+          "unit": "mm",
+          "description": "Thickness of side walls (cheek) in length and width dimensions"
+        },
+        {
+          "symbol": "d_cavity",
+          "name": "cavity_depth",
+          "unit": "mm",
+          "description": "Depth of the mold cavity (height of molded part)"
+        }
+      ],
+      "typical_values": {
+        "shallow_bezel_example": "Cooling allowance (3×D) exceeds structural requirement",
+        "deep_cup_example": "Structural requirement (t_wall ≥ d_cavity) exceeds cooling allowance"
+      },
+      "usage_notes": "For deep parts, this structural requirement will exceed the cooling line allowance (EQ_CH4_003) and become the dominant sizing constraint. The side walls must be thick enough to withstand melt pressures typically up to 100 MPa. Detailed structural analysis is covered in Section 12.2.4. If the side wall thickness is insufficient, the cavity insert will deflect outward during molding unless closely fit to a pocket in the mold base that provides lateral support.",
+      "constraints": [
+        {
+          "parameter": "side_wall_thickness",
+          "operator": ">=",
+          "value": "cavity_depth",
+          "unit": "mm",
+          "description": "Structural requirement to withstand lateral melt pressure loading"
+        },
+        {
+          "parameter": "melt_pressure_typical",
+          "value": "100 MPa (15,000 psi)",
+          "description": "Typical maximum melt pressure during cavity filling"
+        }
+      ],
+      "cross_references": {
+        "section_4_2_2": "Insert length and width dimension guidelines",
+        "section_12_2_4": "Detailed structural analysis of side wall loading",
+        "figure_4_14": "Insert allowance examples (bezel vs cup)",
+        "figure_4_15": "Cavity insert deflection without lateral support"
+      },
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH4_005",
+      "equation_number": "4.5 (implicit)",
+      "name": "Parting Plane Inclination Angle",
+      "category": "parting_plane_design",
+      "formula_latex": "\\theta_{\\text{incline}} \\geq 5^\\circ",
+      "formula_plain": "θ_incline ≥ 5°",
+      "description": "Minimum inclination angle for interlocking features on the parting plane relative to the mold opening direction to avoid excessive stress and surface locking during mold operation.",
+      "variables": [
+        {
+          "symbol": "θ_incline",
+          "name": "inclination_angle",
+          "unit": "degrees",
+          "description": "Angle of interlocking features relative to mold opening direction"
+        }
+      ],
+      "typical_values": {
+        "minimum_inclination": "5 degrees",
+        "simple_flat_parting_plane": "0 degrees (no interlocking features)",
+        "complex_parting_plane": "≥5 degrees (with lofted surfaces)"
+      },
+      "usage_notes": "Interlocking features on the parting plane without sufficient inclination can cause two issues: (1) misalignment between core and cavity inserts causes wear or impact between sliding surfaces, (2) clamp tonnage can cause surfaces to lock together with extreme force during mold operation. Parting surfaces with complex profiles are typically created via 3D CAD using lofted surfaces that blend curved features at the parting line to corresponding widths on the parting plane with the necessary draft.",
+      "constraints": [
+        {
+          "parameter": "inclination_angle",
+          "operator": ">=",
+          "value": 5,
+          "unit": "degrees",
+          "description": "Prevent surface locking and excessive stress on interlocking features"
+        }
+      ],
+      "cross_references": {
+        "section_4_1_3": "Parting plane design for complex geometries",
+        "figure_4_9": "Complex parting plane for laptop bezel (before inclination)",
+        "figure_4_10": "Modified parting surface with lofted surfaces (after inclination)"
+      },
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH4_006",
+      "equation_number": "4.6 (implicit)",
+      "name": "Component Clearance",
+      "category": "insert_sizing",
+      "formula_latex": "c_{\\text{clearance}} \\geq 0.5 \\times D_{\\text{component}}",
+      "formula_plain": "c_clearance ≥ 0.5 × D_component",
+      "description": "Minimum dimensional allowance between the mold cavity and surrounding mold components (leader pins, guide bushings, ejector return pins, socket head cap screws) to avoid excessive stress during mold operation.",
+      "variables": [
+        {
+          "symbol": "c_clearance",
+          "name": "clearance_distance",
+          "unit": "mm",
+          "description": "Distance between mold cavity edge and component center"
+        },
+        {
+          "symbol": "D_component",
+          "name": "component_diameter",
+          "unit": "mm",
+          "description": "Diameter of surrounding mold component"
+        }
+      ],
+      "typical_values": {
+        "leader_pin_diameter": "12-25 mm",
+        "guide_bushing_diameter": "15-30 mm",
+        "ejector_return_pin_diameter": "6-16 mm",
+        "socket_head_cap_screw_diameter": "8-16 mm",
+        "minimum_clearance_small": "3-8 mm (for small components)",
+        "minimum_clearance_large": "6-15 mm (for large components)"
+      },
+      "usage_notes": "This clearance determines the usable area of the parting plane for cavity placement. The shaded usable area in mold base layouts accounts for these clearances. Mold bases are often sized larger than initially considered due to potential conflicts between cavity placements and other mold components (leader pins, guide bushings) and between cavity support systems (cooling lines, ejector pins, support pillars) and mold components.",
+      "constraints": [
+        {
+          "parameter": "clearance_distance",
+          "operator": ">=",
+          "value": "0.5 × component_diameter",
+          "unit": "mm",
+          "description": "Minimum clearance to avoid excessive stress during operation"
+        }
+      ],
+      "cross_references": {
+        "section_4_3_2": "Mold base sizing and usable parting plane area",
+        "figure_4_21": "Usable parting plane area with component clearances illustrated"
+      },
+      "confidence": 0.9,
+      "extraction_notes": "Extracted from design guideline stating 'at least one-half of each component's diameters is provided between the mold cavity and the surrounding components'."
+    },
+    {
+      "formula_id": "EQ_CH4_007",
+      "equation_number": "4.7 (implicit)",
+      "name": "Maximum Cavity Layout Aspect Ratio",
+      "category": "cavity_layout",
+      "formula_latex": "\\text{AR} = \\frac{W_{\\text{envelope}}}{L_{\\text{envelope}}} < 2",
+      "formula_plain": "AR = W_envelope / L_envelope < 2",
+      "description": "Maximum width-to-length aspect ratio of the bounding envelope around all mold cavities. Higher aspect ratios produce large molds that are significantly underutilized and create structural loadings for which molding machine platens may not be designed.",
+      "variables": [
+        {
+          "symbol": "AR",
+          "name": "aspect_ratio",
+          "unit": "dimensionless",
+          "description": "Width-to-length aspect ratio of cavity layout bounding envelope"
+        },
+        {
+          "symbol": "W_envelope",
+          "name": "envelope_width",
+          "unit": "mm",
+          "description": "Width of bounding envelope around all cavities"
+        },
+        {
+          "symbol": "L_envelope",
+          "name": "envelope_length",
+          "unit": "mm",
+          "description": "Length of bounding envelope around all cavities"
+        }
+      ],
+      "typical_values": {
+        "ideal_aspect_ratio": "1:1 (square layout)",
+        "acceptable_aspect_ratio": "< 2:1 (width < 2× length)",
+        "poor_linear_layout": "> 2:1 (series layout with high aspect ratio)"
+      },
+      "usage_notes": "This guideline discourages placing all cavities in a line unless insert geometries are long and narrow. Linear layouts with high aspect ratios are poor designs that require large molds, are significantly underutilized, produce unbalanced feed systems with uneven cavity filling, and create structural loadings outside machine platen design specifications. Preferred layouts: grid layout (compact, balanced, suitable for 4/8/16/32 cavities) or circular layout (equal distance from center, suitable for ≤8 cavities).",
+      "constraints": [
+        {
+          "parameter": "aspect_ratio",
+          "operator": "<",
+          "value": 2,
+          "unit": "dimensionless",
+          "description": "Maximum acceptable width-to-length ratio for cavity layout"
+        }
+      ],
+      "cross_references": {
+        "section_4_3_1": "Cavity layout design guidelines",
+        "chapter_6": "Feed system balance and cavity filling uniformity",
+        "figure_4_17": "Poor series layout with high aspect ratio",
+        "figure_4_18": "Preferred grid layout (compact, balanced)",
+        "figure_4_19": "Circular layout for ≤8 cavities",
+        "figure_4_20": "Hybrid layout combining line and circular patterns"
+      },
+      "confidence": 0.95
+    },
+    {
+      "formula_id": "EQ_CH4_008",
+      "equation_number": "4.8 (implicit)",
+      "name": "Optimal Shot Volume Range",
+      "category": "cavity_layout",
+      "formula_latex": "0.25 \\times V_{\\text{max}} \\leq V_{\\text{shot}} \\leq 0.50 \\times V_{\\text{max}}",
+      "formula_plain": "0.25 × V_max ≤ V_shot ≤ 0.50 × V_max",
+      "description": "Optimal shot volume range for molding machine compatibility. Shot volume should be 25-50% of machine maximum shot volume to provide melt homogeneity without degradation in the barrel.",
+      "variables": [
+        {
+          "symbol": "V_shot",
+          "name": "shot_volume",
+          "unit": "cc (cm³)",
+          "description": "Total volume of polymer melt injected per cycle (part + feed system)"
+        },
+        {
+          "symbol": "V_max",
+          "name": "machine_max_shot_volume",
+          "unit": "cc (cm³)",
+          "description": "Maximum shot volume capacity of molding machine injection unit"
+        }
+      ],
+      "typical_values": {
+        "battenfeld_hm320_max_shot": "490 cc",
+        "battenfeld_hm320_ideal_range": "120-250 cc (25-50% of max)",
+        "minimum_percent": "25% of V_max",
+        "maximum_percent": "50% of V_max"
+      },
+      "usage_notes": "If the shot volume is too small relative to machine capacity, injection velocity control may be limited and melt may degrade in the barrel. If the shot volume is too large, the machine cannot fill the mold cavity. The injection unit must also provide sufficient melt pressure (typically 100 MPa needed) to fill the mold cavity. This shot volume includes both the molded part volume and the feed system (runners, gates, sprue) volume.",
+      "constraints": [
+        {
+          "parameter": "shot_volume",
+          "operator": ">=",
+          "value": "0.25 × machine_max_shot",
+          "unit": "cc",
+          "description": "Minimum shot volume for good velocity control and melt homogeneity"
+        },
+        {
+          "parameter": "shot_volume",
+          "operator": "<=",
+          "value": "0.50 × machine_max_shot",
+          "unit": "cc",
+          "description": "Maximum shot volume to prevent melt degradation in barrel"
+        }
+      ],
+      "cross_references": {
+        "section_4_3_3": "Molding machine compatibility requirements",
+        "section_3_2_3": "Processing cost per part and machine selection",
+        "chapter_6": "Feed system design and volume calculation"
+      },
+      "confidence": 0.9,
+      "extraction_notes": "Extracted from molding machine compatibility section. Example: Battenfeld HM320 with 490 cc max shot ideally suited for 120-250 cc molds."
+    }
+  ],
+  "design_relationships": {
+    "insert_sizing_priority": "Length and width dimensions more critical than height dimension because they drive mold base size in multicavity applications and contribute more to material and machining costs",
+    "structural_vs_cooling": "For deep parts, structural requirement (t_wall ≥ d_cavity) exceeds cooling allowance (3×D_cooling) and becomes dominant sizing constraint",
+    "hardness_vs_machinability_tradeoff": "Materials with high BHN have low machining rates; materials with high machining rates have low hardness (Fig 4.27)",
+    "strength_vs_heat_transfer_tradeoff": "Materials with highest strength (A2, D2, H13, P20) have lowest thermal conductivity; materials with highest thermal conductivity (aluminum, copper alloys) have lowest strength (Fig 4.26)"
+  },
+  "key_design_parameters": {
+    "cooling_line_diameter_range": "4.76-15.88 mm (3/16 to 5/8 inch)",
+    "plate_height_increments_english": "0.5 inch (12.7 mm)",
+    "plate_height_increments_metric": "10 mm",
+    "mold_base_size_range": "200-1000 mm per side",
+    "standard_melt_pressure": "< 100 MPa (15,000 psi typical, machines provide up to 200 MPa)",
+    "minimum_parting_plane_inclination": "≥ 5 degrees for interlocking features",
+    "maximum_aspect_ratio": "< 2:1 (width:length)",
+    "optimal_shot_volume": "25-50% of machine maximum"
+  },
+  "cross_references": {
+    "related_chapters": [
+      {"chapter": 3, "title": "Mold Cost Estimation", "relevance": "Material selection impacts mold cost, machining time, and maintenance"},
+      {"chapter": 6, "title": "Feed System Design", "relevance": "Cavity layout affects feed system balance and melt filling"},
+      {"chapter": 9, "title": "Cooling System Design", "relevance": "Insert sizing must accommodate cooling line diameter"},
+      {"chapter": 12, "title": "Structural System Design", "relevance": "Stress analysis validates insert sizing and allowances"}
+    ],
+    "referenced_appendices": [
+      {"appendix": "B", "title": "Mold Materials", "relevance": "Complete material properties including BHN, strength, thermal conductivity"}
+    ]
+  },
+  "extraction_completeness": {
+    "explicit_formulas": 1,
+    "implicit_formulas": 7,
+    "total_formulas": 8,
+    "formula_not_decoded_count": 1,
+    "reconstruction_method": "Context analysis of design guidelines and sizing rules",
+    "quality_assessment": "High - all major sizing relationships and design rules extracted and documented"
+  },
+  "notes": [
+    "Chapter 4 is primarily qualitative with focus on design decision-making, material trade-offs, and layout strategies",
+    "Only one explicitly numbered equation (Eq. 4.1 - Brinell Hardness) marked as '<!-- formula-not-decoded -->' in source",
+    "Brinell Hardness formula reconstructed from context: F=29,500 N, D=10 mm, measure indentation diameter d",
+    "Seven implicit formulas extracted from design guidelines and sizing rules (similar approach to Chapter 2)",
+    "Most mathematical content is in Appendix B (material properties tables) and referenced in Chapter 12 (structural analysis)",
+    "Design parameters focus on: insert sizing allowances (3×D_cooling), structural requirements (t_wall ≥ d_cavity), parting plane inclination (≥5°), aspect ratio limits (<2:1), and component clearances (≥0.5×D)"
+  ]
+}

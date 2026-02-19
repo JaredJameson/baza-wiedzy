@@ -1,0 +1,511 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 4",
+  "chapter_title": "Mold Layout Design",
+  "extraction_date": "2025-12-02",
+  "decision_rules": [
+    {
+      "rule_id": "RULE_CH4_001",
+      "category": "parting_design",
+      "subcategory": "mold_opening_direction",
+      "name": "Determine Mold Opening Direction",
+      "description": "Guidelines for selecting optimal mold opening direction relative to part geometry",
+
+      "rules": [
+        {
+          "condition": "Part has largest projected area",
+          "action": "Position mold opening normal to largest projected area",
+          "rationale": "Allows mold plates under compression to resist plastic forces on cavity surfaces",
+          "priority": "high"
+        },
+        {
+          "condition": "Part is box-shaped with side walls normal to largest area",
+          "action": "Orient opening normal to largest area for ejection",
+          "rationale": "Typical parts shaped like five-sided open box require normal ejection",
+          "priority": "high"
+        },
+        {
+          "condition": "Part requires complex geometry or specific parting line location",
+          "action": "Consider split cavity mold with oblique opening directions",
+          "rationale": "Allows more complex part designs and flexible parting line placement",
+          "priority": "medium",
+          "notes": "Adds significant cost for moving cavity inserts and control components"
+        }
+      ],
+
+      "source": {
+        "section": "4.1.1",
+        "lines": "18-47"
+      },
+
+      "examples": [
+        {
+          "part": "Cup",
+          "preferred": "Axial opening (simplest)",
+          "alternative": "Radial opening (split cavity, complex)"
+        },
+        {
+          "part": "Laptop Bezel",
+          "preferred": "Normal to screen viewing direction",
+          "alternative": "Inclined split cavity (very complex)"
+        }
+      ],
+
+      "confidence": "high",
+      "tags": ["parting_design", "mold_opening", "part_orientation", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_002",
+      "category": "parting_design",
+      "subcategory": "parting_line_location",
+      "name": "Determine Parting Line Location",
+      "description": "Rules for positioning parting line to minimize visual and functional defects",
+
+      "rules": [
+        {
+          "condition": "Part has visual surfaces",
+          "action": "Locate parting line along bottom edge or nonvisual/nonfunctional edge",
+          "rationale": "Parting line creates witness line and possible flash that reduces part quality",
+          "priority": "high"
+        },
+        {
+          "condition": "Part has functional sealing surfaces",
+          "action": "Avoid placing parting line on sealing surfaces",
+          "rationale": "Flash or witness line would compromise seal integrity",
+          "priority": "high"
+        },
+        {
+          "condition": "Part geometry requires complex parting line",
+          "action": "Allow nonplanar parting line following part profile",
+          "rationale": "Required to fit core insert for holes, connectors, and complex features",
+          "priority": "medium",
+          "notes": "Creates more complex parting plane requiring CNC/EDM machining"
+        }
+      ],
+
+      "source": {
+        "section": "4.1.2",
+        "lines": "64-83"
+      },
+
+      "examples": [
+        {
+          "part": "Cup",
+          "bad_location": "Very close to lip (unusable flash)",
+          "good_location": "Bottom of rim (nonvisual)"
+        },
+        {
+          "part": "Laptop Bezel",
+          "location": "Around bottom edge following side wall profile (nonplanar)"
+        }
+      ],
+
+      "confidence": "high",
+      "tags": ["parting_design", "parting_line", "quality", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_003",
+      "category": "parting_design",
+      "subcategory": "parting_plane_geometry",
+      "name": "Design Parting Plane",
+      "description": "Guidelines for creating parting plane from parting line",
+
+      "rules": [
+        {
+          "condition": "Parting line identified",
+          "action": "Project parting plane outward from part to separate core and cavity inserts",
+          "rationale": "Parting plane must seal cavity and prevent melt leakage under clamp tonnage",
+          "priority": "high"
+        },
+        {
+          "condition": "Parting plane has out-of-plane features or interlocks",
+          "action": "Incline interlocking features at least 5 degrees relative to mold opening direction",
+          "rationale": "Prevents excessive stress, wear, and locking of mating surfaces during operation",
+          "priority": "high"
+        },
+        {
+          "condition": "Complex parting line requires profiled surfaces",
+          "action": "Create lofted surfaces blending curved features to parting plane",
+          "rationale": "Provides needed profile at parting line with necessary draft to parting plane",
+          "priority": "medium",
+          "notes": "Use 3D CAD lofted surfaces, machine via CNC or plunge EDM"
+        }
+      ],
+
+      "source": {
+        "section": "4.1.3",
+        "lines": "84-103"
+      },
+
+      "design_parameters": {
+        "min_inclination_angle": "5 degrees",
+        "surface_creation_method": "3D CAD lofted surfaces",
+        "machining_methods": ["CNC milling", "Plunge EDM with electrodes"]
+      },
+
+      "confidence": "high",
+      "tags": ["parting_design", "parting_plane", "CAD", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_004",
+      "category": "parting_design",
+      "subcategory": "shut_offs",
+      "name": "Design Shut-Offs",
+      "description": "Rules for defining shut-off contact areas for windows and openings",
+
+      "rules": [
+        {
+          "condition": "Part has windows or openings",
+          "action": "Define one shut-off per window/opening separating core and cavity",
+          "rationale": "Shut-offs are required to seal portions of cavity formed between inserts",
+          "priority": "high"
+        },
+        {
+          "condition": "Part has no windows (like cup)",
+          "action": "No shut-offs needed",
+          "rationale": "Shut-offs only required for openings in molded part",
+          "priority": "high"
+        },
+        {
+          "condition": "Shut-off location must be selected",
+          "action": "Place shut-off parting line in nonvisual area where witness line acceptable",
+          "rationale": "Shut-off edge creates parting line that may show witness line or flash",
+          "priority": "high"
+        }
+      ],
+
+      "source": {
+        "section": "4.1.4",
+        "lines": "104-121"
+      },
+
+      "examples": [
+        {
+          "part": "Laptop Bezel",
+          "opening": "Large display opening",
+          "shut_off_options": ["Top of shelf", "Bottom of shelf"],
+          "recommendation": "Either acceptable since shelf is hidden from view"
+        }
+      ],
+
+      "confidence": "high",
+      "tags": ["parting_design", "shut_offs", "openings", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_005",
+      "category": "insert_sizing",
+      "subcategory": "dimensions",
+      "name": "Size Core and Cavity Inserts",
+      "description": "Guidelines for determining insert length, width, and height dimensions",
+
+      "rules": [
+        {
+          "condition": "Determining height dimension",
+          "action": "Provide minimum 3× cooling line diameter above and below part",
+          "rationale": "Avoids excessive stress during mold operation (analyzed in Chapter 12)",
+          "priority": "high",
+          "typical_values": {
+            "cooling_line_diameter_small": "4.76 mm (3/16 inch)",
+            "cooling_line_diameter_large": "15.88 mm (5/8 inch)",
+            "min_height_allowance": "3 × cooling_line_diameter"
+          }
+        },
+        {
+          "condition": "Determining height dimension",
+          "action": "Match height with available retainer plate heights",
+          "rationale": "Standard plates available in discrete increments",
+          "priority": "high",
+          "typical_values": {
+            "english_increments": "0.5 inch (1/2 inch)",
+            "metric_increments": "10 mm"
+          },
+          "notes": "Size up so insert faces are flush or slightly raised on parting plane"
+        },
+        {
+          "condition": "Determining length and width dimensions",
+          "action": "Provide 3× cooling line diameter per side for exterior cooling lines",
+          "rationale": "Accommodates cooling lines around periphery of mold cavity",
+          "priority": "high"
+        },
+        {
+          "condition": "Deep parts with tall side walls",
+          "action": "Make cheek wall thickness equal to depth of mold cavity",
+          "rationale": "Withstands lateral loading of melt pressure on side walls",
+          "priority": "high",
+          "notes": "This structural requirement often exceeds cooling line allowance for deep parts"
+        }
+      ],
+
+      "source": {
+        "section": "4.2.1, 4.2.2",
+        "lines": "135-158"
+      },
+
+      "design_guidelines": {
+        "height": "3× cooling_diameter (above and below part) + match standard plates",
+        "length_width": "MAX(3× cooling_diameter per side, cavity_depth for cheek walls)",
+        "total_core_height": "rear_to_parting + core_above_parting + safety_stock"
+      },
+
+      "confidence": "high",
+      "tags": ["insert_sizing", "cooling", "structural", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_006",
+      "category": "mold_base_selection",
+      "subcategory": "cavity_layout",
+      "name": "Cavity Layout Design",
+      "description": "Rules for arranging cavities in multi-cavity molds",
+
+      "rules": [
+        {
+          "condition": "Single cavity mold",
+          "action": "Locate cavity in center of mold (unless gating requires off-center)",
+          "rationale": "Simple centered layout for single cavity",
+          "priority": "high"
+        },
+        {
+          "condition": "Multi-cavity mold with cavities in line",
+          "action": "AVOID - Results in high aspect ratio mold",
+          "rationale": "High aspect ratio (>2:1) requires large underutilized molds with structural issues",
+          "priority": "high",
+          "notes": "Can cause unbalanced feed system and poor part quality"
+        },
+        {
+          "condition": "Multi-cavity mold, number of cavities = multiple of 2 (4, 8, 16, 32)",
+          "action": "Use grid layout",
+          "rationale": "Compact mold with acceptable aspect ratio, naturally balanced feed system",
+          "priority": "high",
+          "benefits": ["Compact design", "Balanced feed system", "Most common"]
+        },
+        {
+          "condition": "Multi-cavity mold with ≤8 cavities and small parts",
+          "action": "Consider circular layout with equal distance from center",
+          "rationale": "Reduces feed system complexity, ensures balanced filling",
+          "priority": "medium",
+          "notes": "Requires larger mold surface area than grid layout"
+        },
+        {
+          "condition": "Multi-cavity mold with special requirements",
+          "action": "Use hybrid layouts (combinations of line, grid, circular)",
+          "rationale": "Optimizes compactness and balance for specific applications",
+          "priority": "medium"
+        },
+        {
+          "condition": "Any multi-cavity layout",
+          "action": "Keep width-to-length ratio of bounding envelope < 2:1",
+          "rationale": "Higher ratios cause structural loading issues and machine compatibility problems",
+          "priority": "high"
+        }
+      ],
+
+      "source": {
+        "section": "4.3.1",
+        "lines": "194-225"
+      },
+
+      "layout_recommendations": {
+        "line": "Poor - high aspect ratio",
+        "grid": "Best - compact and balanced (4, 8, 16, 32 cavities)",
+        "circular": "Good for ≤8 cavities, balanced but larger area",
+        "hybrid": "Optimal for special cases (e.g., 6 cavities: line + circular)"
+      },
+
+      "confidence": "high",
+      "tags": ["cavity_layout", "multi_cavity", "feed_system", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_007",
+      "category": "mold_base_selection",
+      "subcategory": "sizing",
+      "name": "Mold Base Sizing",
+      "description": "Guidelines for selecting appropriate mold base size",
+
+      "rules": [
+        {
+          "condition": "Determining mold base size",
+          "action": "Size based on cavity layout area plus allowances for mold components",
+          "rationale": "Must accommodate inserts and avoid conflicts with leader pins, guide bushings, etc.",
+          "priority": "high"
+        },
+        {
+          "condition": "Avoiding component conflicts",
+          "action": "Provide dimensional allowance ≥0.5× component diameter around mold cavity",
+          "rationale": "Prevents excessive stress during mold operation",
+          "priority": "high"
+        },
+        {
+          "condition": "Selecting standard mold base",
+          "action": "Choose from standard sizes: 200mm to 1000mm on a side",
+          "rationale": "Standard sizes widely available from suppliers",
+          "priority": "high"
+        },
+        {
+          "condition": "Specifying mold base heights",
+          "action": "Specify heights of A plate, B plate, S (support) plate, and E (ejector travel)",
+          "rationale": "Total stack height from rear clamp plate to top clamp plate must be defined",
+          "priority": "high",
+          "design_rules": {
+            "A_plate_height": "Matched to cavity insert height",
+            "B_plate_height": "Matched to core insert height",
+            "S_plate_height": "Determined by supplier based on A and B heights",
+            "ejector_travel_E": "Equal to depth of molded part (typically)"
+          }
+        }
+      ],
+
+      "source": {
+        "section": "4.3.2",
+        "lines": "226-245"
+      },
+
+      "design_parameters": {
+        "standard_sizes": "200-1000 mm",
+        "min_clearance": "0.5× component_diameter",
+        "usable_area": "Total area minus leader pins, guide bushings, ejector pins, screws"
+      },
+
+      "confidence": "high",
+      "tags": ["mold_base", "sizing", "components", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_008",
+      "category": "mold_base_selection",
+      "subcategory": "machine_compatibility",
+      "name": "Molding Machine Compatibility",
+      "description": "Requirements for matching mold to molding machine",
+
+      "rules": [
+        {
+          "condition": "Verifying mold fits machine",
+          "action": "Check mold width ≤ tie bar spacing (horizontal and vertical)",
+          "rationale": "Most common limitation - mold must fit between tie bars",
+          "priority": "high",
+          "notes": "Include clearance for cooling plugs, hot runner connectors, etc."
+        },
+        {
+          "condition": "Verifying mold height",
+          "action": "Ensure mold height is between minimum and maximum daylight",
+          "rationale": "If too small, platen cannot close and build tonnage; if too large, won't fit",
+          "priority": "high"
+        },
+        {
+          "condition": "Checking injection unit capacity",
+          "action": "Verify shot volume is 25-50% of machine maximum",
+          "rationale": "Too small limits velocity control, too large causes melt degradation",
+          "priority": "high",
+          "optimal_range": "25-50% of max shot volume"
+        },
+        {
+          "condition": "Checking clamp tonnage",
+          "action": "Ensure machine provides sufficient tonnage without excessive force",
+          "rationale": "Insufficient tonnage causes mold opening and flash; excessive damages mold",
+          "priority": "high"
+        }
+      ],
+
+      "source": {
+        "section": "4.3.3",
+        "lines": "246-263"
+      },
+
+      "example_machine": {
+        "model": "Battenfeld HM320",
+        "tie_bar_spacing_horizontal": "800 mm",
+        "tie_bar_spacing_vertical": "630 mm",
+        "min_daylight": "350 mm",
+        "max_daylight": "800 mm",
+        "max_shot_volume": "490 cc",
+        "optimal_shot_range": "120-250 cc",
+        "clamp_tonnage": "3200 kN (326 metric tons, 360 English tons, 720,000 lbs)"
+      },
+
+      "confidence": "high",
+      "tags": ["machine_compatibility", "tie_bars", "clamp_tonnage", "P0"]
+    },
+
+    {
+      "rule_id": "RULE_CH4_009",
+      "category": "material_selection",
+      "subcategory": "selection_process",
+      "name": "Mold Material Selection",
+      "description": "Decision flow for selecting appropriate mold materials",
+
+      "rules": [
+        {
+          "condition": "Class 101 production mold",
+          "action": "Use carbon or tool steels",
+          "rationale": "Required for high production volumes and mold longevity",
+          "priority": "high"
+        },
+        {
+          "condition": "Moderate to high molding pressures",
+          "action": "Prefer carbon or tool steels over nonferrous metals",
+          "rationale": "Higher strength required for structural integrity",
+          "priority": "high"
+        },
+        {
+          "condition": "Fiber-filled resins or abrasive materials",
+          "action": "Select materials with high wear and abrasion resistance (D2, H13, A6)",
+          "rationale": "Prevents rapid mold surface degradation",
+          "priority": "high"
+        },
+        {
+          "condition": "Corrosive resins (PVC, flame retardants)",
+          "action": "Use stainless steel SS420",
+          "rationale": "Provides corrosion resistance",
+          "priority": "high"
+        },
+        {
+          "condition": "No challenging pressure/wear requirements",
+          "action": "Consider nonferrous metals (aluminum, copper alloys)",
+          "rationale": "Lower mold-making cost, faster machining, better heat transfer",
+          "priority": "medium"
+        },
+        {
+          "condition": "Short-run or prototype production",
+          "action": "Use aluminum alloys (7075-T6, QC10) or polymer inserts",
+          "rationale": "High machining productivity, lower upfront cost",
+          "priority": "medium",
+          "notes": "Aluminum: moderate strength; Polymers: very low production quantities only"
+        }
+      ],
+
+      "source": {
+        "section": "4.4",
+        "lines": "281-295"
+      },
+
+      "material_trade_offs": {
+        "strength_vs_heat_transfer": "High strength (steels) = low thermal conductivity; High heat transfer (Al, Cu) = low strength",
+        "hardness_vs_machinability": "High hardness (H13, D2) = slow machining; High machining rate (Al) = low hardness",
+        "cost_trade_off": "Aluminum: low mold cost, low operating cost; Copper: high mold cost, low operating cost; Steels: moderate-high mold cost, moderate operating cost"
+      },
+
+      "confidence": "high",
+      "tags": ["material_selection", "steels", "aluminum", "P0"]
+    }
+  ],
+
+  "summary": {
+    "total_rules_extracted": 9,
+    "rule_categories": 4,
+    "coverage": "Complete Chapter 4 mold layout design rules",
+    "completion_percentage": 100
+  },
+
+  "notes": [
+    "All major design rules extracted from Chapter 4 sections 4.1-4.4",
+    "Rules cover complete mold layout workflow: parting design → insert sizing → mold base selection → material selection",
+    "Cross-references to Appendix B (mold materials) and later chapters (6, 9, 11, 12)",
+    "Examples include cup and laptop bezel case studies"
+  ]
+}

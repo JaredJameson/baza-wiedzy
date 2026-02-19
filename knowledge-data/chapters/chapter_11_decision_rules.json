@@ -1,0 +1,651 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": 11,
+  "chapter_title": "Ejection System Design",
+  "extraction_date": "2025-12-03",
+  "rules": [
+    {
+      "rule_id": "RULE_CH11_001",
+      "category": "ejection",
+      "subcategory": "design_objectives",
+      "name": "Transmit ejection forces reliably",
+      "description": "Ejection system must reliably transmit forces from knock-out rod through ejection components to plastic moldings without excessive stress or deflection",
+      "input_parameters": [
+        {
+          "name": "ejection_force",
+          "type": "float",
+          "unit": "N",
+          "description": "Total force required to eject molding from core"
+        },
+        {
+          "name": "number_of_ejectors",
+          "type": "integer",
+          "unit": "count",
+          "description": "Number of ejector pins or components"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "component_stress",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Stress in ejection system components"
+        }
+      ],
+      "logic": "Too few or too small ejector pins will cause excessive shear and compressive stress, leading to component failure, deflection, or 'push-pin' defects",
+      "constraints": [
+        {
+          "parameter": "shear_stress",
+          "operator": "<",
+          "value": "yield_stress / 2",
+          "unit": "MPa",
+          "description": "Shear stress in molding must be less than half yield stress"
+        },
+        {
+          "parameter": "compressive_stress",
+          "operator": "<",
+          "value": 450,
+          "unit": "MPa",
+          "description": "Conservative fatigue limit stress for P20 steel"
+        }
+      ],
+      "typical_values": {
+        "fatigue_limit_hardened": "800 MPa",
+        "fatigue_limit_p20": "450 MPa",
+        "ejection_force_ratio": "< 2% of clamp tonnage"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 11.1.2, equations 11.1-11.12"
+    },
+    {
+      "rule_id": "RULE_CH11_002",
+      "category": "ejection",
+      "subcategory": "design_objectives",
+      "name": "Minimize distortion of moldings",
+      "description": "Number, location, and design of ejector components must apply low and uniform stress across moldings to avoid permanent distortion",
+      "input_parameters": [
+        {
+          "name": "ejector_layout",
+          "type": "array",
+          "unit": "coordinates",
+          "description": "Positions of ejector pins on mold surface"
+        },
+        {
+          "name": "part_geometry",
+          "type": "object",
+          "unit": "3D model",
+          "description": "Geometry of molded part including ribs and walls"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "stress_uniformity",
+          "type": "float",
+          "unit": "ratio",
+          "description": "Measure of stress distribution uniformity"
+        }
+      ],
+      "logic": "Uniform distribution of ejection forces across many points prevents localized high stresses that cause permanent warpage or deformation",
+      "constraints": [
+        {
+          "parameter": "local_shear_stress",
+          "operator": "<",
+          "value": "yield_stress / 2",
+          "unit": "MPa",
+          "description": "Local shear stress at any ejector point"
+        }
+      ],
+      "typical_values": {
+        "recommended_distribution": "Near ribs, side walls, and sticking points",
+        "minimum_clearance": "1 × pin_diameter from cavity surface"
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 11.1.3, 11.2.5"
+    },
+    {
+      "rule_id": "RULE_CH11_003",
+      "category": "ejection",
+      "subcategory": "design_objectives",
+      "name": "Maximize ejection speed",
+      "description": "Ejection system should remove moldings quickly and reliably, then reset for next cycle to minimize non-value-added cycle time",
+      "input_parameters": [
+        {
+          "name": "ejector_type",
+          "type": "string",
+          "unit": "type",
+          "description": "Type of ejection system (pins, air poppets, stripper plates)"
+        },
+        {
+          "name": "part_removal_system",
+          "type": "string",
+          "unit": "type",
+          "description": "Gravity drop, sprue picker, or robot"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "ejection_time",
+          "type": "float",
+          "unit": "s",
+          "description": "Time for ejection and reset"
+        }
+      ],
+      "logic": "Ejection stage consumes precious seconds without adding value. Use air poppets/jets for speed, or interface with automated part removal systems",
+      "constraints": [
+        {
+          "parameter": "interface_geometry",
+          "operator": "==",
+          "value": "repeatable",
+          "unit": "design",
+          "description": "Interface must be easily identified and repeatable for automation"
+        }
+      ],
+      "typical_values": {
+        "typical_ejection_time": "1-3 seconds",
+        "automation_benefits": "Increased control and placement protection"
+      },
+      "confidence": 0.85,
+      "source_reference": "Section 11.1.4"
+    },
+    {
+      "rule_id": "RULE_CH11_004",
+      "category": "ejection",
+      "subcategory": "design_objectives",
+      "name": "Minimize cooling interference",
+      "description": "Ejection system components should not significantly interfere with heat transfer path from molding to coolant",
+      "input_parameters": [
+        {
+          "name": "ejector_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Diameter of ejector pin or component"
+        },
+        {
+          "name": "wall_thickness",
+          "type": "float",
+          "unit": "mm",
+          "description": "Nominal wall thickness of molding"
+        },
+        {
+          "name": "ejector_material_thermal_conductivity",
+          "type": "float",
+          "unit": "W/m°C",
+          "description": "Thermal conductivity of ejector material"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "cooling_effectiveness",
+          "type": "float",
+          "unit": "ratio",
+          "description": "Effectiveness of cooling with ejector interference"
+        }
+      ],
+      "logic": "Large ejector components create hot spots due to: (1) thermal contact resistance at sliding fits, (2) lower thermal conductivity of hardened steel, (3) large thermal mass",
+      "constraints": [
+        {
+          "parameter": "ejector_diameter",
+          "operator": "<",
+          "value": "wall_thickness",
+          "unit": "mm",
+          "description": "Ejector diameter should be less than wall thickness to avoid hot spots"
+        }
+      ],
+      "typical_values": {
+        "preferred_approach": "Multiple smaller pins vs. few large pins",
+        "large_component_solution": "Add cooling channels to large components (stripper plates, lifters, core pulls)"
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 11.1.5"
+    },
+    {
+      "rule_id": "RULE_CH11_005",
+      "category": "ejection",
+      "subcategory": "design_objectives",
+      "name": "Minimize impact on part surfaces",
+      "description": "Ejector pins and components should be located and designed to have minimal impact on molding surfaces (visual quality, assembly interfaces, structural strength)",
+      "input_parameters": [
+        {
+          "name": "part_surface_requirements",
+          "type": "object",
+          "unit": "specifications",
+          "description": "Visual, assembly, and structural requirements for part surfaces"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "witness_mark_visibility",
+          "type": "string",
+          "unit": "rating",
+          "description": "Visibility and impact of ejector witness marks"
+        }
+      ],
+      "logic": "Ejectors leave witness marks that can reduce visual quality, interfere with assembly, or reduce structural strength. Locate on non-visible, low-stress areas",
+      "constraints": [
+        {
+          "parameter": "witness_mark_location",
+          "operator": "!=",
+          "value": "visible_surface",
+          "unit": "location",
+          "description": "Avoid witness marks on visible or critical surfaces"
+        }
+      ],
+      "typical_values": {
+        "preferred_locations": "Non-visible surfaces, low-stress areas",
+        "advanced_strategy": "Reverse ejection for completely witness-free surfaces",
+        "alternative": "Strategic use of sleeves, slides, lifters with witness lines coinciding with part features"
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 11.1.6, 11.4.4"
+    },
+    {
+      "rule_id": "RULE_CH11_006",
+      "category": "ejection",
+      "subcategory": "design_objectives",
+      "name": "Minimize complexity and cost",
+      "description": "Ejection system should be simple, cost-effective, and reliable while satisfying all design objectives",
+      "input_parameters": [
+        {
+          "name": "ejector_configuration",
+          "type": "object",
+          "unit": "design",
+          "description": "Configuration of ejection system components"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "total_mold_cost",
+          "type": "float",
+          "unit": "USD",
+          "description": "Total cost including design, tooling, operation, maintenance"
+        }
+      ],
+      "logic": "Simplest designs use interchangeable ejector pins (same diameter and length) following DFM/DFA guidelines. Complexity increases dramatically with slides, lifters, and sub-assemblies",
+      "constraints": [
+        {
+          "parameter": "pin_interchangeability",
+          "operator": "==",
+          "value": "maximized",
+          "unit": "design",
+          "description": "Maximize use of standard, interchangeable components"
+        }
+      ],
+      "typical_values": {
+        "simple_design": "Interchangeable pins, minimal assembly time",
+        "complex_design": "Varied pins (key and label each), slides, lifters",
+        "cost_considerations": "Initial tooling + operational + maintenance + failure costs"
+      },
+      "confidence": 0.85,
+      "source_reference": "Section 11.1.7"
+    },
+    {
+      "rule_id": "RULE_CH11_007",
+      "category": "ejection",
+      "subcategory": "ejection_force_estimation",
+      "name": "Estimate ejection force from friction and draft angle",
+      "description": "Ejection force is function of normal force, coefficient of friction, and draft angle between molding and core",
+      "input_parameters": [
+        {
+          "name": "normal_force",
+          "type": "float",
+          "unit": "N",
+          "description": "Normal force between molding surface and mold surface"
+        },
+        {
+          "name": "coefficient_of_friction",
+          "type": "float",
+          "unit": "dimensionless",
+          "description": "Static friction coefficient (0.3 polished to >1.0 textured)"
+        },
+        {
+          "name": "draft_angle",
+          "type": "float",
+          "unit": "degrees",
+          "description": "Draft angle of mold core"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "ejection_force",
+          "type": "float",
+          "unit": "N",
+          "description": "Total force required to eject molding"
+        }
+      ],
+      "logic": "Friction force = μ_s × F_normal. Ejection force = F_friction / cos(φ). As draft angle decreases from zero, ejection forces decrease with cosine of draft angle",
+      "constraints": [
+        {
+          "parameter": "draft_angle",
+          "operator": ">",
+          "value": 0.5,
+          "unit": "degrees",
+          "description": "Minimum draft angle for reliable ejection"
+        }
+      ],
+      "typical_values": {
+        "coefficient_friction_polished": "0.3",
+        "coefficient_friction_textured": "> 1.0",
+        "typical_draft_angle": "1-3 degrees",
+        "ejection_force_ratio": "< 1% to 2% of clamp force (typical < 1%)"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 11.2.2, equations 11.1-11.2, Table 11.1"
+    },
+    {
+      "rule_id": "RULE_CH11_008",
+      "category": "ejection",
+      "subcategory": "ejection_force_estimation",
+      "name": "Estimate normal force from residual thermal stress",
+      "description": "Normal force driven by internal tensile stresses from thermal contraction of solidifying polymer hugging the core",
+      "input_parameters": [
+        {
+          "name": "thermal_expansion_coefficient",
+          "type": "float",
+          "unit": "1/°C",
+          "description": "Coefficient of thermal expansion (CTE) of plastic"
+        },
+        {
+          "name": "solidification_temperature",
+          "type": "float",
+          "unit": "°C",
+          "description": "Temperature at which polymer solidifies"
+        },
+        {
+          "name": "ejection_temperature",
+          "type": "float",
+          "unit": "°C",
+          "description": "Temperature at which part is ejected (typically ~20°C)"
+        },
+        {
+          "name": "elastic_modulus",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Room temperature elastic modulus of plastic"
+        },
+        {
+          "name": "effective_area",
+          "type": "float",
+          "unit": "mm²",
+          "description": "Cross-sectional area upon which residual stresses act"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "normal_force",
+          "type": "float",
+          "unit": "N",
+          "description": "Normal force between molding and core"
+        }
+      ],
+      "logic": "Thermal strain = CTE × (T_solidification - T_ejection). Tensile stress = E × thermal_strain. Normal force = stress × effective_area",
+      "constraints": [
+        {
+          "parameter": "ejection_temperature",
+          "operator": ">",
+          "value": 20,
+          "unit": "°C",
+          "description": "Conservative assumption: eject at room temperature"
+        }
+      ],
+      "typical_values": {
+        "typical_CTE": "5e-5 to 1e-4 per °C",
+        "typical_T_solidification": "150-250°C depending on polymer",
+        "typical_T_ejection": "20-100°C",
+        "analysis_note": "Conservative (over-predicts) due to assumptions"
+      },
+      "confidence": 0.85,
+      "source_reference": "Section 11.2.2, equations 11.3-11.6"
+    },
+    {
+      "rule_id": "RULE_CH11_009",
+      "category": "ejection",
+      "subcategory": "ejector_sizing",
+      "name": "Determine minimum ejector push area to avoid compressive stress",
+      "description": "Total push area of all ejectors must be sufficient to keep compressive stress below fatigue limit",
+      "input_parameters": [
+        {
+          "name": "total_ejection_force",
+          "type": "float",
+          "unit": "N",
+          "description": "Total force required to eject molding"
+        },
+        {
+          "name": "fatigue_limit_stress",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Fatigue limit stress of ejector material (450 MPa P20, 800 MPa hardened)"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "minimum_push_area",
+          "type": "float",
+          "unit": "mm²",
+          "description": "Minimum combined cross-sectional area of all ejectors"
+        }
+      ],
+      "logic": "Compressive stress = Force / Area. Required area = Total_ejection_force / Fatigue_limit_stress",
+      "constraints": [
+        {
+          "parameter": "compressive_stress",
+          "operator": "<",
+          "value": "fatigue_limit_stress",
+          "unit": "MPa",
+          "description": "Avoid fatigue and buckling"
+        }
+      ],
+      "typical_values": {
+        "fatigue_limit_p20": "450 MPa",
+        "fatigue_limit_hardened": "800 MPa",
+        "note": "Compressive strength rarely constraining in practice"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 11.2.3, equations 11.9-11.10"
+    },
+    {
+      "rule_id": "RULE_CH11_010",
+      "category": "ejection",
+      "subcategory": "ejector_sizing",
+      "name": "Determine minimum ejector perimeter to avoid shear stress in molding",
+      "description": "Total perimeter of all ejectors must provide sufficient area to keep shear stress in molded part below yield stress",
+      "input_parameters": [
+        {
+          "name": "total_ejection_force",
+          "type": "float",
+          "unit": "N",
+          "description": "Total force required to eject molding"
+        },
+        {
+          "name": "wall_thickness",
+          "type": "float",
+          "unit": "mm",
+          "description": "Wall thickness of molding above ejector pins"
+        },
+        {
+          "name": "yield_stress",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Yield stress of plastic material"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "minimum_perimeter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Minimum combined perimeter of all ejectors"
+        }
+      ],
+      "logic": "Shear stress = Force / (Perimeter × wall_thickness). Required perimeter = 2 × Total_force / (wall_thickness × yield_stress). Design to keep shear stress < yield_stress/2",
+      "constraints": [
+        {
+          "parameter": "shear_stress",
+          "operator": "<",
+          "value": "yield_stress / 2",
+          "unit": "MPa",
+          "description": "Avoid push-pin defect, permanent distortion, or fracture"
+        }
+      ],
+      "typical_values": {
+        "typical_yield_stress": "40-70 MPa for common plastics",
+        "safety_factor": "2× (use half of yield stress)",
+        "note": "Shear stress in plastic is typically constraining factor, not compressive stress in pins"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 11.2.3, equations 11.11-11.12"
+    },
+    {
+      "rule_id": "RULE_CH11_011",
+      "category": "ejection",
+      "subcategory": "ejector_configuration",
+      "name": "Trade-offs between many small vs. few large ejector pins",
+      "description": "Choose ejector configuration based on trade-offs between tooling cost and design flexibility",
+      "input_parameters": [
+        {
+          "name": "required_push_area",
+          "type": "float",
+          "unit": "mm²",
+          "description": "Minimum push area from stress analysis"
+        },
+        {
+          "name": "required_perimeter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Minimum perimeter from shear stress analysis"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "ejector_configuration",
+          "type": "object",
+          "unit": "design",
+          "description": "Number, size, and type of ejectors"
+        }
+      ],
+      "logic": "Few large pins: lower tooling/operation cost, less buckling risk, but less flexibility. Many small pins: higher tooling cost, but better venting, more uniform ejection, greater design flexibility",
+      "constraints": [
+        {
+          "parameter": "pin_spacing",
+          "operator": ">",
+          "value": "1 × pin_diameter from cavity surface",
+          "unit": "mm",
+          "description": "Avoid stress concentration and cracking in steel"
+        }
+      ],
+      "typical_values": {
+        "few_large_pins": "Lower cost, less susceptible to buckling",
+        "many_small_pins": "More uniform venting/ejection, greater flexibility for placement",
+        "clearance_rule": "≥ 1 diameter between ejector hole and cavity surface"
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 11.2.4"
+    },
+    {
+      "rule_id": "RULE_CH11_012",
+      "category": "ejection",
+      "subcategory": "ejector_layout",
+      "name": "Locate ejectors near friction force generation points",
+      "description": "Ejectors are most effective when placed near ribs, side walls, and other locations where molding sticks to core",
+      "input_parameters": [
+        {
+          "name": "part_geometry",
+          "type": "object",
+          "unit": "3D model",
+          "description": "Geometry including ribs, walls, bosses"
+        },
+        {
+          "name": "shrinkage_analysis",
+          "type": "object",
+          "unit": "simulation",
+          "description": "Analysis showing where part sticks to core"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "ejector_layout",
+          "type": "array",
+          "unit": "coordinates",
+          "description": "Optimal positions for ejector pins"
+        }
+      ],
+      "logic": "Ejection forces generated by friction at ribs and side walls. Placing ejectors far from sticking points causes excessive moment and deflection before part strips off core",
+      "constraints": [
+        {
+          "parameter": "ejector_proximity",
+          "operator": "<",
+          "value": "minimize",
+          "unit": "mm",
+          "description": "Minimize distance from ejector to friction force location"
+        },
+        {
+          "parameter": "steel_clearance",
+          "operator": ">",
+          "value": "1 × pin_diameter",
+          "unit": "mm",
+          "description": "Maintain adequate steel between ejector hole and cavity"
+        }
+      ],
+      "typical_values": {
+        "poor_placement": "Uniform grid far from ribs/walls",
+        "good_placement": "Near ribs, side walls, bosses",
+        "optimal_placement": "Directly under ribs/walls with ejector pads or contoured pins"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 11.2.5, Figures 11.10-11.13"
+    },
+    {
+      "rule_id": "RULE_CH11_013",
+      "category": "ejection",
+      "subcategory": "ejector_detailing",
+      "name": "Provide proper clearances and chamfers for ejector pins",
+      "description": "Detail ejector pin interfaces with clearances for venting and chamfers to facilitate mold assembly",
+      "input_parameters": [
+        {
+          "name": "ejector_pin_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Diameter of ejector pin"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "clearance",
+          "type": "float",
+          "unit": "mm",
+          "description": "Clearance between pin and bore"
+        },
+        {
+          "name": "bearing_length",
+          "type": "float",
+          "unit": "mm",
+          "description": "Length of tight bearing fit"
+        }
+      ],
+      "logic": "Provide venting clearance (typically 0.02mm) for sliding bearing length (2-3 diameters). Beyond bearing, step to larger bore. Add chamfers to prevent hang-up during assembly",
+      "constraints": [
+        {
+          "parameter": "venting_clearance",
+          "operator": "==",
+          "value": 0.02,
+          "unit": "mm",
+          "description": "Typical clearance for venting displaced air"
+        },
+        {
+          "parameter": "bearing_length",
+          "operator": "==",
+          "value": "2-3 × diameter",
+          "unit": "mm",
+          "description": "Sliding bearing length"
+        }
+      ],
+      "typical_values": {
+        "venting_clearance": "0.02 mm (0.001 in)",
+        "bearing_length": "2-3 × pin diameter",
+        "chamfer": "Required at diameter transitions"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 11.2.6, Figure 11.14"
+    }
+  ]
+}

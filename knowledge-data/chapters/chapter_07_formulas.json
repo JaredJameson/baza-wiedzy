@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 7",
+  "chapter_title": "Gating Design",
+  "extraction_date": "2025-12-02",
+  "extractor": "Claude Code",
+
+  "formulas": [
+    {
+      "formula_id": "FORMULA_CH7_001",
+      "equation_ref": "Table 7.2 - Strip Newtonian",
+      "category": "shear_rate_calculation",
+      "name": "Shear Rate in Strip Geometry (Newtonian Fluid)",
+      "formula_latex": "\\dot{\\gamma} = \\frac{6V}{Wh^2}",
+      "variables": {
+        "γ̇": {
+          "symbol": "\\dot{\\gamma}",
+          "description": "shear rate",
+          "units": "s^-1 (reciprocal seconds)"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "W": {
+          "description": "gate width",
+          "units": "mm"
+        },
+        "h": {
+          "description": "gate thickness",
+          "units": "mm"
+        }
+      },
+      "application": "Calculate shear rate for strip-type gates (edge, tab, fan, flash/diaphragm) assuming Newtonian fluid behavior",
+      "notes": [
+        "Newtonian model simplified assumption - most polymer melts are shear-thinning (power-law)",
+        "Use for initial estimate or when power-law parameters unavailable",
+        "Shear rate based on volumetric flow rate (molding process specification) not linear velocity"
+      ],
+      "confidence": "high",
+      "tags": ["shear_rate", "newtonian", "strip_geometry", "gate_design", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_002",
+      "equation_ref": "Table 7.2 - Strip Power-law",
+      "category": "shear_rate_calculation",
+      "name": "Shear Rate in Strip Geometry (Power-Law Fluid)",
+      "formula_latex": "\\dot{\\gamma} = \\left(\\frac{2n+2}{n}\\right) \\frac{V}{Wh^2}",
+      "variables": {
+        "γ̇": {
+          "symbol": "\\dot{\\gamma}",
+          "description": "shear rate",
+          "units": "s^-1 (reciprocal seconds)"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "W": {
+          "description": "gate width",
+          "units": "mm"
+        },
+        "h": {
+          "description": "gate thickness",
+          "units": "mm"
+        },
+        "n": {
+          "description": "power-law index",
+          "units": "dimensionless",
+          "typical_value": "0.3-0.6 for thermoplastics"
+        }
+      },
+      "application": "PREFERRED method for calculating shear rate in strip-type gates - accounts for shear-thinning polymer melt behavior",
+      "notes": [
+        "Power-law model more accurate than Newtonian for polymer melts",
+        "Most thermoplastics have power-law index n = 0.3-0.6",
+        "Compare calculated shear rate against material-specific maximum values from Appendix A or supplier data"
+      ],
+      "confidence": "high",
+      "tags": ["shear_rate", "power_law", "strip_geometry", "gate_design", "preferred_method", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_003",
+      "equation_ref": "Table 7.2 - Cylinder Newtonian",
+      "category": "shear_rate_calculation",
+      "name": "Shear Rate in Cylinder Geometry (Newtonian Fluid)",
+      "formula_latex": "\\dot{\\gamma} = \\frac{4V}{\\pi R^3}",
+      "variables": {
+        "γ̇": {
+          "symbol": "\\dot{\\gamma}",
+          "description": "shear rate",
+          "units": "s^-1 (reciprocal seconds)"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "R": {
+          "description": "gate radius",
+          "units": "mm"
+        }
+      },
+      "application": "Calculate shear rate for cylindrical gates (sprue, pin-point, tunnel/submarine, thermal gates) assuming Newtonian fluid",
+      "notes": [
+        "Newtonian model simplified assumption - most polymer melts are shear-thinning (power-law)",
+        "Use for initial estimate or when power-law parameters unavailable",
+        "For pin-point gates: use smallest diameter of gate/sprue for conservative shear rate estimate"
+      ],
+      "confidence": "high",
+      "tags": ["shear_rate", "newtonian", "cylinder_geometry", "gate_design", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_004",
+      "equation_ref": "Table 7.2 - Cylinder Power-law",
+      "category": "shear_rate_calculation",
+      "name": "Shear Rate in Cylinder Geometry (Power-Law Fluid)",
+      "formula_latex": "\\dot{\\gamma} = \\left(\\frac{3n+1}{n}\\right) \\frac{V}{\\pi R^3}",
+      "variables": {
+        "γ̇": {
+          "symbol": "\\dot{\\gamma}",
+          "description": "shear rate",
+          "units": "s^-1 (reciprocal seconds)"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "R": {
+          "description": "gate radius",
+          "units": "mm"
+        },
+        "n": {
+          "description": "power-law index",
+          "units": "dimensionless",
+          "typical_value": "0.3-0.6 for thermoplastics"
+        }
+      },
+      "application": "PREFERRED method for calculating shear rate in cylindrical gates - accounts for shear-thinning polymer melt behavior",
+      "notes": [
+        "Power-law model more accurate than Newtonian for polymer melts",
+        "Most thermoplastics have power-law index n = 0.3-0.6",
+        "For sprue gates: use smallest diameter of sprue (at cavity interface) for verification",
+        "Compare calculated shear rate against maximum values: typical limits ~50000 s^-1 for ABS"
+      ],
+      "confidence": "high",
+      "tags": ["shear_rate", "power_law", "cylinder_geometry", "gate_design", "preferred_method", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_005",
+      "equation_ref": "Table 7.3 - Strip Newtonian",
+      "category": "pressure_drop_calculation",
+      "name": "Pressure Drop in Strip Geometry (Newtonian Fluid)",
+      "formula_latex": "\\Delta P = \\frac{12 \\mu L V}{W h^3}",
+      "variables": {
+        "ΔP": {
+          "symbol": "\\Delta P",
+          "description": "pressure drop through gate",
+          "units": "MPa or Pa"
+        },
+        "μ": {
+          "symbol": "\\mu",
+          "description": "viscosity at gate shear rate",
+          "units": "Pa·s"
+        },
+        "L": {
+          "description": "gate length",
+          "units": "mm"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "W": {
+          "description": "gate width",
+          "units": "mm"
+        },
+        "h": {
+          "description": "gate thickness",
+          "units": "mm"
+        }
+      },
+      "application": "Calculate pressure drop for strip-type gates using Newtonian model - requires shear rate calculation first",
+      "notes": [
+        "Requires calculating viscosity μ at appropriate shear rate using Table 7.2 shear rate equation",
+        "Iterative process: calculate shear rate → determine viscosity → calculate pressure drop",
+        "Power-law model (FORMULA_CH7_006) preferred - avoids iterative viscosity calculation"
+      ],
+      "confidence": "high",
+      "tags": ["pressure_drop", "newtonian", "strip_geometry", "gate_design", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_006",
+      "equation_ref": "Table 7.3 - Strip Power-law",
+      "category": "pressure_drop_calculation",
+      "name": "Pressure Drop in Strip Geometry (Power-Law Fluid)",
+      "formula_latex": "\\Delta P = 2k \\left(\\frac{2n+2}{h}\\right)^n \\frac{L}{Wh} V^n",
+      "variables": {
+        "ΔP": {
+          "symbol": "\\Delta P",
+          "description": "pressure drop through gate",
+          "units": "MPa or Pa"
+        },
+        "k": {
+          "description": "consistency index",
+          "units": "Pa·s^n"
+        },
+        "n": {
+          "description": "power-law index",
+          "units": "dimensionless",
+          "typical_value": "0.3-0.6 for thermoplastics"
+        },
+        "L": {
+          "description": "gate length",
+          "units": "mm"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "W": {
+          "description": "gate width",
+          "units": "mm"
+        },
+        "h": {
+          "description": "gate thickness",
+          "units": "mm"
+        }
+      },
+      "application": "PREFERRED method for pressure drop calculation in strip gates - direct calculation without iterative viscosity determination",
+      "notes": [
+        "Power-law model avoids iterative shear rate → viscosity → pressure drop calculation",
+        "More accurate for polymer melts (shear-thinning behavior)",
+        "Typical pressure drop ≈2 MPa (300 psi), potentially excessive if >6 MPa (900 psi)",
+        "Pressure drop >10 MPa usually indicates improper gate design (too thin or too long)"
+      ],
+      "confidence": "high",
+      "tags": ["pressure_drop", "power_law", "strip_geometry", "gate_design", "preferred_method", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_007",
+      "equation_ref": "Table 7.3 - Cylinder Newtonian",
+      "category": "pressure_drop_calculation",
+      "name": "Pressure Drop in Cylinder Geometry (Newtonian Fluid)",
+      "formula_latex": "\\Delta P = \\frac{8 \\mu L V}{\\pi R^4}",
+      "variables": {
+        "ΔP": {
+          "symbol": "\\Delta P",
+          "description": "pressure drop through gate",
+          "units": "MPa or Pa"
+        },
+        "μ": {
+          "symbol": "\\mu",
+          "description": "viscosity at gate shear rate",
+          "units": "Pa·s"
+        },
+        "L": {
+          "description": "gate length",
+          "units": "mm"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "R": {
+          "description": "gate radius",
+          "units": "mm"
+        }
+      },
+      "application": "Calculate pressure drop for cylindrical gates using Newtonian model - requires shear rate calculation first",
+      "notes": [
+        "Requires calculating viscosity μ at appropriate shear rate using Table 7.2 shear rate equation",
+        "Iterative process: calculate shear rate → determine viscosity → calculate pressure drop",
+        "Power-law model (FORMULA_CH7_008) preferred - avoids iterative viscosity calculation",
+        "For pin-point gates: length typically ≈ diameter, so L ≈ 2R"
+      ],
+      "confidence": "high",
+      "tags": ["pressure_drop", "newtonian", "cylinder_geometry", "gate_design", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_008",
+      "equation_ref": "Table 7.3 - Cylinder Power-law",
+      "category": "pressure_drop_calculation",
+      "name": "Pressure Drop in Cylinder Geometry (Power-Law Fluid)",
+      "formula_latex": "\\Delta P = 2k \\left(\\frac{3n+1}{R}\\right)^n \\frac{L}{\\pi R^3} V^n",
+      "variables": {
+        "ΔP": {
+          "symbol": "\\Delta P",
+          "description": "pressure drop through gate",
+          "units": "MPa or Pa"
+        },
+        "k": {
+          "description": "consistency index",
+          "units": "Pa·s^n"
+        },
+        "n": {
+          "description": "power-law index",
+          "units": "dimensionless",
+          "typical_value": "0.3-0.6 for thermoplastics"
+        },
+        "L": {
+          "description": "gate length",
+          "units": "mm"
+        },
+        "V": {
+          "description": "volumetric flow rate",
+          "units": "mm³/s or cc/s"
+        },
+        "R": {
+          "description": "gate radius",
+          "units": "mm"
+        }
+      },
+      "application": "PREFERRED method for pressure drop calculation in cylindrical gates - direct calculation without iterative viscosity determination",
+      "notes": [
+        "Power-law model avoids iterative shear rate → viscosity → pressure drop calculation",
+        "More accurate for polymer melts (shear-thinning behavior)",
+        "Even with high shear rates (>100000 s^-1), shear thinning can produce low viscosity and acceptable pressure drop",
+        "Example: 1.5mm pin-point gate at 132000 s^-1 shear rate → viscosity 5.4 Pa·s → acceptable pressure drop"
+      ],
+      "confidence": "high",
+      "tags": ["pressure_drop", "power_law", "cylinder_geometry", "gate_design", "preferred_method", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_009",
+      "equation_ref": "Table 7.4 - Strip",
+      "category": "gate_freeze_time",
+      "name": "Gate Freeze Time for Strip Geometry",
+      "formula_latex": "t_{pack} = \\frac{h^2}{\\pi^2 \\alpha} \\ln\\left[\\frac{4}{\\pi} \\frac{T_{melt} - T_{wall}}{T_{no\\text{-}flow} - T_{wall}}\\right]",
+      "variables": {
+        "t_pack": {
+          "description": "packing time / gate freeze time",
+          "units": "s"
+        },
+        "h": {
+          "description": "gate thickness",
+          "units": "mm"
+        },
+        "α": {
+          "symbol": "\\alpha",
+          "description": "thermal diffusivity",
+          "units": "mm²/s"
+        },
+        "T_melt": {
+          "description": "melt temperature",
+          "units": "°C"
+        },
+        "T_wall": {
+          "description": "mold wall / coolant temperature",
+          "units": "°C"
+        },
+        "T_no-flow": {
+          "description": "no-flow temperature (viscosity ≈ 100000 Pa·s)",
+          "units": "°C",
+          "source": "Appendix A"
+        }
+      },
+      "application": "Estimate minimum packing time for strip-type gates (edge, tab, fan, flash/diaphragm) - actual pack time longer",
+      "notes": [
+        "Minimum pack time - assumes perfect heat conduction between melt and mold wall",
+        "Actual gate freeze time longer due to melt flow through gate (convective heat transfer prevents freezing)",
+        "Packing stage duration should be somewhat longer than Table 7.4 predictions",
+        "No-flow temperature: temperature at which viscosity ≈ 100000 Pa·s (arbitrary 'no-flow' condition)",
+        "Typical pack time range: 1-5 seconds",
+        "If gate freeze time << cavity solidification time → increase gate thickness to extend packing duration"
+      ],
+      "confidence": "high",
+      "tags": ["gate_freeze_time", "packing_time", "strip_geometry", "thermal_analysis", "P0"]
+    },
+
+    {
+      "formula_id": "FORMULA_CH7_010",
+      "equation_ref": "Table 7.4 - Cylinder",
+      "category": "gate_freeze_time",
+      "name": "Gate Freeze Time for Cylinder Geometry",
+      "formula_latex": "t_{pack} = \\frac{R^2}{5.78\\alpha} \\ln\\left[\\frac{4}{\\pi} \\frac{T_{melt} - T_{wall}}{T_{no\\text{-}flow} - T_{wall}}\\right]",
+      "variables": {
+        "t_pack": {
+          "description": "packing time / gate freeze time",
+          "units": "s"
+        },
+        "R": {
+          "description": "gate radius",
+          "units": "mm"
+        },
+        "α": {
+          "symbol": "\\alpha",
+          "description": "thermal diffusivity",
+          "units": "mm²/s"
+        },
+        "T_melt": {
+          "description": "melt temperature",
+          "units": "°C"
+        },
+        "T_wall": {
+          "description": "mold wall / coolant temperature",
+          "units": "°C"
+        },
+        "T_no-flow": {
+          "description": "no-flow temperature (viscosity ≈ 100000 Pa·s)",
+          "units": "°C",
+          "source": "Appendix A"
+        }
+      },
+      "application": "Estimate minimum packing time for cylindrical gates (sprue, pin-point, tunnel/submarine, thermal) - actual pack time longer",
+      "notes": [
+        "Minimum pack time - assumes perfect heat conduction between melt and mold wall",
+        "Actual gate freeze time longer due to melt flow through gate (convective heat transfer prevents freezing)",
+        "Example: 2mm diameter pin-point gate ABS at midrange temperatures → ~1.5s freeze time",
+        "Compare gate freeze time vs cavity solidification time - gate should remain open long enough to pack cavity",
+        "If gate freeze time < cavity solidification time → premature freeze → inadequate packing → excessive shrinkage"
+      ],
+      "confidence": "high",
+      "tags": ["gate_freeze_time", "packing_time", "cylinder_geometry", "thermal_analysis", "P0"]
+    }
+  ],
+
+  "summary": {
+    "total_formulas": 10,
+    "formula_categories": {
+      "shear_rate_calculation": 4,
+      "pressure_drop_calculation": 4,
+      "gate_freeze_time": 2
+    },
+    "preferred_methods": {
+      "shear_rate": "Power-law models (FORMULA_CH7_002, FORMULA_CH7_004) - more accurate for shear-thinning polymer melts",
+      "pressure_drop": "Power-law models (FORMULA_CH7_006, FORMULA_CH7_008) - avoids iterative viscosity calculation",
+      "freeze_time": "Both equations provide minimum estimates - actual pack times longer due to melt flow convection"
+    },
+    "key_design_thresholds": {
+      "typical_pressure_drop_MPa": "2",
+      "excessive_pressure_drop_MPa": "6",
+      "improper_design_pressure_drop_MPa": "10",
+      "typical_pack_time_range_s": "1-5",
+      "no_flow_viscosity_Pa_s": "100000"
+    }
+  },
+
+  "cross_references": {
+    "table_7.2": "Shear rate equations - FORMULA_CH7_001 through FORMULA_CH7_004",
+    "table_7.3": "Pressure drop equations - FORMULA_CH7_005 through FORMULA_CH7_008",
+    "table_7.4": "Gate freeze time equations - FORMULA_CH7_009 through FORMULA_CH7_010",
+    "appendix_A": "Material properties: maximum shear rates, no-flow temperatures, thermal diffusivity values",
+    "chapter_9": "Heat equation derivation for gate freeze time analysis"
+  },
+
+  "design_workflow": {
+    "step_1": "Calculate shear rate using FORMULA_CH7_002 (strip) or FORMULA_CH7_004 (cylinder) - power-law preferred",
+    "step_2": "Verify shear rate < maximum permissible value from Appendix A or material supplier",
+    "step_3": "Calculate pressure drop using FORMULA_CH7_006 (strip) or FORMULA_CH7_008 (cylinder) - power-law preferred",
+    "step_4": "Verify pressure drop reasonable: typical ≈2 MPa, acceptable <6 MPa, improper if >10 MPa",
+    "step_5": "Calculate gate freeze time using FORMULA_CH7_009 (strip) or FORMULA_CH7_010 (cylinder)",
+    "step_6": "Verify gate freeze time adequate for packing (typical 1-5s), compare to cavity solidification time",
+    "step_7": "Adjust gate dimensions iteratively if shear rate excessive, pressure drop too high, or freeze time inadequate"
+  },
+
+  "notes": [
+    "All formulas based on volumetric flow rate (molding process specification) not linear melt velocity",
+    "Power-law models (FORMULA_CH7_002, _004, _006, _008) PREFERRED over Newtonian - more accurate for polymer melts, avoid iterative calculations",
+    "Gate freeze time equations provide minimum (conservative) pack time estimates - actual packing stage should be somewhat longer",
+    "Steel safe design philosophy: specify smaller gates initially, enlarge during mold trials as needed (easier than reducing oversized gates)",
+    "Maximum shear rates from Appendix A are approximate guidelines - actual limits depend on full thermal and mechanical history of polymer melt"
+  ]
+}

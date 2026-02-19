@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 4",
+  "chapter_title": "Mold Layout Design - Material Selection",
+  "extraction_date": "2025-12-02",
+  "tables": [
+    {
+      "table_id": "TABLE_CH4_001",
+      "table_ref": "Table 4.1",
+      "category": "materials",
+      "subcategory": "mold_material_selection",
+      "name": "Common Mold Materials by Application",
+      "description": "Material recommendations based on production volume and application requirements",
+
+      "input_parameters": [
+        {"name": "production_volume", "type": "string", "description": "Low (<10k), Moderate (10k-1M), High (>1M cycles)"},
+        {"name": "application_type", "type": "string", "description": "Type of molding application and requirements"}
+      ],
+
+      "output_parameters": [
+        {"name": "recommended_materials", "type": "array", "description": "List of suitable mold materials"}
+      ],
+
+      "data": [
+        {
+          "production_volume": "Low (<10,000 cycles)",
+          "application_type": "Nonabrasive melt with low molding pressures",
+          "recommended_materials": ["Al alloys"]
+        },
+        {
+          "production_volume": "Moderate (10k-1M cycles)",
+          "application_type": "Nonabrasive melt with low molding pressures",
+          "recommended_materials": ["Al alloys", "Cu alloys"]
+        },
+        {
+          "production_volume": "High (>1,000,000 cycles)",
+          "application_type": "Nonabrasive melt with low molding pressures",
+          "recommended_materials": ["Cu alloys", "P20", "SS420"]
+        },
+        {
+          "production_volume": "Low (<10,000 cycles)",
+          "application_type": "Slightly abrasive melt or moderate molding pressures",
+          "recommended_materials": ["Al alloys", "Cu alloys", "1045"]
+        },
+        {
+          "production_volume": "Moderate (10k-1M cycles)",
+          "application_type": "Slightly abrasive melt or moderate molding pressures",
+          "recommended_materials": ["Cu alloys", "P20", "4140", "S7"]
+        },
+        {
+          "production_volume": "High (>1,000,000 cycles)",
+          "application_type": "Slightly abrasive melt or moderate molding pressures",
+          "recommended_materials": ["SS420", "S7", "D2", "A6"]
+        },
+        {
+          "production_volume": "Low (<10,000 cycles)",
+          "application_type": "Highly abrasive melt",
+          "recommended_materials": ["P20", "S7"]
+        },
+        {
+          "production_volume": "Moderate (10k-1M cycles)",
+          "application_type": "Highly abrasive melt",
+          "recommended_materials": ["D2", "A6", "H13"]
+        },
+        {
+          "production_volume": "High (>1,000,000 cycles)",
+          "application_type": "Highly abrasive melt",
+          "recommended_materials": ["H13"]
+        },
+        {
+          "production_volume": "Low (<10,000 cycles)",
+          "application_type": "High molding pressures",
+          "recommended_materials": ["1045", "4140", "P20"]
+        },
+        {
+          "production_volume": "Moderate (10k-1M cycles)",
+          "application_type": "High molding pressures",
+          "recommended_materials": ["P20", "S7"]
+        },
+        {
+          "production_volume": "High (>1,000,000 cycles)",
+          "application_type": "High molding pressures",
+          "recommended_materials": ["D2", "A6"]
+        },
+        {
+          "production_volume": "Low (<10,000 cycles)",
+          "application_type": "Highly corrosive melt",
+          "recommended_materials": ["P20", "SS420"]
+        },
+        {
+          "production_volume": "Moderate (10k-1M cycles)",
+          "application_type": "Highly corrosive melt",
+          "recommended_materials": ["SS420"]
+        },
+        {
+          "production_volume": "High (>1,000,000 cycles)",
+          "application_type": "Highly corrosive melt",
+          "recommended_materials": ["SS420"]
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~126",
+        "section": "4.4.3",
+        "table_ref": "Table 4.1",
+        "lines": "337-348"
+      },
+
+      "notes": [
+        "P20 is most common material, suitable for many applications",
+        "Aluminum alloys: low cost, high thermal conductivity, low strength",
+        "Copper alloys: high thermal conductivity, moderate cost and strength",
+        "Tool steels (S7, D2, A6, H13): high strength and hardness, low thermal conductivity",
+        "SS420: corrosion resistance for PVC and flame retardant resins",
+        "Mold bases typically available in 1045, 4140, or P20 steel"
+      ],
+
+      "confidence": "high",
+      "tags": ["material_selection", "production_volume", "application_requirements", "P0"]
+    },
+
+    {
+      "table_id": "TABLE_CH4_002",
+      "table_ref": "Table 4.2",
+      "category": "materials",
+      "subcategory": "surface_treatments",
+      "name": "Common Surface Treatments",
+      "description": "Surface treatment options for mold components with properties and applications",
+
+      "input_parameters": [
+        {"name": "treatment_name", "type": "string", "description": "Type of surface treatment"}
+      ],
+
+      "output_parameters": [
+        {"name": "thickness", "type": "string", "unit": "µm or mm"},
+        {"name": "hardness_RC", "type": "float", "unit": "Rockwell C"},
+        {"name": "coefficient_of_friction", "type": "float", "unit": "dimensionless"},
+        {"name": "temperature", "type": "float", "unit": "°C"}
+      ],
+
+      "data": [
+        {
+          "treatment": "Diamond chrome plating",
+          "temperature_c": 60,
+          "thickness": "50 µm",
+          "hardness_RC": 85,
+          "coefficient_of_friction": 0.15,
+          "purpose": "Super hard low-friction coating but requires anode",
+          "notes": "Excellent for abrasion resistance and release"
+        },
+        {
+          "treatment": "Hard chrome plating",
+          "temperature_c": 70,
+          "thickness": "Up to 0.5 mm",
+          "hardness_RC": 72,
+          "coefficient_of_friction": 0.2,
+          "purpose": "Hard coatings; can be thickened for repair of surfaces but requires anode",
+          "notes": "Common for corrosion and abrasion resistance"
+        },
+        {
+          "treatment": "Nickel-boron nitriding",
+          "temperature_c": 600,
+          "thickness": "10 µm",
+          "hardness_RC": 67,
+          "coefficient_of_friction": 0.05,
+          "purpose": "Thin layer for low friction and excellent abrasion resistance",
+          "notes": "Very low friction, thin coating"
+        },
+        {
+          "treatment": "Electroless nickel coating",
+          "temperature_c": 80,
+          "thickness": "50 µm",
+          "hardness_RC": 62,
+          "coefficient_of_friction": 0.4,
+          "purpose": "Lower-cost alternative to hard chrome for corrosion and abrasion resistance",
+          "notes": "Good balance of cost and performance"
+        },
+        {
+          "treatment": "Nickel-PTFE coating",
+          "temperature_c": null,
+          "thickness": null,
+          "hardness_RC": 45,
+          "coefficient_of_friction": 0.10,
+          "purpose": "Excellent release for deep ribs, cores with low draft, textured surfaces, and tacky polymers",
+          "notes": "Best release properties, lower hardness"
+        },
+        {
+          "treatment": "Carburizing (case hardening)",
+          "temperature_c": 900,
+          "thickness": "Up to 6 mm depth",
+          "hardness_RC": 60,
+          "coefficient_of_friction": null,
+          "purpose": "Used with low carbon steels to 'case harden' surfaces to depth of 6mm",
+          "notes": "Diffusion process, may cause dimensional changes"
+        },
+        {
+          "treatment": "Physical vapor deposition (PVD) of titanium nitride",
+          "temperature_c": 500,
+          "thickness": "5 µm",
+          "hardness_RC": 70,
+          "coefficient_of_friction": 0.1,
+          "purpose": "Very thin but hard coatings applied at ~500°C in reduced pressure nitrogen atmosphere",
+          "notes": "Very hard, thin coating, requires vacuum equipment"
+        },
+        {
+          "treatment": "Thermoreactive diffusion (TRD) of silicon carbide",
+          "temperature_c": null,
+          "thickness": "5 µm",
+          "hardness_RC": 70,
+          "coefficient_of_friction": 0.1,
+          "purpose": "Very thin but hard coatings applied by molten salts at high temperatures",
+          "notes": "Very hard, thin coating, high temperature process"
+        },
+        {
+          "treatment": "Aluminum anodizing",
+          "temperature_c": null,
+          "thickness": "50 µm",
+          "hardness_RC": 65,
+          "coefficient_of_friction": null,
+          "purpose": "Provides hard, corrosion and wear resistant surface for aluminum",
+          "notes": "Only for aluminum molds, grows oxide layer"
+        }
+      ],
+
+      "interpolation": {
+        "method": "lookup",
+        "extrapolation": false
+      },
+
+      "source": {
+        "page": "~130",
+        "section": "4.4.4",
+        "table_ref": "Table 4.2",
+        "lines": "357-369"
+      },
+
+      "notes": [
+        "Surface treatments increase mold cost but improve longevity and reduce maintenance",
+        "Diffusion processes (carburizing, nitriding) do not add thickness",
+        "Coatings (chrome, nickel, PVD) add mass and require allowance in design",
+        "Many coatings can be stripped and reapplied for repair",
+        "Choose based on: abrasion resistance, release, corrosion resistance, friction reduction",
+        "Often outsourced to specialized service providers"
+      ],
+
+      "confidence": "high",
+      "tags": ["surface_treatments", "coatings", "hardness", "friction", "P0"]
+    }
+  ],
+
+  "summary": {
+    "total_tables_extracted": 2,
+    "total_material_recommendations": 15,
+    "total_surface_treatments": 9,
+    "completion_percentage": 100
+  },
+
+  "notes": [
+    "Table 4.1 provides complete material selection matrix for mold inserts",
+    "Table 4.2 covers all common surface treatment options with properties",
+    "Material progression: Aluminum (low cost, low volume) → Copper (high heat transfer) → P20 (standard) → Tool steels (high performance)",
+    "Surface treatments critical for abrasive materials and long production runs",
+    "Cross-references to Appendix B for detailed material properties"
+  ]
+}

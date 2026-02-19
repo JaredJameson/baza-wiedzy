@@ -1,0 +1,395 @@
+{
+  "metadata": {
+    "source": "Arburg Troubleshooting Injection Moulding Guide (Rapra Technology)",
+    "version": "3.0",
+    "authors": ["Vannessa Goodship", "Steve Barnfield"],
+    "total_defects": 21,
+    "total_flow_charts": 22,
+    "last_updated": "2024"
+  },
+  
+  "defects": [
+    {
+      "id": "D001",
+      "name_en": "Sink Marks",
+      "name_pl": "Zapadnięcia",
+      "category": "surface_defects",
+      "severity": "high",
+      "flow_chart_id": "FC01",
+      "physical_cause": "Skurcz termiczny nie skompensowany - warstwa zewnętrzna wciągana przez naprężenia chłodzenia",
+      "symptoms": ["Wgłębienia przy grubych sekcjach", "Przy żebrach/bossach", "Na stronie przeciwnej do akumulacji"],
+      "first_check": "Poduszka stopu 2-5mm, ciśnienie docisku",
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ ciśnienie docisku", "area": "process"},
+        {"priority": 2, "action": "Wydłuż czas docisku", "area": "process"},
+        {"priority": 3, "action": "Stosunek żebro/ścianka max 2/3", "area": "design"}
+      ],
+      "keywords": ["zapadnięcia", "sink", "grube sekcje", "żebra", "ciśnienie docisku", "skurcz"]
+    },
+    {
+      "id": "D002",
+      "name_en": "Burnt Streaks",
+      "name_pl": "Smugi przypalenia",
+      "category": "streaks",
+      "severity": "high",
+      "flow_chart_id": "FC02",
+      "physical_cause": "Degradacja termiczna stopu - skrócenie łańcucha (srebrne) lub zmiana makromolekuł (brązowe)",
+      "symptoms": ["Smugi periodyczne", "Za wąskimi przekrojami", "Przy ostrych krawędziach"],
+      "diagnostic_test": "Wtrysk w powietrze - smugi w strużce = plastyfikacja, czysta = forma",
+      "first_check": "Temperatura stopu, czas przebywania, hot runner",
+      "top_solutions": [
+        {"priority": 1, "action": "Obniż temp. stopu", "area": "process"},
+        {"priority": 2, "action": "Zmniejsz czas przebywania", "area": "process"},
+        {"priority": 3, "action": "Profil wolno-szybko", "area": "process"}
+      ],
+      "keywords": ["przypalenie", "burnt", "degradacja", "temperatura", "czas przebywania"]
+    },
+    {
+      "id": "D003",
+      "name_en": "Moisture Streaks",
+      "name_pl": "Smugi wilgoci",
+      "category": "streaks",
+      "severity": "high",
+      "flow_chart_id": "FC03",
+      "physical_cause": "Wilgoć w granulacie tworzy parę wodną wypychaną na powierzchnię",
+      "critical_rule": "90% srebrnych smug dla PA/PC/ABS = WILGOĆ!",
+      "symptoms": ["Srebrne smugi", "Pęcherzyki przy wtrysku w powietrze", "Struktury kraterowe"],
+      "first_check": "SUSZENIE MATERIAŁU! (sprawdź wilgotność)",
+      "drying_params": {
+        "PA66": "80°C / 4h / max 0.10%",
+        "PC": "120°C / 4h / max 0.02%",
+        "ABS": "80°C / 3h / max 0.10%"
+      },
+      "top_solutions": [
+        {"priority": 1, "action": "SPRAWDŹ SUSZENIE (90% przypadków!)", "area": "material"},
+        {"priority": 2, "action": "Usuń kondensację z formy", "area": "mould"},
+        {"priority": 3, "action": "Podawaj z suszarni w zamkn. systemie", "area": "material"}
+      ],
+      "keywords": ["wilgoć", "moisture", "suszenie", "drying", "srebrne smugi", "higroskopijny"]
+    },
+    {
+      "id": "D004",
+      "name_en": "Colour Streaks",
+      "name_pl": "Smugi koloru",
+      "category": "streaks",
+      "severity": "medium",
+      "flow_chart_id": "FC04",
+      "physical_cause": "Aglomeracje pigmentów, niekompatybilny masterbatch, niedostateczne mieszanie",
+      "symptoms": ["Smugi barwnika", "Nierównomierne zabarwienie"],
+      "first_check": "Kompatybilność masterbatcha (MFI!), mieszanie",
+      "top_solutions": [
+        {"priority": 1, "action": "Sprawdź kompatybilność masterbatcha", "area": "material"},
+        {"priority": 2, "action": "Zwiększ przeciwciśnienie", "area": "process"},
+        {"priority": 3, "action": "Użyj ślimaka z elementami mieszającymi", "area": "machine"}
+      ],
+      "keywords": ["kolor", "colour", "pigment", "masterbatch", "mieszanie"]
+    },
+    {
+      "id": "D005",
+      "name_en": "Air Streaks / Air Hooks",
+      "name_pl": "Smugi powietrza",
+      "category": "streaks",
+      "severity": "medium",
+      "flow_chart_id": "FC05",
+      "physical_cause": "Powietrze zamknięte przy żebrach/napisach lub zassane przy dekompresji",
+      "symptoms": ["Smugi przy wlewie (dekompresja)", "Smugi przy żebrach (zamknięcie)"],
+      "first_check": "Dekompresja, odpowietrzenie przy żebrach",
+      "top_solutions": [
+        {"priority": 1, "action": "Zmniejsz/zlikwiduj dekompresję", "area": "process"},
+        {"priority": 2, "action": "Popraw odpowietrzenie przy żebrach", "area": "mould"},
+        {"priority": 3, "action": "Obniż prędkość wtrysku", "area": "process"}
+      ],
+      "keywords": ["powietrze", "air", "dekompresja", "żebra", "odpowietrzenie"]
+    },
+    {
+      "id": "D006",
+      "name_en": "Glass Fibre Streaks",
+      "name_pl": "Smugi włókna szklanego",
+      "category": "streaks",
+      "severity": "medium",
+      "flow_chart_id": "FC06",
+      "physical_cause": "Orientacja włókien + różnica skurczu (włókno:tworzywo = 1:200)",
+      "symptoms": ["Szorstka powierzchnia", "Widoczne włókna", "Przy wlewie"],
+      "first_check": "Temperatura formy (wyższa = lepsze otulenie)",
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ temp. formy znacząco", "area": "process"},
+        {"priority": 2, "action": "Przenieś wlew w niewidoczne miejsce", "area": "mould"},
+        {"priority": 3, "action": "Materiał z krótszym włóknem", "area": "material"}
+      ],
+      "keywords": ["włókno", "glass fibre", "GF", "orientacja", "szorstka powierzchnia"]
+    },
+    {
+      "id": "D007",
+      "name_en": "Gloss / Gloss Differences",
+      "name_pl": "Różnice połysku",
+      "category": "surface_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC07",
+      "physical_cause": "Różne warunki chłodzenia, różnice skurczu, rozciąganie schłodzonych obszarów",
+      "symptoms": ["Strefy matowe/błyszczące", "Przy liniach łączenia", "Przy zmianach grubości"],
+      "first_check": "Temperatura formy, jednorodność chłodzenia",
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ temp. formy", "area": "process"},
+        {"priority": 2, "action": "Wyrównaj chłodzenie", "area": "mould"},
+        {"priority": 3, "action": "Powiększ wlew", "area": "mould"}
+      ],
+      "keywords": ["połysk", "gloss", "matowe", "błyszczące", "chłodzenie"]
+    },
+    {
+      "id": "D008",
+      "name_en": "Weld Lines",
+      "name_pl": "Linie łączenia",
+      "category": "flow_defects",
+      "severity": "high",
+      "flow_chart_id": "FC09",
+      "physical_cause": "Łączenie frontów przepływu przy niedostatecznej temp/ciśnieniu",
+      "key_insight": "TYLKO wysoka temp formy daje znaczący efekt!",
+      "symptoms": ["Widoczna linia", "Karb", "Zmiana koloru (metalic)"],
+      "first_check": "TEMPERATURA FORMY (największy wpływ!)",
+      "weld_strength": {
+        "PP": "70-90%",
+        "PA66_GF30": "40-60% (włókna nie przechodzą!)"
+      },
+      "top_solutions": [
+        {"priority": 1, "action": "ZWIĘKSZ temp. formy", "area": "process", "note": "+1°C = ~+2% cyklu"},
+        {"priority": 2, "action": "Przenieś wlew", "area": "mould"},
+        {"priority": 3, "action": "Powiększ wlew", "area": "mould"}
+      ],
+      "keywords": ["weld line", "linia łączenia", "temperatura formy", "wytrzymałość"]
+    },
+    {
+      "id": "D009",
+      "name_en": "Jetting",
+      "name_pl": "Jetting",
+      "category": "flow_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC10",
+      "physical_cause": "Nierozwinięty frontalny przepływ - strumień z niekontrolowanymi ruchami",
+      "symptoms": ["Wężyk na powierzchni", "Fałdy", "Różnice koloru/połysku"],
+      "first_check": "Prędkość wtrysku przez wlew, konstrukcja wlewu",
+      "top_solutions": [
+        {"priority": 1, "action": "Profil WOLNO-SZYBKO (wolny start)", "area": "process"},
+        {"priority": 2, "action": "Zmień typ wlewu (ukośny, wachlarzowy)", "area": "mould"},
+        {"priority": 3, "action": "Powiększ wlew", "area": "mould"}
+      ],
+      "keywords": ["jetting", "wężyk", "strumień", "prędkość", "wlew"]
+    },
+    {
+      "id": "D010",
+      "name_en": "Diesel Effect (Burns)",
+      "name_pl": "Efekt diesla (przypalenia)",
+      "category": "venting_defects",
+      "severity": "critical",
+      "flow_chart_id": "FC11",
+      "physical_cause": "CZYSTY PROBLEM ODPOWIETRZENIA - sprężone powietrze nagrzewa się i przypala",
+      "warning": "Agresywne produkty rozkładu mogą USZKODZIĆ powierzchnię formy!",
+      "symptoms": ["Przypalenia na końcach przepływu", "Przy ślepych kieszeniach", "Przy żebrach"],
+      "first_check": "ODPOWIETRZENIE! Kanały, siła zwarcia",
+      "venting_depths": {
+        "PE_PP": "0.02-0.03mm",
+        "PA_POM": "0.01-0.02mm"
+      },
+      "top_solutions": [
+        {"priority": 1, "action": "Wyczyść kanały odpowietrzające", "area": "mould"},
+        {"priority": 2, "action": "Obniż siłę zwarcia (SF 1.2)", "area": "machine"},
+        {"priority": 3, "action": "Dodaj/pogłęb kanały", "area": "mould"}
+      ],
+      "keywords": ["diesel", "przypalenie", "burn", "odpowietrzenie", "venting"]
+    },
+    {
+      "id": "D011",
+      "name_en": "Record Grooves Effect",
+      "name_pl": "Efekt płyty gramofonowej",
+      "category": "surface_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC12",
+      "physical_cause": "Zamrożony front przepływu utrudnia frontalny przepływ do ścianki",
+      "symptoms": ["Koncentryczne pierścienie przy wlewie", "Równoległe znaczenia na końcu przepływu"],
+      "first_check": "Prędkość wtrysku, temperatura stopu/formy",
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ prędkość wtrysku", "area": "process"},
+        {"priority": 2, "action": "Zwiększ temp. stopu", "area": "process"},
+        {"priority": 3, "action": "Zwiększ temp. formy", "area": "process"}
+      ],
+      "keywords": ["record grooves", "pierścienie", "koncentryczne", "płyta"]
+    },
+    {
+      "id": "D012",
+      "name_en": "Stress Whitening / Stress Cracks",
+      "name_pl": "Bielenie / Pęknięcia naprężeniowe",
+      "category": "stress_defects",
+      "severity": "high",
+      "flow_chart_id": "FC13",
+      "physical_cause": "Przekroczenie max deformacji - naprężenia chłodzenia, przepływowe, rozprężania",
+      "warning": "Agresywne substancje (ługi, smary) mogą powodować pęknięcia po czasie",
+      "symptoms": ["Białe plamy", "Pęknięcia", "Przy zawiasach integralnych"],
+      "first_check": "Rozformowanie BEZ ciśnienia resztkowego",
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ czas chłodzenia", "area": "process"},
+        {"priority": 2, "action": "Zginanie zawiasów w CIEPŁYM stanie", "area": "process"},
+        {"priority": 3, "action": "Zaokrąglij krawędzie (design)", "area": "design"}
+      ],
+      "keywords": ["stress", "bielenie", "pęknięcia", "naprężenia", "rozformowanie"]
+    },
+    {
+      "id": "D013",
+      "name_en": "Short Shots",
+      "name_pl": "Niedolewy",
+      "category": "filling_defects",
+      "severity": "critical",
+      "flow_chart_id": "FC14",
+      "physical_cause": "Niedostateczna objętość, ciśnienie lub przedwczesne zamrożenie",
+      "note": "Niedolew z odpowietrzania NIE MUSI powodować diesla!",
+      "symptoms": ["Niepełny detal", "Brakujące fragmenty", "Często na końcu przepływu"],
+      "first_check": "Dozowanie (poduszka 2-5mm), ciśnienie, odpowietrzenie",
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ dozowanie", "area": "process"},
+        {"priority": 2, "action": "Zwiększ ciśnienie wtrysku", "area": "process"},
+        {"priority": 3, "action": "Sprawdź odpowietrzenie", "area": "mould"}
+      ],
+      "keywords": ["short shot", "niedolew", "niepełny", "dozowanie", "ciśnienie"]
+    },
+    {
+      "id": "D014",
+      "name_en": "Flash",
+      "name_pl": "Wypływki",
+      "category": "filling_defects",
+      "severity": "high",
+      "flow_chart_id": "FC15",
+      "physical_cause": "Szczeliny przekroczone, siła zwarcia niedostateczna, ciśnienie zbyt wysokie",
+      "warning": "Mogą uszkodzić formę w KILKA CYKLI! Reaguj NATYCHMIAST!",
+      "symptoms": ["Cienka błonka na linii podziału", "Przy wypychaczach", "Przy odpowietrzeniu"],
+      "first_check": "Siła zwarcia, stan formy, ciśnienie",
+      "clamping_force": {
+        "PP_PE": "0.3-0.5 t/cm²",
+        "PA_PC": "0.5-0.7 t/cm²"
+      },
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ siłę zwarcia", "area": "machine"},
+        {"priority": 2, "action": "NAPRAW formę (natychmiast!)", "area": "mould"},
+        {"priority": 3, "action": "Profil wolno-szybko-wolno", "area": "process"}
+      ],
+      "keywords": ["flash", "wypływki", "siła zwarcia", "linia podziału"]
+    },
+    {
+      "id": "D015",
+      "name_en": "Ejector Marks",
+      "name_pl": "Ślady wypychaczy",
+      "category": "demoulding_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC16",
+      "physical_cause": "Różnice temp., złe pasowanie, za duża siła rozformowania",
+      "symptoms": ["Wgłębienia/wypukłości przy wypychaczach", "Różnice połysku"],
+      "first_check": "Temperatura wypychaczy, pasowanie, siła rozformowania",
+      "top_solutions": [
+        {"priority": 1, "action": "Wyrównaj temp. wypychaczy", "area": "mould"},
+        {"priority": 2, "action": "Popraw pasowanie", "area": "mould"},
+        {"priority": 3, "action": "Zmniejsz siłę rozformowania", "area": "process"}
+      ],
+      "keywords": ["ejector", "wypychacze", "ślady", "pasowanie"]
+    },
+    {
+      "id": "D016",
+      "name_en": "Deformation During Demoulding",
+      "name_pl": "Deformacje przy rozformowaniu",
+      "category": "demoulding_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC17",
+      "physical_cause": "Siły rozformowania uszkadzają detal lub ruch zakłócony",
+      "symptoms": ["Zarysowania", "Pęknięcia", "Rozciągnięte obszary"],
+      "first_check": "Kąty pochylenia, podcięcia, siła rozformowania",
+      "top_solutions": [
+        {"priority": 1, "action": "Sprawdź/zwiększ kąty pochylenia", "area": "mould"},
+        {"priority": 2, "action": "Wypoleruj formę w kierunku rozform.", "area": "mould"},
+        {"priority": 3, "action": "Dostosuj czas chłodzenia", "area": "process"}
+      ],
+      "keywords": ["deformacja", "rozformowanie", "zarysowania", "kąty pochylenia"]
+    },
+    {
+      "id": "D017",
+      "name_en": "Flaking",
+      "name_pl": "Łuszczenie",
+      "category": "surface_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC18",
+      "physical_cause": "Niewystarczające wiązanie warstw - ścinanie, niejednorodności",
+      "symptoms": ["Łuszczenie warstw", "Odpadanie", "Przy wlewie lub na detalu"],
+      "first_check": "Kontaminacja, kompatybilność masterbatcha, suszenie",
+      "top_solutions": [
+        {"priority": 1, "action": "Sprawdź czystość materiału", "area": "material"},
+        {"priority": 2, "action": "Sprawdź kompatybilność barwnika", "area": "material"},
+        {"priority": 3, "action": "Obniż prędkość wtrysku", "area": "process"}
+      ],
+      "keywords": ["łuszczenie", "flaking", "warstwy", "kontaminacja"]
+    },
+    {
+      "id": "D018",
+      "name_en": "Cold Slugs",
+      "name_pl": "Zimne zatory",
+      "category": "flow_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC19",
+      "physical_cause": "Zestalony materiał w dyszy transportowany do formy",
+      "symptoms": ["Smugi jak ogony komet", "Rozrzucone po detalu", "Wady jak linie łączenia"],
+      "first_check": "Temperatura dyszy, wycofanie jednostki",
+      "top_solutions": [
+        {"priority": 1, "action": "Zwiększ temp. dyszy", "area": "process"},
+        {"priority": 2, "action": "Wycofaj jednostkę wcześniej", "area": "process"},
+        {"priority": 3, "action": "Powiększ średnicę dyszy", "area": "machine"}
+      ],
+      "keywords": ["cold slug", "zimne zatory", "dysza", "temperatura"]
+    },
+    {
+      "id": "D019",
+      "name_en": "Entrapped Air (Blisters)",
+      "name_pl": "Pęcherze powietrza",
+      "category": "venting_defects",
+      "severity": "medium",
+      "flow_chart_id": "FC20",
+      "physical_cause": "Powietrze zamknięte w stopie - dekompresja lub plastyfikacja",
+      "note": "Rozróżnienie od voids: void (próżnia) nie ma pęcherzyków gazu",
+      "symptoms": ["Pęcherze", "Pustki", "Niższa wytrzymałość"],
+      "first_check": "Dekompresja, skok dozowania 1-3×D",
+      "top_solutions": [
+        {"priority": 1, "action": "Zmniejsz/zwolnij dekompresję", "area": "process"},
+        {"priority": 2, "action": "Skok dozowania 1-3× średnicy ślimaka", "area": "process"},
+        {"priority": 3, "action": "Zwiększ przeciwciśnienie", "area": "process"}
+      ],
+      "keywords": ["pęcherze", "blisters", "powietrze", "dekompresja", "voids"]
+    },
+    {
+      "id": "D020",
+      "name_en": "Dark Spots",
+      "name_pl": "Ciemne plamy",
+      "category": "contamination",
+      "severity": "medium",
+      "flow_chart_id": "FC21",
+      "physical_cause": "Zużycie, degradacja termiczna, zanieczyszczenia",
+      "symptoms": ["Czarne/ciemne plamy na powierzchni"],
+      "first_check": "Czystość granulatu, temp. stopu, hot runner",
+      "top_solutions": [
+        {"priority": 1, "action": "Sprawdź czystość granulatu", "area": "material"},
+        {"priority": 2, "action": "Oczyść cylinder", "area": "machine"},
+        {"priority": 3, "action": "Obniż temp. stopu", "area": "process"}
+      ],
+      "keywords": ["ciemne plamy", "dark spots", "zanieczyszczenia", "degradacja"]
+    },
+    {
+      "id": "D021",
+      "name_en": "Dull Spots Near Sprue",
+      "name_pl": "Matowe plamy przy wlewie",
+      "category": "surface_defects",
+      "severity": "low",
+      "flow_chart_id": "FC22",
+      "physical_cause": "Silna orientacja przy małym wlewie + wysokiej prędkości → pękanie",
+      "symptoms": ["Matowe plamy blisko wlewu"],
+      "first_check": "Przekrój wlewu, prędkość wtrysku",
+      "top_solutions": [
+        {"priority": 1, "action": "Powiększ wlew", "area": "mould"},
+        {"priority": 2, "action": "Obniż prędkość wtrysku (wolny start)", "area": "process"},
+        {"priority": 3, "action": "Zwiększ temp. stopu", "area": "process"}
+      ],
+      "keywords": ["matowe", "dull", "wlew", "sprue", "orientacja"]
+    }
+  ]
+}

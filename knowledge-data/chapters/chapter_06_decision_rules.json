@@ -1,0 +1,609 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": "Chapter 6",
+  "chapter_title": "Feed System Design",
+  "extraction_date": "2025-12-02",
+  "decision_rule_categories": [
+    {
+      "rule_id": "RULE_CH6_001",
+      "category": "feed_system_objectives",
+      "name": "Core Design Objectives",
+      "description": "Primary objectives that all feed systems must satisfy regardless of type",
+
+      "rules": [
+        {
+          "condition": "Designing any feed system",
+          "action": "Ensure pressure drop ≤ 50 MPa OR ≤ 50% of cavity fill pressure",
+          "rationale": "Excessive pressure drop causes short shots, extended cycle times, and defects. If cavity requires 150 MPa and machine provides 200 MPa, feed system limited to 50 MPa drop",
+          "priority": "critical",
+          "typical_values": {
+            "max_pressure_drop_MPa": "50",
+            "max_pressure_ratio": "0.5",
+            "steel_safe_target_MPa": "30-40"
+          },
+          "notes": "Contact molder for machine max pressure. Use simulation/prior experience for cavity fill pressure"
+        },
+        {
+          "condition": "Designing cold runner feed system",
+          "action": "Limit feed system volume to ≤ 30% of total cavity volume",
+          "rationale": "Typical regrind limit is 30%. For 50 cc cavities, max feed system = 15 cc to meet regrind specification",
+          "priority": "high",
+          "typical_values": {
+            "max_volume_ratio": "0.30",
+            "regrind_limit_percent": "30"
+          },
+          "notes": "Higher ratios acceptable if 100% virgin material required or no regrind used"
+        },
+        {
+          "condition": "Designing hot runner feed system",
+          "action": "Size feed system for complete turnover every 1-4 molding cycles",
+          "rationale": "Low turnover causes material degradation (black specks) and impedes color changes. For 50 cc cavities, feed system should be 50-200 cc",
+          "priority": "high",
+          "typical_values": {
+            "turnover_cycles": "1-4",
+            "min_volume_ratio": "0.5",
+            "max_volume_ratio": "4.0",
+            "optimal_turnover": "1.0"
+          },
+          "notes": "Smaller diameters (1× turnover) increasingly common. Larger volumes (4×) acceptable if degradation/color change not concerns"
+        },
+        {
+          "condition": "Designing any feed system",
+          "action": "Ensure feed system cooling time ≤ cavity cooling time",
+          "rationale": "Feed system must not extend overall molding cycle time. Check thickest cavity section vs largest feed system diameter (sprue base)",
+          "priority": "high",
+          "typical_values": {
+            "cooling_time_ratio": "≤ 1.0"
+          },
+          "notes": "Use Eq. 6.10-6.11 for cooling time estimation. Reduce sprue/runner diameters if feed system dominates cycle"
+        }
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH6_002",
+      "category": "feed_system_type_selection",
+      "name": "Feed System Type Selection Guidelines",
+      "description": "Decision framework for selecting two-plate, three-plate, hot runner, or stack mold",
+
+      "rules": [
+        {
+          "condition": "Low upfront investment and simple molder capability required",
+          "action": "Select two-plate cold runner mold",
+          "rationale": "Lowest cost ($20K for 2-cavity example), shortest lead time (few weeks), lowest molder capability required. Accept low material/cycle efficiency",
+          "priority": "high",
+          "typical_values": {
+            "relative_cost": "1.0",
+            "lead_time_weeks": "2-4",
+            "material_efficiency": "low",
+            "cycle_efficiency": "lowest"
+          },
+          "notes": "Most common for prototypes, low production volumes, or when molder capabilities limited"
+        },
+        {
+          "condition": "Need gating flexibility with moderate investment",
+          "action": "Select three-plate cold runner mold",
+          "rationale": "Greater gating freedom (runners above cavities), automatic feed system separation. Larger mold opening distance (250mm vs 75mm) and longer cycle",
+          "priority": "medium",
+          "typical_values": {
+            "relative_cost": "1.2-1.5",
+            "mold_opening_mm": "250",
+            "mold_opening_time_s": "1.2",
+            "material_efficiency": "low",
+            "cycle_efficiency": "low"
+          },
+          "notes": "Compare Table 6.1: 44mm taller, 30kg heavier, 175mm more daylight than two-plate"
+        },
+        {
+          "condition": "High production volume with cycle/material efficiency critical",
+          "action": "Select hot runner mold system",
+          "rationale": "20% faster cycle times, 20% less scrap vs cold runners. No feed system to plasticize, inject, cool, remove, de-gate, or regrind",
+          "priority": "high",
+          "typical_values": {
+            "relative_cost": "2.0-3.0",
+            "cycle_time_reduction_percent": "20",
+            "scrap_reduction_percent": "20",
+            "material_efficiency": "high",
+            "cycle_efficiency": "high"
+          },
+          "notes": "Requires temperature controllers, higher initial investment. Energy savings offset controller costs. Difficult to modify after manufacture"
+        },
+        {
+          "condition": "Maximum productivity with available clamp tonnage",
+          "action": "Select stack mold with hot runners",
+          "rationale": "Double (or triple/quadruple) cavities without increasing clamp force. Cavities 'stacked' use same clamp force for multiple parting planes",
+          "priority": "medium",
+          "typical_values": {
+            "relative_cost": "5.0-10.0",
+            "productivity_multiplier": "2-4",
+            "lead_time_months": "3-6",
+            "material_efficiency": "high",
+            "cycle_efficiency": "highest"
+          },
+          "notes": "Highest investment ($1M for 64-cavity example). Requires sophisticated molder capability. Consider supply chain logistics vs single high-cavitation mold"
+        },
+        {
+          "condition": "Molding semicrystalline polymers with moderate volumes",
+          "action": "Consider insulated runner mold",
+          "rationale": "Solidified skin insulates molten core (low thermal conductivity). No heaters/controllers needed. Runner diameter ~25mm with ~6mm skin at 60s cycle",
+          "priority": "low",
+          "typical_values": {
+            "relative_cost": "1.5-2.0",
+            "runner_diameter_mm": "25",
+            "skin_thickness_mm": "6",
+            "cycle_time_s": "60",
+            "material_efficiency": "moderate",
+            "cycle_efficiency": "moderate"
+          },
+          "notes": "Less common due to hot runner commoditization. Good for prototype molding. Requires large diameters and careful processing"
+        }
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH6_003",
+      "category": "feed_system_layout",
+      "name": "Feed System Layout Design Guidelines",
+      "description": "Routing strategies for runner systems to minimize pressure drop and material consumption while balancing flow",
+
+      "rules": [
+        {
+          "condition": "Designing multicavity mold layout",
+          "action": "Minimize total feed system length to reduce material consumption and pressure drop",
+          "rationale": "Shorter runners = less material waste + lower pressure drop. Compact layouts preferred",
+          "priority": "high",
+          "typical_values": {
+            "length_optimization": "minimize"
+          },
+          "notes": "Conflicts with other objectives (balancing, gating location). Balance all requirements"
+        },
+        {
+          "condition": "Need consistent cavity-to-cavity part quality",
+          "action": "Use naturally balanced feed systems over artificially balanced designs",
+          "rationale": "Natural balancing provides equal flow path lengths, pressures, and temperatures. Artificial balancing (different diameters) varies with materials/conditions",
+          "priority": "high",
+          "typical_values": {
+            "flow_path_length_variation": "0%",
+            "pressure_balance_tolerance": "±5%"
+          },
+          "notes": "Artificially balanced systems solidify at different rates, affecting packing dynamics. Family molds may require artificial balancing"
+        },
+        {
+          "condition": "Multiple branches required in naturally balanced system",
+          "action": "Minimize total number of branches to avoid excessive volume and temperature imbalances",
+          "rationale": "Each branch increases runner volume. Multiple branches cause melt temperature imbalances from flow turning. Consider Melt Flipper™ if needed",
+          "priority": "medium",
+          "typical_values": {
+            "max_recommended_branches": "2-3"
+          },
+          "notes": "Hot runners reduce branch issues. H-manifold layouts show melt flow imbalances. X-manifolds avoid imbalances"
+        },
+        {
+          "condition": "Specifying runner diameters in branched system",
+          "action": "Make upstream diameters larger than downstream diameters based on flow rate reduction",
+          "rationale": "Flow branches at junctions. Downstream runners have lower flow rates, allowing smaller diameters for same pressure drop per length",
+          "priority": "high",
+          "typical_values": {
+            "diameter_progression": "D_sprue > D_primary > D_secondary > D_tertiary",
+            "exception": "Machine nozzle orifice < sprue inlet (for sprue separation)"
+          },
+          "notes": "Use Eq. 6.8-6.9 for diameter optimization. Do NOT use Eq. 6.1 (constant velocity) - results in inferior designs"
+        },
+        {
+          "condition": "Designing for 2-16 cavities in radial layout",
+          "action": "Use radial layout with primary runners emanating from sprue (X-manifold style)",
+          "rationale": "Naturally balanced flow with moderate runner volume. Better than branched for flow balance, worse for material utilization vs optimal hybrid",
+          "priority": "medium",
+          "typical_values": {
+            "optimal_cavity_count": "4-8",
+            "primary_runner_count": "4-8",
+            "disk_cavity_option": "yes"
+          },
+          "notes": "Disk cavity (diaphragm) at sprue base can feed many primaries for precision components. Longer primaries than branched layout"
+        },
+        {
+          "condition": "High-cavitation mold (16+ cavities) requiring balanced flow",
+          "action": "Use hybrid branched-radial layout",
+          "rationale": "Combines branched efficiency (less material) with radial balancing. Example: branched to 4 groups, each with 4 radial runners = 16 cavities",
+          "priority": "high",
+          "typical_values": {
+            "cavity_count": "16-64",
+            "branch_levels": "2-3",
+            "radial_groups": "4-8"
+          },
+          "notes": "Best balance of material utilization and natural flow balancing. Preferred for high-cavitation molds"
+        },
+        {
+          "condition": "Series layout necessary for compact in-line cavities",
+          "action": "Avoid series layout for precision applications; use only when space-constrained",
+          "rationale": "Pressure drop along primary causes nonuniform flow to cavities. Artificial balancing difficult and unreliable across materials/conditions",
+          "priority": "high",
+          "typical_values": {
+            "use_cases": "low-precision, space-constrained",
+            "alternative": "hot_runner_with_sequential_gating"
+          },
+          "notes": "Can partially balance by reducing secondary diameters closer to sprue, but dynamics during packing still problematic"
+        },
+        {
+          "condition": "Multigated part or family mold with very different flow requirements",
+          "action": "Design custom feed system layout with artificially balanced diameters OR use dynamic melt control",
+          "rationale": "Standard layouts (branched/radial/hybrid) assume equal flow. Custom layouts deliberately create pressure differences to control melt advancement",
+          "priority": "medium",
+          "typical_values": {
+            "application": "multigated_parts, family_molds",
+            "balancing_method": "different_diameters OR valve_gating"
+          },
+          "notes": "Strive for uniform cavity designs to minimize balancing needs. Dynamic melt control (Section 13.6.4) preferred for very different flow rates"
+        }
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH6_004",
+      "category": "runner_diameter_optimization",
+      "name": "Runner Diameter Sizing and Optimization",
+      "description": "Constraint-based methodology for specifying runner diameters to balance pressure drop and material consumption",
+
+      "rules": [
+        {
+          "condition": "Optimizing runner diameters for given pressure drop constraint",
+          "action": "Use constraint-based methodology (Eq. 6.8) to directly calculate minimum diameter for each segment",
+          "rationale": "Solves minimum diameter in single step using power law model. Avoids iterative viscosity calculation. More efficient than multivariate optimization",
+          "priority": "high",
+          "typical_values": {
+            "method": "constraint_based",
+            "iterations_required": "1"
+          },
+          "notes": "Formula: D = 2 × [(8(n+3)/πn) × (k×L×Q^n / ΔP_max)]^(1/(n+3)). See Eq. 6.8 for complete derivation"
+        },
+        {
+          "condition": "Allocating maximum pressure drop across multiple runner segments",
+          "action": "Distribute pressure drop in proportion to segment length using Eq. 6.9",
+          "rationale": "Longer segments allocated proportionally greater pressure drop. Avoids suboptimal designs (too small for short runners, too large for long runners)",
+          "priority": "high",
+          "typical_values": {
+            "allocation_method": "length_proportional"
+          },
+          "notes": "ΔP_i = ΔP_max × (L_i / Σ L_j). Alternative: equal allocation per segment (suboptimal but simpler)"
+        },
+        {
+          "condition": "Verifying Reynolds number for laminar flow assumption",
+          "action": "Calculate Re = ρ×Q / (π×μ×D); ensure Re < 2300",
+          "rationale": "Feed system analysis assumes laminar flow. Typical values: Q~50×10^-6 m³/s, ρ~1000 kg/m³, μ~100-1000 Pa·s, D~0.01m → Re~0.1 (well below turbulent)",
+          "priority": "medium",
+          "typical_values": {
+            "max_reynolds_number": "2300",
+            "typical_reynolds_number": "0.1-10"
+          },
+          "notes": "If Re > 2300, turbulent flow equations needed (rare in injection molding)"
+        },
+        {
+          "condition": "Using Newtonian model for pressure drop estimation",
+          "action": "Evaluate apparent viscosity at appropriate shear rate (γ = 4Q/πR³) before using Hagen-Poiseuille (Eq. 6.3)",
+          "rationale": "Polymer melt viscosity is shear-rate dependent. Apparent viscosity must be evaluated at actual shear rate for accurate pressure drop",
+          "priority": "medium",
+          "typical_values": {
+            "shear_rate_equation": "γ = 4Q/(πR³)"
+          },
+          "notes": "Power law model (Eq. 6.5) avoids shear rate calculation - preferred for design. ΔP = (8k(n+3)/πn)^n × (L×Q^n / R^(3n+1))"
+        },
+        {
+          "condition": "Uncertain about material properties, machine capability, or flow rates",
+          "action": "Design 'steel safe' by rounding diameters DOWN to standard sizes (e.g., 4.6mm → 4.0mm)",
+          "rationale": "Undersized runners can be easily enlarged later. Oversized runners require pocket milling, inserts, welding - expensive rework. Steel safe = removable material",
+          "priority": "high",
+          "typical_values": {
+            "rounding_direction": "down",
+            "reduction_steps": "1-2_standard_sizes"
+          },
+          "notes": "Standard sizes: 1/32\", 1/16\", 3/32\", 1/8\", 3/16\", 1/4\", 5/16\", 3/8\", 1/2\", 2mm, 3mm, 4mm, 4.5mm, 5mm, 6mm, 8mm, 10mm, 12mm"
+        },
+        {
+          "condition": "Specifying hot runner bore diameters",
+          "action": "Verify supplier recommendations with independent analysis; specify custom diameters if needed",
+          "rationale": "Hot runner suppliers typically provide bore sizes in 1-2mm increments (e.g., 5/7/9mm or 4/6/8/10mm). Custom sizing available at added cost but difficult to modify later",
+          "priority": "medium",
+          "typical_values": {
+            "standard_increments_mm": "1-2",
+            "custom_available": "yes",
+            "modification_difficulty": "very_high"
+          },
+          "notes": "Unlike steel-safe cold runners, hot runners NOT steel-safe. High cost to modify. Specify conservatively or use analysis to justify custom diameters"
+        }
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH6_005",
+      "category": "flow_balancing",
+      "name": "Flow Rate Balancing for Family Molds and Multigated Parts",
+      "description": "Artificial balancing techniques to control flow rates and filling times in complex mold layouts",
+
+      "rules": [
+        {
+          "condition": "Designing family mold with different cavity fill requirements",
+          "action": "Calculate desired flow rate to each cavity for simultaneous fill completion, then artificially balance runner diameters",
+          "rationale": "Different cavity volumes/geometries need different flow rates. Specify different primary runner diameters to achieve target flow rates while maintaining cavity pressures",
+          "priority": "high",
+          "typical_values": {
+            "method": "artificial_balancing",
+            "diameter_variation": "typically_30-50%"
+          },
+          "notes": "1) Calculate flow rate Q_i = V_i / t_fill. 2) Estimate cavity fill pressure P_cavity_i. 3) Design runner diameters for ΔP_runner_i = P_sprue - P_cavity_i"
+        },
+        {
+          "condition": "Multigated part requiring controlled melt front advancement",
+          "action": "Use different runner/gate diameters to control polymer melt flow distribution and alter filling pattern",
+          "rationale": "Control flow to move knit-lines, eliminate gas traps, avoid overfilling. Different diameters create deliberate pressure differences",
+          "priority": "medium",
+          "typical_values": {
+            "application": "knit_line_relocation, gas_trap_elimination",
+            "diameter_variation": "10-40%"
+          },
+          "notes": "Static balancing has limits: 1) Varies with material/conditions. 2) Filling balance ≠ packing balance. Consider dynamic melt control for extreme requirements"
+        },
+        {
+          "condition": "Verifying artificially balanced design",
+          "action": "Calculate filling times for both feed system and cavities; iterate if discrepancies significant",
+          "rationale": "Feed system fill time often negligible (small volume). But verify: if family mold runners vary significantly in volume, filling time imbalances can offset artificial balancing",
+          "priority": "medium",
+          "typical_values": {
+            "runner_fill_time_typical": "< 1%_of_cavity_fill",
+            "acceptable_discrepancy": "< 5%"
+          },
+          "notes": "For cold runners, volume typically <5% of cavity volume, so fill time ~0.01s. Hot runners already filled. Multiple iterations may be needed"
+        },
+        {
+          "condition": "Artificial balancing proving difficult or unreliable",
+          "action": "Redesign cavities for uniformity OR specify dynamic melt control technology (Section 13.6.4)",
+          "rationale": "Static feed systems have fundamental limits. Non-Newtonian behavior means balancing is material/condition dependent. Dynamic valves provide real-time control",
+          "priority": "medium",
+          "typical_values": {
+            "static_limit": "flow_rate_variation_> 3:1",
+            "dynamic_control_range": "10:1_or_greater"
+          },
+          "notes": "Dynamic melt control uses variable-impedance valves or self-regulating valves. Adds cost/complexity but enables multigated parts and family molds not possible with static systems"
+        }
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH6_006",
+      "category": "runner_cross_sections",
+      "name": "Runner Cross-Section Selection and Design",
+      "description": "Trade-offs between full round, trapezoidal, round-bottom trapezoid, half-round, and annular runner sections",
+
+      "rules": [
+        {
+          "condition": "Maximizing flow efficiency and minimizing material/pressure drop",
+          "action": "Use full round circular runner (100% efficiency)",
+          "rationale": "Uniform shear rate distribution, minimal dead zones, most efficient section. Standard for hot runners and high-precision cold runners",
+          "priority": "high",
+          "typical_values": {
+            "efficiency": "100%",
+            "hydraulic_diameter": "D_h = D",
+            "machining_difficulty": "medium"
+          },
+          "notes": "Requires matching half-rounds in both mold halves. More machining and alignment needed than single-side sections"
+        },
+        {
+          "condition": "Simplifying cold runner machining in two-plate mold",
+          "action": "Use round-bottom trapezoid (87.9% efficiency) or trapezoid (78.5% efficiency) machined into moving side only",
+          "rationale": "Single-side machining reduces cost, design time, and eliminates mismatch risk. Slight efficiency penalty acceptable for cold runners",
+          "priority": "medium",
+          "typical_values": {
+            "round_bottom_trapezoid_efficiency": "87.9%",
+            "trapezoid_efficiency": "78.5%",
+            "typical_draft": "5°",
+            "machining_difficulty": "low"
+          },
+          "notes": "Use hydraulic diameter D_h = 4A/p for pressure drop calculations. See Table 6.3 for equations. Corners conduct little flow - round-bottom trapezoid eliminates 2 corners"
+        },
+        {
+          "condition": "Space constraints or simplicity requirement in three-plate mold",
+          "action": "Consider half-round runner (61.2% efficiency) as last resort",
+          "rationale": "Easiest to machine (single-side, simple radius). Very inefficient - requires larger diameter (+60%) for same pressure drop. Significant material waste",
+          "priority": "low",
+          "typical_values": {
+            "efficiency": "61.2%",
+            "diameter_increase": "+60%",
+            "volume_increase": "+256%"
+          },
+          "notes": "Avoid if possible. Large efficiency penalty. Better to use round-bottom trapezoid (87.9%) with only slightly more machining"
+        },
+        {
+          "condition": "Using valve-gated hot runner nozzles",
+          "action": "Design annular section with valve pin; use Eq. 6.14-6.15 for pressure drop calculation",
+          "rationale": "Valve pin shuts off gate. Melt flows through annulus between pin and nozzle bore. Approximate as strip flow: width = π×D_mean, thickness = (D_bore - D_pin)/2",
+          "priority": "high",
+          "typical_values": {
+            "typical_bore_diameter_mm": "10",
+            "typical_pin_diameter_mm": "5",
+            "annular_gap_mm": "2.5",
+            "pressure_drop_formula": "Eq_6.14_Newtonian_or_Eq_6.15_power_law"
+          },
+          "notes": "ΔP_Newtonian = (12μLQ) / [π(D_bore²-D_pin²)(D_bore-D_pin)²/4]. Power law version in Eq. 6.15"
+        },
+        {
+          "condition": "Designing runner with 5° draft angle for ejection",
+          "action": "Use Table 6.3 formulas to relate specified dimensions to hydraulic diameter and efficiency",
+          "rationale": "Standard 5° draft assists runner ejection. Table provides efficiency metrics to compare section performance (100% = full round, lower = less efficient)",
+          "priority": "medium",
+          "typical_values": {
+            "standard_draft": "5°",
+            "full_round": "100%",
+            "round_bottom_trapezoid": "87.9%",
+            "trapezoid": "78.5%",
+            "half_round": "61.2%"
+          },
+          "notes": "Efficiency η = (D_full_round / D_section)⁴ for same pressure drop. Lower efficiency = larger diameter needed = more material waste"
+        }
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH6_007",
+      "category": "practical_design_features",
+      "name": "Practical Design Features: Sucker Pins, Shut-Offs, Steel Safe",
+      "description": "Reliability and flexibility features for production molding",
+
+      "rules": [
+        {
+          "condition": "Designing two-plate or three-plate cold runner mold",
+          "action": "Provide sprue puller (sucker pin) at sprue base with reverse taper to retain sprue with moving side",
+          "rationale": "Prevents sprue from adhering to stationary side. Ensures automatic ejection. Reverse taper creates undercut that retains sprue until ejector pin actuation",
+          "priority": "critical",
+          "typical_values": {
+            "reverse_taper": "5°",
+            "undercut_depth": "0.5 × D_runner",
+            "diameter": "< D_sprue_base"
+          },
+          "notes": "Essential for automatic operation. Without sprue puller, runner may stick to A-side, requiring manual removal and delaying cycle"
+        },
+        {
+          "condition": "Long cold runner system (>100mm) or family mold",
+          "action": "Place additional sucker pins along runner length at strategic locations",
+          "rationale": "Provides retention force to break gates, prevents runner from sticking to A-side. Multiple points improve ejection reliability",
+          "priority": "high",
+          "typical_values": {
+            "diameter": "slightly < D_runner",
+            "height": "0.5 × D_runner",
+            "reverse_taper": "5°",
+            "spacing": "every_100-200mm"
+          },
+          "notes": "Slotted ejector pin implementation simpler to machine. Align slots if using multiple slotted pins to prevent binding. Keep top of pin aligned with bottom of runner to avoid flow disruption"
+        },
+        {
+          "condition": "Three-plate mold design requiring runner retention",
+          "action": "Use sucker pins near sprue locations and along runner to ensure feed system remains with stripper plate",
+          "rationale": "Three-plate mold opens at A-X parting plane first. Sucker pins retain feed system with stripper plate, allowing automatic separation from moldings",
+          "priority": "critical",
+          "typical_values": {
+            "minimum_sucker_pins": "3-5",
+            "locations": "sprue_base, runner_junctions, runner_ends"
+          },
+          "notes": "Design pins to not restrict flow. Small diameter and depth vs runner dimensions. Move away from sprue bushing to reduce obstruction (Fig. 6.8 example)"
+        },
+        {
+          "condition": "Family mold or need for production flexibility",
+          "action": "Incorporate cold runner shut-offs to enable/disable individual cavities or alter gating",
+          "rationale": "Allows temporary shut-off of damaged cavities until repair. Enables different cavity combinations in family molds. Can alter multigated part flow patterns",
+          "priority": "medium",
+          "typical_values": {
+            "cost_per_shutoff": "$150_USD",
+            "diameter_range_mm": "2-9.5",
+            "configurations": "T-branch, L-branch, straight"
+          },
+          "notes": "Requires process re-qualification (shot size, velocity). Can unbalance flow/heat transfer. Not recommended for high-precision production without re-qualification"
+        },
+        {
+          "condition": "Specifying runner diameters with uncertain material properties or machine capability",
+          "action": "Round diameters DOWN to standard cutting tool sizes for 'steel safe' design",
+          "rationale": "Undersized runners easily enlarged (steel removal). Oversized runners require expensive rework (pocket milling, inserts, welding). Steel safe = less initial material removal",
+          "priority": "high",
+          "typical_values": {
+            "rounding": "down_1-2_sizes",
+            "common_sizes_inch": "1/32, 1/16, 3/32, 1/8, 3/16, 1/4, 5/16, 3/8, 7/16, 1/2",
+            "common_sizes_mm": "2, 3, 4, 4.5, 5, 6, 8, 10, 12"
+          },
+          "notes": "Example: 4.6mm optimal → specify 4.5mm or 4mm for steel safe. DO NOT round up to 5mm (wastes material permanently, difficult to reduce later)"
+        },
+        {
+          "condition": "Uncertain flow rates during design phase",
+          "action": "Estimate linear melt velocity in cavity (Eq. 5.23), assume constant flow rate during filling, then verify with molder",
+          "rationale": "Actual flow rates determined by molder after mold built. Mold designer needs flow rate estimate for diameter sizing. Coordinate with molder for expected fill time",
+          "priority": "medium",
+          "typical_values": {
+            "typical_fill_time_s": "1-3",
+            "typical_linear_velocity_mm_s": "100-300",
+            "typical_volumetric_flow_cc_s": "25-100"
+          },
+          "notes": "V_linear = L_flow / t_fill. Q = V_cavity / t_fill. If uncertain, use steel safe design with conservative assumptions"
+        }
+      ]
+    },
+
+    {
+      "rule_id": "RULE_CH6_008",
+      "category": "advanced_feed_systems",
+      "name": "Advanced Technologies: Stack Molds, Insulated Runners, Melt Control",
+      "description": "Specialized feed system technologies for high-volume production and complex applications",
+
+      "rules": [
+        {
+          "condition": "Need to double productivity without increasing clamp tonnage",
+          "action": "Specify stack mold with 2-4 parting planes using hot runners",
+          "rationale": "Clamp force closes all stacked cavities simultaneously. Same clamp tonnage molds 2-4× the parts. Requires additional stack height and complexity",
+          "priority": "medium",
+          "typical_values": {
+            "productivity_multiplier": "2-4",
+            "stack_height_increase": "2-4×",
+            "cost_multiplier": "3-6×",
+            "typical_stack_levels": "2-3"
+          },
+          "notes": "Modern designs use valve gates and balanced hot runners (Fig. 6.27). No material waste. Completely balanced flow. Consider investment vs single high-cavitation mold"
+        },
+        {
+          "condition": "Flow imbalance in naturally balanced branched runner (geometrically symmetric but parts vary in weight)",
+          "action": "Implement Melt Flipper™ (level change insert) before branches to reorient viscosity distribution",
+          "rationale": "Laminar flow creates lateral viscosity gradient (hot low-viscosity melt on outside, cooler high-viscosity core). Level change redirects core to opposite side, balancing downstream flow",
+          "priority": "low",
+          "typical_values": {
+            "application": "naturally_balanced_branched_runners",
+            "effectiveness": "eliminates_flow_imbalance_one_branch_level",
+            "limitation": "multiple_consecutive_level_changes_reestablish_imbalance"
+          },
+          "notes": "Patent US 5,208,053. Insert at junction between upstream/downstream runners. Cavity insert creates indented cavity, core insert creates protruding core for level change"
+        },
+        {
+          "condition": "Family mold or multigated part with extreme flow requirements (>3:1 variation)",
+          "action": "Specify dynamic melt control with variable-impedance valves and closed-loop control",
+          "rationale": "Static feed systems cannot reliably balance extreme flow variations. Valves adjust annular clearance in real-time to control flow rates and pressures independently",
+          "priority": "low",
+          "typical_values": {
+            "flow_control_range": "10:1_or_greater",
+            "response_time": "< 0.1_s",
+            "valve_type": "variable_impedance_or_self_regulating",
+            "cost_premium": "significant"
+          },
+          "notes": "Fig. 6.30-6.31 designs. Enables independent control of multiple regions. Dynamic re-positioning during cycle (filling vs packing). Closed-loop control compensates for material/machine variation"
+        },
+        {
+          "condition": "Self-regulating valves for open-loop control without pressure transducers",
+          "action": "Size valve pin head area to provide desired outlet pressure (P_outlet = F_control / A_pin_head)",
+          "rationale": "Dynamic force from melt pressure opposes control force from actuator. Valve equilibrates when forces balanced. Outlet pressure ≈ actuation pressure × intensification factor (100:1 typical)",
+          "priority": "low",
+          "typical_values": {
+            "intensification_ratio": "100:1_typical",
+            "pressure_accuracy": "±3-5%",
+            "no_transducers_required": "true"
+          },
+          "notes": "Fig. 6.31 design. Simpler than closed-loop. More consistent and flexible than static feed system. Shear stresses along pin contribute ±few percent error"
+        }
+      ]
+    }
+  ],
+
+  "summary": {
+    "total_rule_categories": 8,
+    "total_individual_rules": 42,
+    "key_design_priorities": {
+      "pressure_drop_target_MPa": "< 50",
+      "cold_runner_volume_ratio": "< 0.30",
+      "hot_runner_turnover_cycles": "1-4",
+      "naturally_balanced_preferred": true,
+      "steel_safe_philosophy": "round_down_for_easy_enlargement"
+    }
+  },
+
+  "notes": [
+    "Chapter 6 provides complete feed system design methodology from type selection through optimization",
+    "Key trade-offs: upfront investment vs cycle/material efficiency",
+    "Hot runners: 20% faster cycles, 20% less scrap, but higher initial cost",
+    "Naturally balanced layouts strongly preferred over artificial balancing for consistency",
+    "Constraint-based optimization (Eq. 6.8-6.9) preferred over multivariate optimization for practical design",
+    "Steel safe philosophy: easier to enlarge undersized runners than reduce oversized runners",
+    "Dynamic melt control enables applications impossible with static feed systems"
+  ]
+}

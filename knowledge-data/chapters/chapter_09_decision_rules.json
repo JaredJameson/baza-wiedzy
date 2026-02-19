@@ -1,0 +1,734 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": 9,
+  "chapter_title": "Cooling System Design",
+  "rules": [
+    {
+      "rule_id": "RULE_CH09_001",
+      "category": "cooling",
+      "subcategory": "design_objectives",
+      "name": "Maximize heat transfer rates",
+      "description": "Heat transfer rate is proportional to thermal conductivity and temperature gradient",
+      "input_parameters": [
+        {
+          "name": "thermal_conductivity",
+          "type": "float",
+          "unit": "W/m°C",
+          "description": "Material thermal conductivity (copper > aluminum > steel)"
+        },
+        {
+          "name": "cooling_line_depth",
+          "type": "float",
+          "unit": "mm",
+          "description": "Distance from cavity surface to cooling line"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "heat_transfer_rate",
+          "type": "float",
+          "unit": "W",
+          "description": "Heat conduction rate"
+        }
+      ],
+      "logic": "Higher thermal conductivity and closer cooling lines increase heat transfer rate",
+      "constraints": [
+        "Structural integrity must be maintained",
+        "Cooling lines cannot interfere with other mold components"
+      ],
+      "typical_values": {
+        "copper_k": 400,
+        "aluminum_k": 200,
+        "p20_steel_k": 32,
+        "min_depth_structural": "4 * cooling_line_diameter"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 9.1.1, Equation 9.1",
+      "related_formulas": ["FORMULA_CH09_001"]
+    },
+    {
+      "rule_id": "RULE_CH09_002",
+      "category": "cooling",
+      "subcategory": "temperature_uniformity",
+      "name": "Maintain uniform wall temperature",
+      "description": "Temperature variations cause differential shrinkage and warpage - requires balanced cooling line placement",
+      "input_parameters": [
+        {
+          "name": "cooling_line_pitch",
+          "type": "float",
+          "unit": "mm",
+          "description": "Distance between adjacent cooling lines"
+        },
+        {
+          "name": "cooling_line_depth",
+          "type": "float",
+          "unit": "mm",
+          "description": "Depth of cooling lines from cavity surface"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "temperature_variation",
+          "type": "float",
+          "unit": "°C",
+          "description": "Temperature gradient across cavity surface"
+        }
+      ],
+      "logic": "Closer cooling lines reduce temperature variation but increase complexity. Deeper lines reduce direct heat paths but increase temperature gradients",
+      "constraints": [
+        "Cooling lines must not be too close (structural concerns)",
+        "Temperature variation should be minimized to prevent warpage"
+      ],
+      "typical_values": {
+        "recommended_pitch_range": "2-4 * cooling_line_diameter",
+        "recommended_depth_range": "1-4 * cooling_line_diameter"
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 9.1.2",
+      "related_rules": ["RULE_CH09_005", "RULE_CH09_006"]
+    },
+    {
+      "rule_id": "RULE_CH09_003",
+      "category": "cooling",
+      "subcategory": "cost_optimization",
+      "name": "Minimize mold cost while ensuring adequate cooling",
+      "description": "Balance cooling system complexity against performance gains - diminishing returns beyond certain point",
+      "input_parameters": [
+        {
+          "name": "material_type",
+          "type": "string",
+          "description": "Mold material: copper, aluminum, P20, H13, etc."
+        },
+        {
+          "name": "cooling_line_complexity",
+          "type": "string",
+          "description": "Simple straight lines, serpentine, conformal, etc."
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "cost_effectiveness_ratio",
+          "type": "float",
+          "unit": "dimensionless",
+          "description": "Performance improvement vs cost increase"
+        }
+      ],
+      "logic": "Heat transfer becomes limited by plastic thermal conductivity and convection to coolant, not just mold conduction. Highly conductive materials may not provide 8x improvement despite 8x higher k value",
+      "constraints": [
+        "Material selection affects machinability and cost",
+        "Complex cooling requires more machining, plugging, sealing, maintenance"
+      ],
+      "typical_values": {
+        "copper_relative_cost": "3-5x steel",
+        "aluminum_relative_cost": "1.5-2x steel",
+        "conformal_cooling_cost": "2-4x conventional"
+      },
+      "confidence": 0.85,
+      "source_reference": "Section 9.1.3"
+    },
+    {
+      "rule_id": "RULE_CH09_004",
+      "category": "cooling",
+      "subcategory": "structural_integrity",
+      "name": "Ensure structural integrity with cooling lines",
+      "description": "Cooling lines create stress concentrations that can lead to fatigue failure under cyclic melt pressure",
+      "input_parameters": [
+        {
+          "name": "cooling_line_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Diameter of cooling channel"
+        },
+        {
+          "name": "cooling_line_depth",
+          "type": "float",
+          "unit": "mm",
+          "description": "Distance from cavity surface to center of cooling line"
+        },
+        {
+          "name": "material_fatigue_limit",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Endurance stress limit for infinite life"
+        },
+        {
+          "name": "melt_pressure_max",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Maximum cavity pressure during molding"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "stress_concentration_factor",
+          "type": "float",
+          "unit": "dimensionless",
+          "description": "Stress amplification around cooling line"
+        },
+        {
+          "name": "allowable_melt_pressure",
+          "type": "float",
+          "unit": "MPa",
+          "description": "Maximum safe melt pressure"
+        }
+      ],
+      "logic": "Stress concentration factor increases as cooling line approaches surface. Minimum safe depth is ~4 diameters for typical applications",
+      "constraints": [
+        "Stress_concentration_factor >= 2.6 at depth=4D",
+        "Stress_concentration_factor >= 3.3 at depth=1D",
+        "allowable_melt_pressure = material_fatigue_limit / stress_concentration_factor"
+      ],
+      "typical_values": {
+        "P20_fatigue_limit": 456,
+        "aluminum_fatigue_limit": 166,
+        "min_depth_recommended": "4 * cooling_line_diameter",
+        "stress_factor_at_4D": 2.6,
+        "stress_factor_at_1D": 3.3
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 9.1.5, Figure 9.4",
+      "related_formulas": ["FORMULA_CH09_020"]
+    },
+    {
+      "rule_id": "RULE_CH09_005",
+      "category": "cooling",
+      "subcategory": "cooling_line_diameter",
+      "name": "Select cooling line diameter for turbulent flow",
+      "description": "Cooling line diameter must ensure turbulent flow (Re > 4000) for effective heat transfer",
+      "input_parameters": [
+        {
+          "name": "volumetric_flow_rate",
+          "type": "float",
+          "unit": "m³/s or GPM",
+          "description": "Coolant flow rate through line"
+        },
+        {
+          "name": "coolant_viscosity",
+          "type": "float",
+          "unit": "Pa·s",
+          "description": "Dynamic viscosity of coolant (water ~0.001)"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "max_cooling_line_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Maximum diameter to maintain turbulent flow"
+        },
+        {
+          "name": "reynolds_number",
+          "type": "float",
+          "unit": "dimensionless",
+          "description": "Flow regime indicator"
+        }
+      ],
+      "logic": "Reynolds number Re = (4 * flow_rate * density) / (π * diameter * viscosity). For turbulent flow: Re > 4000",
+      "constraints": [
+        "Re > 4000 for turbulent flow",
+        "Turbulent flow required for adequate heat transfer"
+      ],
+      "typical_values": {
+        "water_viscosity": 0.001,
+        "min_reynolds_number": 4000,
+        "typical_diameter_range": "4.76-15.9mm (3/16\" to 5/8\")"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 9.2.4, Equation 9.14-9.15",
+      "related_formulas": ["FORMULA_CH09_014", "FORMULA_CH09_015"]
+    },
+    {
+      "rule_id": "RULE_CH09_006",
+      "category": "cooling",
+      "subcategory": "cooling_line_diameter",
+      "name": "Select cooling line diameter for pressure drop",
+      "description": "Cooling line diameter must be large enough to avoid excessive pressure drop through cooling circuit",
+      "input_parameters": [
+        {
+          "name": "volumetric_flow_rate",
+          "type": "float",
+          "unit": "m³/s",
+          "description": "Coolant flow rate"
+        },
+        {
+          "name": "cooling_line_length",
+          "type": "float",
+          "unit": "m",
+          "description": "Total length of cooling circuit"
+        },
+        {
+          "name": "max_pressure_drop",
+          "type": "float",
+          "unit": "Pa or kPa",
+          "description": "Maximum allowable pressure loss (typically 100kPa)"
+        },
+        {
+          "name": "coolant_density",
+          "type": "float",
+          "unit": "kg/m³",
+          "description": "Coolant density (water ~1000)"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "min_cooling_line_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Minimum diameter to avoid excessive pressure drop"
+        }
+      ],
+      "logic": "Pressure drop inversely proportional to diameter^5. Reserve half of controller max pressure for hoses, fittings, and turns",
+      "constraints": [
+        "Pressure drop < controller max pressure / 2",
+        "Typical max pressure: 200 kPa for water controllers"
+      ],
+      "typical_values": {
+        "allowable_pressure_drop": 100,
+        "water_density": 1000,
+        "typical_controller_max_pressure": 200
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 9.2.4, Equation 9.16-9.17, Example p.464",
+      "related_formulas": ["FORMULA_CH09_016", "FORMULA_CH09_017"]
+    },
+    {
+      "rule_id": "RULE_CH09_007",
+      "category": "cooling",
+      "subcategory": "cooling_line_depth",
+      "name": "Select cooling line depth for heat transfer",
+      "description": "Cooling line depth affects heat conduction path length - deeper lines increase thermal resistance",
+      "input_parameters": [
+        {
+          "name": "material_thermal_conductivity",
+          "type": "float",
+          "unit": "W/m°C",
+          "description": "Mold material thermal conductivity"
+        },
+        {
+          "name": "convective_heat_transfer_coeff",
+          "type": "float",
+          "unit": "W/m²°C",
+          "description": "Typical value: 1000 W/m²°C"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "max_cooling_line_depth",
+          "type": "float",
+          "unit": "mm",
+          "description": "Maximum depth to maintain effective cooling"
+        }
+      ],
+      "logic": "Max depth = material_k / convective_h_c. For P20 steel (k=32), max depth ~32mm",
+      "constraints": [
+        "Depth must not add significantly to thermal resistance",
+        "Balance with structural requirements (min depth = 4D)"
+      ],
+      "typical_values": {
+        "P20_k": 32,
+        "typical_h_c": 1000,
+        "max_depth_P20": 32,
+        "recommended_depth_range": "25.4-32mm for 6.35mm diameter"
+      },
+      "confidence": 0.85,
+      "source_reference": "Section 9.2.5, Equation 9.19-9.20",
+      "related_formulas": ["FORMULA_CH09_019", "FORMULA_CH09_020"]
+    },
+    {
+      "rule_id": "RULE_CH09_008",
+      "category": "cooling",
+      "subcategory": "cooling_line_pitch",
+      "name": "Select cooling line pitch for temperature uniformity",
+      "description": "Cooling line spacing (pitch) affects temperature uniformity across cavity surface",
+      "input_parameters": [
+        {
+          "name": "cooling_line_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Diameter of cooling channel"
+        },
+        {
+          "name": "part_geometry_complexity",
+          "type": "string",
+          "description": "Simple, moderate, complex"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "recommended_pitch",
+          "type": "float",
+          "unit": "mm",
+          "description": "Distance between cooling line centers"
+        }
+      ],
+      "logic": "Tighter pitch provides more uniform cooling but increases mold complexity and potential conflicts with other components",
+      "constraints": [
+        "Pitch must allow adequate material between lines for structural integrity",
+        "Must avoid interference with ejector pins, runners, inserts"
+      ],
+      "typical_values": {
+        "recommended_pitch_range": "2-4 * cooling_line_diameter",
+        "typical_pitch_for_6mm_diameter": "12-25mm"
+      },
+      "confidence": 0.8,
+      "source_reference": "Section 9.2.6",
+      "related_rules": ["RULE_CH09_002"]
+    },
+    {
+      "rule_id": "RULE_CH09_009",
+      "category": "cooling",
+      "subcategory": "cooling_time_estimation",
+      "name": "Calculate minimum cooling time for plates",
+      "description": "Theoretical minimum cooling time based on heat conduction through plastic plate",
+      "input_parameters": [
+        {
+          "name": "wall_thickness",
+          "type": "float",
+          "unit": "mm",
+          "description": "Nominal part wall thickness"
+        },
+        {
+          "name": "thermal_diffusivity",
+          "type": "float",
+          "unit": "m²/s",
+          "description": "Material thermal diffusivity (α = k/ρCp)"
+        },
+        {
+          "name": "T_melt",
+          "type": "float",
+          "unit": "°C",
+          "description": "Melt temperature"
+        },
+        {
+          "name": "T_eject",
+          "type": "float",
+          "unit": "°C",
+          "description": "Ejection temperature (typically DTUL/HDT)"
+        },
+        {
+          "name": "T_coolant",
+          "type": "float",
+          "unit": "°C",
+          "description": "Coolant temperature"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "cooling_time_min",
+          "type": "float",
+          "unit": "s",
+          "description": "Minimum theoretical cooling time"
+        }
+      ],
+      "logic": "Based on transient heat conduction equation solution for finite slab. Rule of thumb: t_cool ≈ h²/4 (for h in mm, t in seconds)",
+      "constraints": [
+        "Assumes perfect heat transfer at mold wall (isothermal boundary)",
+        "Actual cooling time typically 20-50% longer due to contact resistance",
+        "Must cool thickest section to acceptable temperature"
+      ],
+      "typical_values": {
+        "ABS_thermal_diffusivity": "9e-8 m²/s",
+        "typical_T_melt": "220-260°C",
+        "typical_T_eject": "95-110°C",
+        "typical_T_coolant": "50-70°C"
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 9.2.1, Equation 9.5, Figure 9.1-9.3",
+      "related_formulas": ["FORMULA_CH09_005", "FORMULA_CH09_008"]
+    },
+    {
+      "rule_id": "RULE_CH09_010",
+      "category": "cooling",
+      "subcategory": "cooling_time_estimation",
+      "name": "Calculate minimum cooling time for rods/runners",
+      "description": "Cooling time for cylindrical sections (sprue, cold runners) - longer than plates",
+      "input_parameters": [
+        {
+          "name": "diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Rod or runner diameter"
+        },
+        {
+          "name": "thermal_diffusivity",
+          "type": "float",
+          "unit": "m²/s",
+          "description": "Material thermal diffusivity"
+        },
+        {
+          "name": "T_melt",
+          "type": "float",
+          "unit": "°C",
+          "description": "Melt temperature"
+        },
+        {
+          "name": "T_eject",
+          "type": "float",
+          "unit": "°C",
+          "description": "Ejection temperature"
+        },
+        {
+          "name": "T_coolant",
+          "type": "float",
+          "unit": "°C",
+          "description": "Coolant temperature"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "cooling_time_rod",
+          "type": "float",
+          "unit": "s",
+          "description": "Cooling time for cylindrical section"
+        }
+      ],
+      "logic": "Rods cool slower than plates of same dimension. Runner cooling can dominate cycle time",
+      "constraints": [
+        "Runner need not be as rigid as part",
+        "Consider using smaller runner diameters for faster cycles"
+      ],
+      "typical_values": {
+        "typical_runner_diameter": "4-10mm",
+        "cooling_time_ratio_rod_to_plate": "1.5-2.0"
+      },
+      "confidence": 0.9,
+      "source_reference": "Section 9.2.1, Equation 9.6, Example p.275",
+      "related_formulas": ["FORMULA_CH09_006"]
+    },
+    {
+      "rule_id": "RULE_CH09_011",
+      "category": "cooling",
+      "subcategory": "mold_usage",
+      "name": "Simplify mold coolant connections",
+      "description": "Minimize external connections and clearly label inlets/outlets for operator ease",
+      "input_parameters": [
+        {
+          "name": "number_of_mold_halves",
+          "type": "int",
+          "description": "Typically 2 (cavity + core)"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "recommended_connections",
+          "type": "int",
+          "description": "Inlet + outlet per mold half"
+        }
+      ],
+      "logic": "Preferably 2 connections per mold half (1 inlet, 1 outlet). Color code: blue=supply, red=return",
+      "constraints": [
+        "All external components must be recessed to avoid damage",
+        "Clear labeling required to prevent dead circuits"
+      ],
+      "typical_values": {
+        "recommended_connections_per_half": 2,
+        "supply_line_color": "blue",
+        "return_line_color": "red"
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 9.1.6"
+    },
+    {
+      "rule_id": "RULE_CH09_012",
+      "category": "cooling",
+      "subcategory": "advanced_techniques",
+      "name": "Pulsed cooling for temperature control",
+      "description": "Actively heat then cool mold surfaces for applications requiring tight dimensional control",
+      "input_parameters": [
+        {
+          "name": "insert_mass",
+          "type": "float",
+          "unit": "kg",
+          "description": "Mass of mold inserts to be heated/cooled"
+        },
+        {
+          "name": "temperature_swing",
+          "type": "float",
+          "unit": "°C",
+          "description": "Required temperature change per cycle"
+        },
+        {
+          "name": "steel_specific_heat",
+          "type": "float",
+          "unit": "J/kg°C",
+          "description": "Typically 500 J/kg°C for steel"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "energy_per_cycle",
+          "type": "float",
+          "unit": "J",
+          "description": "Energy required per heating cycle"
+        },
+        {
+          "name": "cycle_time_penalty",
+          "type": "float",
+          "unit": "s",
+          "description": "Additional time for heating/cooling"
+        }
+      ],
+      "logic": "E = mass * specific_heat * ΔT. High energy cost (~$0.03/cycle) and extended cycle time limits application to demanding applications",
+      "constraints": [
+        "Requires thin mold inserts for fast thermal response",
+        "Air gaps needed to minimize heat transfer to adjacent components",
+        "Separate heating and cooling fluid circuits required"
+      ],
+      "typical_values": {
+        "steel_specific_heat": 500,
+        "typical_energy_cost": "$0.14 per kWh",
+        "typical_insert_mass": "10-20kg",
+        "typical_temperature_swing": "50-100°C"
+      },
+      "confidence": 0.7,
+      "source_reference": "Section 9.4.1, Figure 9.28, Example p.39",
+      "related_formulas": ["FORMULA_CH09_025"]
+    },
+    {
+      "rule_id": "RULE_CH09_013",
+      "category": "cooling",
+      "subcategory": "advanced_techniques",
+      "name": "Induction heating for surface quality",
+      "description": "High-frequency induction heating of mold surface before filling for improved surface finish",
+      "input_parameters": [
+        {
+          "name": "inductor_frequency",
+          "type": "float",
+          "unit": "kHz",
+          "description": "Alternating current frequency (typically 400kHz)"
+        },
+        {
+          "name": "required_surface_temp_increase",
+          "type": "float",
+          "unit": "°C",
+          "description": "Target temperature rise (typically 50°C)"
+        },
+        {
+          "name": "heating_power_density",
+          "type": "float",
+          "unit": "W/cm²",
+          "description": "Power delivered to mold surface"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "heating_time",
+          "type": "float",
+          "unit": "s",
+          "description": "Time required to heat surface"
+        }
+      ],
+      "logic": "Power proportional to frequency², current², coil density². Typical: 1000 W/cm² for ~10s to achieve 50°C rise",
+      "constraints": [
+        "Power < 100 W/cm²: insufficient heating",
+        "Power > 10,000 W/cm²: uncontrollable, non-uniform heating",
+        "Temperature difference > 50°C causes surface defects"
+      ],
+      "typical_values": {
+        "recommended_frequency": 400,
+        "recommended_power_density": "1000 W/cm²",
+        "typical_heating_time": 10,
+        "coil_to_mold_distance": "10mm",
+        "coil_tube_diameter": "5mm",
+        "coil_pitch": "5mm"
+      },
+      "confidence": 0.75,
+      "source_reference": "Section 9.4.3, Figure 9.30"
+    },
+    {
+      "rule_id": "RULE_CH09_014",
+      "category": "cooling",
+      "subcategory": "advanced_techniques",
+      "name": "Conformal cooling for complex geometries",
+      "description": "Cooling channels that follow part contour for uniform temperature control",
+      "input_parameters": [
+        {
+          "name": "part_geometry_complexity",
+          "type": "string",
+          "description": "Simple, moderate, complex 3D"
+        },
+        {
+          "name": "manufacturing_method",
+          "type": "string",
+          "description": "Additive manufacturing, EDM, drilled"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "cooling_uniformity_improvement",
+          "type": "float",
+          "unit": "%",
+          "description": "Improvement vs conventional cooling"
+        },
+        {
+          "name": "cycle_time_reduction",
+          "type": "float",
+          "unit": "%",
+          "description": "Potential cycle time savings"
+        }
+      ],
+      "logic": "Conformal cooling maintains constant depth from cavity surface, providing uniform heat transfer rates",
+      "constraints": [
+        "Requires advanced manufacturing (additive, EDM)",
+        "Higher mold cost (2-4x conventional)",
+        "Justified for complex geometries with difficult cooling"
+      ],
+      "typical_values": {
+        "cost_multiplier": "2-4x",
+        "typical_uniformity_improvement": "30-50%",
+        "typical_cycle_reduction": "10-30%"
+      },
+      "confidence": 0.8,
+      "source_reference": "Section 9.3.3"
+    },
+    {
+      "rule_id": "RULE_CH09_015",
+      "category": "cooling",
+      "subcategory": "cooling_line_standards",
+      "name": "Select standard cooling plug sizes",
+      "description": "Use commercially available cooling plug sizes for compatibility and availability",
+      "input_parameters": [
+        {
+          "name": "calculated_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Diameter from heat transfer/pressure drop analysis"
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "standard_diameter",
+          "type": "float",
+          "unit": "mm",
+          "description": "Nearest standard cooling plug size"
+        },
+        {
+          "name": "plug_part_number",
+          "type": "string",
+          "description": "Standard plug designation (e.g., DME JP-251)"
+        }
+      ],
+      "logic": "Match calculated diameter to nearest standard size that satisfies constraints",
+      "constraints": [
+        "Must satisfy turbulence requirement (Re > 4000)",
+        "Must satisfy pressure drop requirement",
+        "Should match molder's standard plugs and hoses"
+      ],
+      "typical_values": {
+        "standard_sizes_mm": [4.76, 6.35, 9.53, 11.1, 15.9],
+        "standard_sizes_inch": ["3/16", "1/4", "3/8", "7/16", "5/8"],
+        "DME_plugs": ["JP-250", "JP-251", "JP-352", "JP-553", "JP-554"]
+      },
+      "confidence": 0.95,
+      "source_reference": "Section 9.2.4, Table 9.2"
+    }
+  ],
+  "extraction_metadata": {
+    "total_rules_extracted": 15,
+    "extraction_date": "2025-12-03",
+    "extraction_method": "Manual analysis of Chapter 9 sections 9.1-9.4",
+    "quality_confidence": 0.9,
+    "notes": "Rules extracted from design objectives, 7-step design process, and advanced techniques sections"
+  }
+}

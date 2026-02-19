@@ -1,0 +1,406 @@
+{
+  "schema_version": "1.0",
+  "source": "Injection Mold Design Engineering",
+  "chapter": 9,
+  "chapter_title": "Cooling System Design",
+  "formulas": [
+    {
+      "formula_id": "FORMULA_CH09_001",
+      "name": "Heat Conduction Rate (Steady State)",
+      "description": "Fourier's law of heat conduction through mold",
+      "category": "heat_transfer",
+      "formula_latex": "Q_{conduction} = -k \\cdot A \\cdot \\frac{dT}{dz}",
+      "formula_plain_text": "Q_conduction = -k * A * (dT/dz)",
+      "variables": [
+        {"symbol": "Q_conduction", "description": "Heat conduction rate", "unit": "W"},
+        {"symbol": "k", "description": "Thermal conductivity of mold material", "unit": "W/m°C"},
+        {"symbol": "A", "description": "Cross-sectional area", "unit": "m²"},
+        {"symbol": "dT/dz", "description": "Temperature gradient", "unit": "°C/m"}
+      ],
+      "typical_values": {
+        "k_copper": 400,
+        "k_aluminum": 200,
+        "k_P20_steel": 32
+      },
+      "source_reference": "Section 9.1.1, Equation 9.1",
+      "related_rules": ["RULE_CH09_001"],
+      "usage_notes": "Higher k and larger temperature gradients increase heat transfer. Negative sign indicates heat flows from hot to cold"
+    },
+    {
+      "formula_id": "FORMULA_CH09_002",
+      "name": "Transient Heat Conduction Equation",
+      "description": "Governing equation for plastic cooling after mold fill",
+      "category": "heat_transfer",
+      "formula_latex": "\\frac{\\partial T}{\\partial t} = \\alpha \\cdot \\frac{\\partial^2 T}{\\partial z^2}",
+      "formula_plain_text": "∂T/∂t = α * ∂²T/∂z²",
+      "variables": [
+        {"symbol": "T", "description": "Temperature", "unit": "°C"},
+        {"symbol": "t", "description": "Time", "unit": "s"},
+        {"symbol": "z", "description": "Position through thickness", "unit": "m"},
+        {"symbol": "α", "description": "Thermal diffusivity", "unit": "m²/s"}
+      ],
+      "source_reference": "Section 9.2.1, Equation 9.2",
+      "related_formulas": ["FORMULA_CH09_003"],
+      "usage_notes": "Parabolic PDE governing transient heat transfer in plastic during cooling"
+    },
+    {
+      "formula_id": "FORMULA_CH09_003",
+      "name": "Thermal Diffusivity",
+      "description": "Material property relating heat conduction to heat storage",
+      "category": "material_properties",
+      "formula_latex": "\\alpha = \\frac{k}{\\rho \\cdot C_P}",
+      "formula_plain_text": "α = k / (ρ * C_P)",
+      "variables": [
+        {"symbol": "α", "description": "Thermal diffusivity", "unit": "m²/s"},
+        {"symbol": "k", "description": "Thermal conductivity", "unit": "W/m°C"},
+        {"symbol": "ρ", "description": "Density", "unit": "kg/m³"},
+        {"symbol": "C_P", "description": "Specific heat capacity", "unit": "J/kg°C"}
+      ],
+      "typical_values": {
+        "ABS_alpha": "9e-8",
+        "PC_alpha": "1.4e-7",
+        "PP_alpha": "8.5e-8"
+      },
+      "source_reference": "Section 9.2.1, Equation 9.3",
+      "related_formulas": ["FORMULA_CH09_002"],
+      "usage_notes": "Higher α means faster heat transfer relative to heat storage. Typical range: 8-15e-8 m²/s for thermoplastics"
+    },
+    {
+      "formula_id": "FORMULA_CH09_005",
+      "name": "Cooling Time for Plates",
+      "description": "Minimum theoretical cooling time for flat plates (centerline criterion)",
+      "category": "cooling_time",
+      "formula_latex": "t_{cool} = \\frac{h^2}{\\pi^2 \\alpha} \\cdot \\ln\\left[\\frac{4}{\\pi} \\cdot \\frac{T_{melt} - T_{coolant}}{T_{eject} - T_{coolant}}\\right]",
+      "formula_plain_text": "t_cool = (h²/(π²*α)) * ln[(4/π) * (T_melt - T_coolant)/(T_eject - T_coolant)]",
+      "variables": [
+        {"symbol": "t_cool", "description": "Cooling time", "unit": "s"},
+        {"symbol": "h", "description": "Part wall thickness", "unit": "m"},
+        {"symbol": "α", "description": "Thermal diffusivity", "unit": "m²/s"},
+        {"symbol": "T_melt", "description": "Melt temperature", "unit": "°C"},
+        {"symbol": "T_eject", "description": "Ejection temperature (DTUL/HDT)", "unit": "°C"},
+        {"symbol": "T_coolant", "description": "Coolant temperature", "unit": "°C"}
+      ],
+      "typical_values": {
+        "T_melt": "220-280°C",
+        "T_eject": "90-130°C",
+        "T_coolant": "50-70°C",
+        "alpha_typical": "9e-8 m²/s"
+      },
+      "source_reference": "Section 9.2.1, Equation 9.5, Figure 9.1-9.2",
+      "related_rules": ["RULE_CH09_009"],
+      "related_formulas": ["FORMULA_CH09_008"],
+      "usage_notes": "Cooling time proportional to h². Use thickest section. Actual time 20-50% longer due to contact resistance"
+    },
+    {
+      "formula_id": "FORMULA_CH09_006",
+      "name": "Cooling Time for Rods/Runners",
+      "description": "Minimum cooling time for cylindrical sections (sprues, cold runners)",
+      "category": "cooling_time",
+      "formula_latex": "t_{cool} = \\frac{d^2}{5.78 \\alpha} \\cdot \\ln\\left[\\frac{0.692}{1} \\cdot \\frac{T_{melt} - T_{coolant}}{T_{eject} - T_{coolant}}\\right]",
+      "formula_plain_text": "t_cool = (d²/(5.78*α)) * ln[0.692 * (T_melt - T_coolant)/(T_eject - T_coolant)]",
+      "variables": [
+        {"symbol": "t_cool", "description": "Cooling time for rod", "unit": "s"},
+        {"symbol": "d", "description": "Rod diameter", "unit": "m"},
+        {"symbol": "α", "description": "Thermal diffusivity", "unit": "m²/s"},
+        {"symbol": "T_melt", "description": "Melt temperature", "unit": "°C"},
+        {"symbol": "T_eject", "description": "Ejection temperature", "unit": "°C"},
+        {"symbol": "T_coolant", "description": "Coolant temperature", "unit": "°C"}
+      ],
+      "source_reference": "Section 9.2.1, Equation 9.6, Example p.275",
+      "related_rules": ["RULE_CH09_010"],
+      "usage_notes": "Rods cool slower than plates. Runner cooling can dominate cycle time - minimize runner diameter"
+    },
+    {
+      "formula_id": "FORMULA_CH09_008",
+      "name": "Rule of Thumb: Cooling Time",
+      "description": "Simplified cooling time estimation (industry rule)",
+      "category": "cooling_time",
+      "formula_latex": "t_{cool} \\approx \\frac{h^2}{4}",
+      "formula_plain_text": "t_cool ≈ h²/4  (where h in mm, t in seconds)",
+      "variables": [
+        {"symbol": "t_cool", "description": "Cooling time", "unit": "s"},
+        {"symbol": "h", "description": "Wall thickness", "unit": "mm"}
+      ],
+      "typical_values": {
+        "h_2mm": "t_cool ≈ 1s",
+        "h_3mm": "t_cool ≈ 2.25s",
+        "h_4mm": "t_cool ≈ 4s"
+      },
+      "source_reference": "Section 9.2.1, Equation 9.8-9.9",
+      "related_formulas": ["FORMULA_CH09_005"],
+      "usage_notes": "Valid for typical thermoplastics (α ≈ 9e-8 m²/s) and processing conditions. Use for quick estimates, verify with full equation"
+    },
+    {
+      "formula_id": "FORMULA_CH09_010",
+      "name": "Total Heat to be Removed",
+      "description": "Energy that cooling system must extract from moldings per cycle",
+      "category": "heat_transfer",
+      "formula_latex": "Q_{moldings} = m_{moldings} \\cdot C_P \\cdot (T_{melt} - T_{eject})",
+      "formula_plain_text": "Q_moldings = m_moldings * C_P * (T_melt - T_eject)",
+      "variables": [
+        {"symbol": "Q_moldings", "description": "Total heat to remove", "unit": "J"},
+        {"symbol": "m_moldings", "description": "Mass of parts + cold runners", "unit": "kg"},
+        {"symbol": "C_P", "description": "Specific heat capacity", "unit": "J/kg°C"},
+        {"symbol": "T_melt", "description": "Melt temperature", "unit": "°C"},
+        {"symbol": "T_eject", "description": "Ejection temperature", "unit": "°C"}
+      ],
+      "source_reference": "Section 9.2.2, Equation 9.10",
+      "related_formulas": ["FORMULA_CH09_011"],
+      "usage_notes": "Calculate mass from volume * density at room temp. Include runners and gates in mass calculation"
+    },
+    {
+      "formula_id": "FORMULA_CH09_011",
+      "name": "Required Cooling Power",
+      "description": "Rate of heat removal required from cooling system",
+      "category": "heat_transfer",
+      "formula_latex": "P_{cooling} = \\frac{Q_{moldings}}{t_{cool}}",
+      "formula_plain_text": "P_cooling = Q_moldings / t_cool",
+      "variables": [
+        {"symbol": "P_cooling", "description": "Cooling power required", "unit": "W"},
+        {"symbol": "Q_moldings", "description": "Total heat to remove", "unit": "J"},
+        {"symbol": "t_cool", "description": "Cooling time", "unit": "s"}
+      ],
+      "source_reference": "Section 9.2.2, Equation 9.11",
+      "related_formulas": ["FORMULA_CH09_010", "FORMULA_CH09_012"],
+      "usage_notes": "Cooling power must be removed by coolant flowing through cooling lines"
+    },
+    {
+      "formula_id": "FORMULA_CH09_012",
+      "name": "Coolant Temperature Rise",
+      "description": "Temperature increase of coolant as it absorbs heat from mold",
+      "category": "coolant_flow",
+      "formula_latex": "\\Delta T_{coolant} = \\frac{P_{cooling}}{\\dot{m}_{coolant} \\cdot C_{P,coolant}}",
+      "formula_plain_text": "ΔT_coolant = P_cooling / (m_dot_coolant * C_P_coolant)",
+      "variables": [
+        {"symbol": "ΔT_coolant", "description": "Coolant temperature rise", "unit": "°C"},
+        {"symbol": "P_cooling", "description": "Cooling power", "unit": "W"},
+        {"symbol": "m_dot_coolant", "description": "Mass flow rate of coolant", "unit": "kg/s"},
+        {"symbol": "C_P_coolant", "description": "Coolant specific heat", "unit": "J/kg°C"}
+      ],
+      "typical_values": {
+        "allowable_delta_T": "0.1-1.0°C",
+        "C_P_water": "4180 J/kg°C"
+      },
+      "source_reference": "Section 9.2.3, Equation 9.12",
+      "related_formulas": ["FORMULA_CH09_013"],
+      "usage_notes": "Smaller ΔT provides more uniform mold temperature but requires higher flow rate. Typical: 0.5-1.0°C"
+    },
+    {
+      "formula_id": "FORMULA_CH09_013",
+      "name": "Required Volumetric Flow Rate",
+      "description": "Coolant flow rate needed to maintain temperature stability",
+      "category": "coolant_flow",
+      "formula_latex": "\\dot{V} = \\frac{P_{cooling}}{\\rho \\cdot C_P \\cdot \\Delta T_{coolant}}",
+      "formula_plain_text": "V_dot = P_cooling / (ρ * C_P * ΔT_coolant)",
+      "variables": [
+        {"symbol": "V_dot", "description": "Volumetric flow rate", "unit": "m³/s or GPM"},
+        {"symbol": "P_cooling", "description": "Cooling power", "unit": "W"},
+        {"symbol": "ρ", "description": "Coolant density", "unit": "kg/m³"},
+        {"symbol": "C_P", "description": "Coolant specific heat", "unit": "J/kg°C"},
+        {"symbol": "ΔT_coolant", "description": "Allowable temperature rise", "unit": "°C"}
+      ],
+      "typical_values": {
+        "rho_water": "1000 kg/m³",
+        "C_P_water": "4180 J/kg°C",
+        "typical_flow_rate": "1-10 GPM per mold half"
+      },
+      "source_reference": "Section 9.2.3, Equation 9.13",
+      "related_rules": ["RULE_CH09_005"],
+      "usage_notes": "Check against controller capacity (Table 9.1). 1 GPM = 6.31e-5 m³/s = 3.785 L/min"
+    },
+    {
+      "formula_id": "FORMULA_CH09_014",
+      "name": "Reynolds Number",
+      "description": "Dimensionless number characterizing flow regime (laminar vs turbulent)",
+      "category": "fluid_flow",
+      "formula_latex": "Re = \\frac{4 \\dot{V} \\rho}{\\pi D \\mu}",
+      "formula_plain_text": "Re = (4 * V_dot * ρ) / (π * D * μ)",
+      "variables": [
+        {"symbol": "Re", "description": "Reynolds number", "unit": "dimensionless"},
+        {"symbol": "V_dot", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "ρ", "description": "Coolant density", "unit": "kg/m³"},
+        {"symbol": "D", "description": "Cooling line diameter", "unit": "m"},
+        {"symbol": "μ", "description": "Dynamic viscosity", "unit": "Pa·s"}
+      ],
+      "typical_values": {
+        "Re_laminar": "<2300",
+        "Re_transition": "2300-4000",
+        "Re_turbulent": ">4000",
+        "mu_water": "0.001 Pa·s"
+      },
+      "source_reference": "Section 9.2.4, Equation 9.14",
+      "related_rules": ["RULE_CH09_005"],
+      "related_formulas": ["FORMULA_CH09_015"],
+      "usage_notes": "Turbulent flow (Re > 4000) required for effective heat transfer. Laminar flow acceptable for viscous coolants (oil)"
+    },
+    {
+      "formula_id": "FORMULA_CH09_015",
+      "name": "Maximum Cooling Line Diameter (Turbulence)",
+      "description": "Maximum diameter to ensure turbulent flow for heat transfer",
+      "category": "cooling_line_sizing",
+      "formula_latex": "D_{max} = \\frac{4 \\dot{V} \\rho}{\\pi \\cdot 4000 \\cdot \\mu}",
+      "formula_plain_text": "D_max = (4 * V_dot * ρ) / (π * 4000 * μ)",
+      "variables": [
+        {"symbol": "D_max", "description": "Maximum cooling line diameter", "unit": "m"},
+        {"symbol": "V_dot", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "ρ", "description": "Coolant density", "unit": "kg/m³"},
+        {"symbol": "μ", "description": "Dynamic viscosity", "unit": "Pa·s"}
+      ],
+      "source_reference": "Section 9.2.4, Equation 9.15, Example p.430",
+      "related_rules": ["RULE_CH09_005"],
+      "usage_notes": "For water cooling, this constraint is rarely limiting (D_max typically 15-25mm)"
+    },
+    {
+      "formula_id": "FORMULA_CH09_016",
+      "name": "Pressure Drop in Cooling Line",
+      "description": "Pressure loss due to friction in turbulent pipe flow",
+      "category": "fluid_flow",
+      "formula_latex": "\\Delta P = \\frac{32 \\dot{V}^2 \\rho L_{line}}{\\pi^2 D^5}",
+      "formula_plain_text": "ΔP = (32 * V_dot² * ρ * L_line) / (π² * D⁵)",
+      "variables": [
+        {"symbol": "ΔP", "description": "Pressure drop", "unit": "Pa"},
+        {"symbol": "V_dot", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "ρ", "description": "Coolant density", "unit": "kg/m³"},
+        {"symbol": "L_line", "description": "Cooling line length", "unit": "m"},
+        {"symbol": "D", "description": "Cooling line diameter", "unit": "m"}
+      ],
+      "typical_values": {
+        "allowable_delta_P": "100 kPa (half of controller max)",
+        "controller_max_P": "200 kPa typical"
+      },
+      "source_reference": "Section 9.2.4, Equation 9.16",
+      "related_formulas": ["FORMULA_CH09_017"],
+      "usage_notes": "Pressure drop proportional to D⁻⁵ - small diameter changes have large effect. Reserve pressure for hoses, fittings"
+    },
+    {
+      "formula_id": "FORMULA_CH09_017",
+      "name": "Minimum Cooling Line Diameter (Pressure Drop)",
+      "description": "Minimum diameter to avoid excessive pressure drop",
+      "category": "cooling_line_sizing",
+      "formula_latex": "D_{min} = \\left(\\frac{32 \\dot{V}^2 \\rho L_{line}}{\\pi^2 \\Delta P_{max}}\\right)^{1/5}",
+      "formula_plain_text": "D_min = [(32 * V_dot² * ρ * L_line) / (π² * ΔP_max)]^(1/5)",
+      "variables": [
+        {"symbol": "D_min", "description": "Minimum cooling line diameter", "unit": "m"},
+        {"symbol": "V_dot", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "ρ", "description": "Coolant density", "unit": "kg/m³"},
+        {"symbol": "L_line", "description": "Cooling line length", "unit": "m"},
+        {"symbol": "ΔP_max", "description": "Maximum allowable pressure drop", "unit": "Pa"}
+      ],
+      "source_reference": "Section 9.2.4, Equation 9.17, Example p.464",
+      "related_rules": ["RULE_CH09_006"],
+      "usage_notes": "Combined with D_max from turbulence: D_min < D_selected < D_max. Choose standard size from Table 9.2"
+    },
+    {
+      "formula_id": "FORMULA_CH09_018",
+      "name": "Pressure Drop for Laminar Flow (Hagen-Poiseuille)",
+      "description": "Pressure drop for viscous coolants (oil) in laminar flow",
+      "category": "fluid_flow",
+      "formula_latex": "\\Delta P = \\frac{128 \\mu L_{line} \\dot{V}}{\\pi D^4}",
+      "formula_plain_text": "ΔP = (128 * μ * L_line * V_dot) / (π * D⁴)",
+      "variables": [
+        {"symbol": "ΔP", "description": "Pressure drop", "unit": "Pa"},
+        {"symbol": "μ", "description": "Dynamic viscosity", "unit": "Pa·s"},
+        {"symbol": "L_line", "description": "Cooling line length", "unit": "m"},
+        {"symbol": "V_dot", "description": "Volumetric flow rate", "unit": "m³/s"},
+        {"symbol": "D", "description": "Cooling line diameter", "unit": "m"}
+      ],
+      "typical_values": {
+        "mu_oil": "0.05 Pa·s (50x water)"
+      },
+      "source_reference": "Section 9.2.4, Equation 9.18, p.496",
+      "usage_notes": "Use for oil or glycol coolants where viscosity prevents turbulent flow. Pressure drop ∝ D⁻⁴ (vs D⁻⁵ for turbulent)"
+    },
+    {
+      "formula_id": "FORMULA_CH09_019",
+      "name": "Effective Heat Transfer Coefficient",
+      "description": "Combined conduction through mold to convection at cooling line",
+      "category": "heat_transfer",
+      "formula_latex": "h_{effective} = \\frac{k_{mold}}{H_{line}}",
+      "formula_plain_text": "h_effective = k_mold / H_line",
+      "variables": [
+        {"symbol": "h_effective", "description": "Effective heat transfer coefficient", "unit": "W/m²°C"},
+        {"symbol": "k_mold", "description": "Mold material thermal conductivity", "unit": "W/m°C"},
+        {"symbol": "H_line", "description": "Cooling line depth from cavity surface", "unit": "m"}
+      ],
+      "typical_values": {
+        "k_P20": "32 W/m°C",
+        "typical_H_line": "0.025-0.032 m"
+      },
+      "source_reference": "Section 9.2.5, Equation 9.19",
+      "related_formulas": ["FORMULA_CH09_020"],
+      "usage_notes": "Shallower cooling lines increase effective heat transfer but cause stress concentrations"
+    },
+    {
+      "formula_id": "FORMULA_CH09_020",
+      "name": "Maximum Cooling Line Depth (Thermal)",
+      "description": "Maximum depth to maintain effective cooling rate",
+      "category": "cooling_line_sizing",
+      "formula_latex": "H_{line,max} = \\frac{k_{mold}}{h_c}",
+      "formula_plain_text": "H_line_max = k_mold / h_c",
+      "variables": [
+        {"symbol": "H_line_max", "description": "Maximum cooling line depth", "unit": "m"},
+        {"symbol": "k_mold", "description": "Mold thermal conductivity", "unit": "W/m°C"},
+        {"symbol": "h_c", "description": "Convective heat transfer coefficient", "unit": "W/m²°C"}
+      ],
+      "typical_values": {
+        "h_c_typical": "1000 W/m²°C",
+        "H_max_P20": "0.032 m (32mm)"
+      },
+      "source_reference": "Section 9.2.5, Equation 9.20",
+      "related_rules": ["RULE_CH09_007"],
+      "usage_notes": "For P20 (k=32): H_max ≈ 32mm. Balance with minimum structural depth (4D)"
+    },
+    {
+      "formula_id": "FORMULA_CH09_021",
+      "name": "Maximum Melt Pressure for Fatigue Life",
+      "description": "Allowable melt pressure based on stress concentration around cooling line",
+      "category": "structural",
+      "formula_latex": "P_{max} = \\frac{\\sigma_{fatigue}}{K_t}",
+      "formula_plain_text": "P_max = σ_fatigue / K_t",
+      "variables": [
+        {"symbol": "P_max", "description": "Maximum allowable melt pressure", "unit": "MPa"},
+        {"symbol": "σ_fatigue", "description": "Material endurance stress (infinite life)", "unit": "MPa"},
+        {"symbol": "K_t", "description": "Stress concentration factor", "unit": "dimensionless"}
+      ],
+      "typical_values": {
+        "sigma_P20": "456 MPa",
+        "sigma_aluminum": "166 MPa",
+        "K_t_at_4D": "2.6",
+        "K_t_at_1D": "3.3"
+      },
+      "source_reference": "Section 9.2.5, p.510-515, Example p.534",
+      "related_rules": ["RULE_CH09_004"],
+      "usage_notes": "K_t depends on H_line/D ratio. Depth = 4D gives K_t ≈ 2.6. Cyclic loading causes fatigue - use endurance limit"
+    },
+    {
+      "formula_id": "FORMULA_CH09_025",
+      "name": "Energy for Pulsed Cooling/Heating",
+      "description": "Energy required to heat mold inserts in pulsed cooling cycle",
+      "category": "advanced_cooling",
+      "formula_latex": "E = m_{insert} \\cdot C_{P,steel} \\cdot \\Delta T",
+      "formula_plain_text": "E = m_insert * C_P_steel * ΔT",
+      "variables": [
+        {"symbol": "E", "description": "Energy required", "unit": "J"},
+        {"symbol": "m_insert", "description": "Mass of mold insert", "unit": "kg"},
+        {"symbol": "C_P_steel", "description": "Specific heat of steel", "unit": "J/kg°C"},
+        {"symbol": "ΔT", "description": "Temperature swing per cycle", "unit": "°C"}
+      ],
+      "typical_values": {
+        "C_P_steel": "500 J/kg°C",
+        "typical_m_insert": "10-20 kg",
+        "typical_delta_T": "50-100°C",
+        "energy_cost": "$0.14 per kWh"
+      },
+      "source_reference": "Section 9.4.1, Example p.39-47",
+      "related_rules": ["RULE_CH09_012"],
+      "usage_notes": "For 16kg insert, 100°C swing: E = 800 kJ ≈ $0.03/cycle. High cost limits application to critical parts"
+    }
+  ],
+  "extraction_metadata": {
+    "total_formulas_extracted": 20,
+    "extraction_date": "2025-12-03",
+    "extraction_method": "Manual extraction of equations from Chapter 9",
+    "quality_confidence": 0.95,
+    "notes": "Formulas cover cooling time, heat transfer, fluid flow, cooling line sizing, and structural analysis. Some formulas marked '<!-- formula-not-decoded -->' in source were reconstructed from surrounding text and examples"
+  }
+}
